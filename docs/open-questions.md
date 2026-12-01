@@ -5,7 +5,7 @@
 ## 要件確認が必要な論点
 
 1. **登録前の選択と登録済み製品の選択の関係**: 検索からプレビューした未登録製品と、登録済み製品の詳細編集をどのUI操作で切り替えるか。入力確定時の即時反映は確定済み。
-2. **レシピ取得異常時の表示**: レシピ候補が正常に0件と判明した場合は末端素材扱いと確定。API取得失敗・レスポンス不整合・再試行のUIは未決定。実データに候補0件の素材が存在するかは未確認。
+2. **取得エラーの詳細UIと自動再試行**: API取得失敗ではエラー表示・手動再試行を提供し、既存の製作計画・ブラウザ保存内容を保持すると確定。エラー表示の詳細な位置、再試行中の多重実行抑止、自動再試行の要否・回数は未決定。実データにレシピ候補0件の素材が存在するかは未確認。
 3. **ブラウザ内永続ストレージの例外処理**: 保存データの形式変更・不正値・容量制限、API側レシピの変更・削除。製作リストの全削除操作と事前確認ダイアログ、および現在選択中の製品・BOMを維持することは確定済み。ブラウザ・タブ終了後も保持することは確定済み。
 4. **中間素材の計算範囲**: ツリーの出現箇所ごとに製作回数を切り上げる現在の合意を、同一製品内の複数出現にも適用するかを例で確認する。
 
@@ -21,6 +21,8 @@
 
 - レシピ候補が正常に0件なら当該枝のみ末端素材として展開を停止する。API取得失敗とは区別する。判断の理由は[設計判断](./decisions/missing-intermediate-recipe.md)を参照。
 
+- 検索・レシピ・BOM取得失敗時はエラー表示と手動再試行を提供し、登録済み製作計画とブラウザ保存内容を維持する。根拠と代替案は[設計判断](./decisions/api-error-and-retry.md)を参照。
+
 ## 既存実装との照合が必要な事項
 
 以下は静的なコード調査から得た候補であり、再現試験による確定不具合とは区別する。
@@ -31,7 +33,7 @@
 - `app/src/functions/material.tsx`: 同一itemIdで数量を加算している。計算対象と分類が正しいかテストする。
 - `app/package.json`: `@mantine/core` / `@mantine/hooks` はあるが、`@mantine/notifications` は現時点で依存関係に存在しない。実装時に追加し、Notificationsコンテナとスタイルの配置を確認する。
 - `app/src/app/_component/Recipe/RecipeProvider.tsx`: **数量の意味に確定仕様との差分あり**。ルートノードの `quantity: quantity * craft.pieces` と `unit: craft.pieces` により、入力数量を製作回数として扱う計算となる。希望個数として扱い `ceil(希望個数 / pieces)` 回を算出するよう修正・境界テストが必要。検索選択と登録済み詳細編集の区別も確認する。
-- `app/src/app/_component/Recipe/RecipeSearch.tsx`: 候補の選択で `getRecipe` を呼び、選択レシピ/BOMを更新する。バックエンドへの状態保存は行わない。
+- `app/src/app/_component/Recipe/RecipeSearch.tsx`: 候補の選択で `getRecipe` を呼び、選択レシピ/BOMを更新する。バックエンドへの状態保存は行わない。`getCraft` / `getRecipe` のcatchは現在 `console.error` のみで、画面エラー表示や再試行操作がないため実装が必要。
 - `app/src/app/_component/Recipe/QuanitityChangeInput.tsx`, `app/src/reducers/quantity.ts`: 数量Inputは `onChange` に連動し1〜999に制限している。現行reducerは `Number("")` や範囲外値を直ちに1/999にクランプするため、draft/committed分離・フォーカスアウト時の復帰と合致させる必要がある。
 - `app/src/app/_component/MaterialManagerProvider/MaterialManagerProvider.tsx`: 登録リストはReactの `useState` で管理し、追加・削除・変更をフロントエンドで処理する。コメントに「バックエンドで集約」とあるが実コードではクライアント集計であり、コメント修正候補。
 - `app/src/app/_component/Recipe/CraftItemSelect/CraftItemSelect.tsx`: 現状の登録済みレシピ選択が `RecipeProvider` に反映される連携は見当たらないため、詳細編集の期待動作と要照合。
