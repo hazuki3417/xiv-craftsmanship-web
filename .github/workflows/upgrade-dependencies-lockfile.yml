@@ -7,6 +7,11 @@ on:
     paths:
       - ".github/workflows/upgrade-dependencies-lockfile.yml"
       - "app/package.json"
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/package.json"
+      - ".github/workflows/upgrade-dependencies-lockfile.yml"
   workflow_dispatch:
 
 permissions:
@@ -28,8 +33,11 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - name: Resolve and generate lockfile
         working-directory: app
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+        run: |
+          rm -f package-lock.json
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Commit resolved lockfile
+        if: github.event_name == 'push'
         run: |
           if git diff --quiet -- app/package-lock.json; then
             echo "No changes to lockfile."
