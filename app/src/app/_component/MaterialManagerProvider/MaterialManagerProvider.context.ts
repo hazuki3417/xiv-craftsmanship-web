@@ -24,6 +24,7 @@ export interface MaterialManagerContextAction {
 		callback: (recipe: RecipeContextValue) => RecipeContextValue,
 	) => void;
 	aggregate: () => NodeDataType[];
+	clear: () => void;
 }
 
 export type MaterialManagerContextType = {
