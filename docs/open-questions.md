@@ -4,11 +4,12 @@
 
 ## 要件確認が必要な論点
 
-1. **登録前の選択と登録済み製品の選択の関係**: 検索からプレビューした未登録製品と、登録済み製品の詳細編集をどのUI操作で切り替えるか。入力確定時の即時反映は確定済み。
-2. **取得エラーの詳細UIと自動再試行**: API取得失敗ではエラー表示・手動再試行を提供し、既存の製作計画・ブラウザ保存内容を保持すると確定。エラー表示の詳細な位置、再試行中の多重実行抑止、自動再試行の要否・回数は未決定。実データにレシピ候補0件の素材が存在するかは未確認。
-3. **ブラウザ内永続ストレージの技術的な例外処理**: 保存形式の変更・不正値・容量制限・ユーザーによる保存データ削除時の扱い。参照レシピが削除・変更・取得できないなどの理由で保存時のBOMを再構築できない登録は復元しないことは確定済み。
+1. **取得エラーの詳細UIと自動再試行**: API取得失敗ではエラー表示・手動再試行を提供し、既存の製作計画・ブラウザ保存内容を保持すると確定。エラー表示の詳細な位置、再試行中の多重実行抑止、自動再試行の要否・回数は未決定。実データにレシピ候補0件の素材が存在するかは未確認。
+2. **ブラウザ内永続ストレージの技術的な例外処理**: 保存形式の変更・不正値・容量制限・ユーザーによる保存データ削除時の扱い。参照レシピが削除・変更・取得できないなどの理由で保存時のBOMを再構築できない登録は復元しないことは確定済み。
 
 ## 解決済みの設計判断
+
+- 検索結果の選択はpreview、製作リスト内の選択はregisteredとして、URL遷移なしに同じBOM詳細UIをstateで切り替える。Mantine SegmentedControlによる表示切替時も状態を維持する。[設計判断](./decisions/state-based-bom-detail-selection.md)を参照。
 
 - 同じ登録製品内でも、同一中間素材の必要製作回数はBOMツリーの**出現箇所ごと**に切り上げた後で合算する。中間素材の選択レシピの共有と製作回数の合算は別。具体例とT-012は[計算仕様](./bom-calculation-spec.md)を参照。
 
@@ -39,8 +40,8 @@
 - `app/src/app/_component/Recipe/RecipeSearch.tsx`: 候補の選択で `getRecipe` を呼び、選択レシピ/BOMを更新する。バックエンドへの状態保存は行わない。`getCraft` / `getRecipe` のcatchは現在 `console.error` のみで、画面エラー表示や再試行操作がないため実装が必要。
 - `app/src/app/_component/Recipe/QuanitityChangeInput.tsx`, `app/src/reducers/quantity.ts`: 数量Inputは `onChange` に連動し1〜999に制限している。現行reducerは `Number("")` や範囲外値を直ちに1/999にクランプするため、draft/committed分離・フォーカスアウト時の復帰と合致させる必要がある。
 - `app/src/app/_component/MaterialManagerProvider/MaterialManagerProvider.tsx`: 登録リストはReactの `useState` で管理し、追加・削除・変更をフロントエンドで処理する。保存時のレシピ選択を再構築できない登録を復元対象から除外する処理が必要。取得不可の行や部分集計を管理する追加stateは不要。コメントに「バックエンドで集約」とあるが実コードではクライアント集計であり、コメント修正候補。
-- `app/src/app/_component/Recipe/CraftItemSelect/CraftItemSelect.tsx`: 現状の登録済みレシピ選択が `RecipeProvider` に反映される連携は見当たらないため、詳細編集の期待動作と要照合。
-- `app/src/app/page.tsx`: `MaterialManagerProvider` が表示セグメントに依存する箇所にあり、切替時に状態が破棄される可能性がある。保持期間の仕様決定後に確認する。
+- `app/src/app/_component/Recipe/CraftItemSelect/CraftItemSelect.tsx`: 現状のSelectは内部stateを更新するのみで、登録済み製品のレシピ・数量を共通BOM詳細へ読み込む連携が必要。
+- `app/src/app/page.tsx`: Mantine SegmentedControlで `crafts` / `materials` を切り替える。`MaterialManagerProvider` は切替対象の外側にある一方、`RecipeProvider` はcraftsセグメントの条件分岐内にあるため、切替時に詳細stateが再マウントで初期化され得る。製作リストと共通BOM詳細の状態を切替後も保持する必要がある。
 
 ## 実施順序
 
