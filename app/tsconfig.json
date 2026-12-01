@@ -23,10 +23,11 @@
     ],
     "paths": {
       "@/*": [
-        "./src/*"
+        "src/*"
       ]
     },
-    "target": "ES2017"
+    "target": "es2022",
+    "baseUrl": "."
   },
   "include": [
     "next-env.d.ts",
