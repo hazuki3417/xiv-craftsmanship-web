@@ -2,14 +2,12 @@ import { describe, expect, it } from "vitest"
 import type { RecipeData } from "@/app/_component/MaterialManagerProvider/MaterialManagerProvider.context"
 import type { RecipeContextValue } from "@/app/_component/Recipe/Recipe.context"
 import type { Node, NodeType } from "@/hooks/useMaterialTree"
-import {
-  addCraft,
-  clearCrafts,
-  getCraftMaterialNodes,
-  hasCraft,
-  removeCraft,
-  updateCraft,
-} from "./craft-list"
+import { addCraft } from "./craft-list/addCraft"
+import { clearCrafts } from "./craft-list/clearCrafts"
+import { getCraftMaterialNodes } from "./craft-list/getCraftMaterialNodes"
+import { hasCraft } from "./craft-list/hasCraft"
+import { removeCraft } from "./craft-list/removeCraft"
+import { updateCraft } from "./craft-list/updateCraft"
 
 const makeNode = (
   itemId: string,
