@@ -1,6 +1,5 @@
 import { useCallback, useMemo, useReducer } from "react"
 import type { RecipeContextValue } from "@/app/_component/Recipe/Recipe.context"
-import { defaultRecipeContext } from "@/app/_component/Recipe/Recipe.context"
 import type { RecipeDataId } from "@/app/_component/MaterialManagerProvider/MaterialManagerProvider.context"
 import { getCraftMaterialNodes } from "@/functions/getCraftMaterialNodes"
 import { craftListReducer } from "@/reducers/craftListReducer"
@@ -16,7 +15,7 @@ export const useCraftList = () => {
     id: RecipeDataId,
     create: (value: RecipeContextValue) => RecipeContextValue,
   ) => {
-    dispatchAction({ type: "add", id, value: create(defaultRecipeContext) })
+    dispatchAction({ type: "add", id, create })
   }, [])
 
   const remove = useCallback((id: RecipeDataId) => {
