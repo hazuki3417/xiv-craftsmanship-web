@@ -5,10 +5,9 @@
 ## 要件確認が必要な論点
 
 1. **登録前の選択と登録済み製品の選択の関係**: 検索からプレビューした未登録製品と、登録済み製品の詳細編集をどのUI操作で切り替えるか。入力確定時の即時反映は確定済み。
-2. **製作リストの重複追加時の通知**: 無操作で維持することは確定しているが、利用者に既存登録を案内するかは未決定。
-3. **初期レシピが存在しない場合**: 展開を止める条件と表示。中間素材を購入する設定機能を導入する判断とは切り分ける。
-4. **ブラウザ内永続ストレージの例外処理**: 保存データの形式変更・不正値・容量制限、API側レシピの変更・削除。製作リストの全削除操作と事前確認ダイアログ、および現在選択中の製品・BOMを維持することは確定済み。ブラウザ・タブ終了後も保持することは確定済み。
-5. **中間素材の計算範囲**: ツリーの出現箇所ごとに製作回数を切り上げる現在の合意を、同一製品内の複数出現にも適用するかを例で確認する。
+2. **初期レシピが存在しない場合**: 展開を止める条件と表示。中間素材を購入する設定機能を導入する判断とは切り分ける。
+3. **ブラウザ内永続ストレージの例外処理**: 保存データの形式変更・不正値・容量制限、API側レシピの変更・削除。製作リストの全削除操作と事前確認ダイアログ、および現在選択中の製品・BOMを維持することは確定済み。ブラウザ・タブ終了後も保持することは確定済み。
+4. **中間素材の計算範囲**: ツリーの出現箇所ごとに製作回数を切り上げる現在の合意を、同一製品内の複数出現にも適用するかを例で確認する。
 
 ## 解決済みの設計判断
 
@@ -18,14 +17,17 @@
 
 - 完成品の希望数量Inputは製作回数ではなく1〜999個（999個＝1スタック）。レシピの1回あたりの完成個数で製作回数を切り上げる。数量Inputはデバウンスなしで有効値のみ即時反映し、無効な下書きはフォーカスアウト時に直前の有効値へ戻す。理由と実装上の差分は[設計判断](./decisions/quantity-input-and-crafting-rounds.md)を参照。
 
+- 同一recipeIdの重複追加では登録情報を変更せず、Mantine Notificationsでユーザーに理由を通知する。経緯は[設計判断](./decisions/duplicate-recipe-notification.md)を参照。
+
 ## 既存実装との照合が必要な事項
 
 以下は静的なコード調査から得た候補であり、再現試験による確定不具合とは区別する。
 
 - `app/src/app/_component/Recipe/parseRecipeTree.ts`: 初期レシピとして `material.recipes[0]` を利用している。recipeId昇順の保証が必要。
 - `app/src/hooks/useMaterialTree.ts`: ノード配列の階層情報とStackで親を追跡し、必要数量を再計算している。子ノードではすでに `ceil(parent.quantity / parent.pieces)` を使用しているが、ルートの `quantity = node.data.unit * request` も希望個数の意味へ修正が必要。深い分岐や数量変更時の正しさをテストする。
-- `app/src/app/_component/MaterialManagerProvider/MaterialManagerProvider.tsx`: 登録済みレシピのノード情報を集計入力として保持する。編集後の再計算結果と登録済み状態の同期を確認する。
+- `app/src/app/_component/MaterialManagerProvider/MaterialManagerProvider.tsx`: 登録済みレシピのノード情報を集計入力として保持する。重複したrecipeIdなら追加処理を無視するが、呼び出し元に結果を返していないため重複通知の発火方法は実装検討が必要。編集後の再計算結果と登録済み状態の同期も確認する。
 - `app/src/functions/material.tsx`: 同一itemIdで数量を加算している。計算対象と分類が正しいかテストする。
+- `app/package.json`: `@mantine/core` / `@mantine/hooks` はあるが、`@mantine/notifications` は現時点で依存関係に存在しない。実装時に追加し、Notificationsコンテナとスタイルの配置を確認する。
 - `app/src/app/_component/Recipe/RecipeProvider.tsx`: **数量の意味に確定仕様との差分あり**。ルートノードの `quantity: quantity * craft.pieces` と `unit: craft.pieces` により、入力数量を製作回数として扱う計算となる。希望個数として扱い `ceil(希望個数 / pieces)` 回を算出するよう修正・境界テストが必要。検索選択と登録済み詳細編集の区別も確認する。
 - `app/src/app/_component/Recipe/RecipeSearch.tsx`: 候補の選択で `getRecipe` を呼び、選択レシピ/BOMを更新する。バックエンドへの状態保存は行わない。
 - `app/src/app/_component/Recipe/QuanitityChangeInput.tsx`, `app/src/reducers/quantity.ts`: 数量Inputは `onChange` に連動し1〜999に制限している。現行reducerは `Number("")` や範囲外値を直ちに1/999にクランプするため、draft/committed分離・フォーカスアウト時の復帰と合致させる必要がある。
