@@ -13,7 +13,7 @@
 
 GitHub Actionsのワークフロー分割、`npm ci`、型チェック、Vitestおよび本番ビルドの考え方は [memoria-web](https://github.com/hazuki3417/memoria-web) の `develop` ブランチを参考にした。
 
-ただし、memoria-web（Node.js 24 / Next.js 16）と xiv-craftsmanship-web（Next.js 14.2.5）は依存関係・ディレクトリ構造が異なるため、ツールのメジャーバージョンやビルド設定をそのままコピーしていない。
+その後、xiv-craftsmanship-webもNode.js 24 / Next.js 16 / React 19を採用した。依存関係のバージョンは参考にしつつ、アプリ固有の依存関係やディレクトリ構造を維持する。
 
 ## ローカル実行
 
@@ -29,7 +29,7 @@ npm run check:lint
 npm run build
 ```
 
-- Node.js は Devbox およびCIで **20** を使用する。現状の Next.js 14 と依存関係に合わせた選択。
+- Node.js は Devbox およびCIで **24** を使用する（Next.js 16 / React 19への更新後）。
 - パッケージのインストールは `app/package-lock.json` に基づく `npm ci` を使う。
 - 単体テストは `vitest run` を使い、終了しないwatchモードでCIが停止しないようにする。
 - `app/vitest.config.ts` は既存のテスト用にNode環境を維持し、アプリの `@/` エイリアスを解決する。
@@ -77,8 +77,18 @@ PR #5 の最初のコミット `4e29ebdc` に対するGitHub Actionsの結果は
 - `npm ci` は全チェックで成功。インストール時のnpm audit出力に121件（low 4、moderate 22、high 66、critical 29）の警告を確認。個々の影響範囲は未調査であり、必ずしも実行環境で悪用可能な脆弱性が121件あるという意味ではない。依存関係更新の前に分類が必要。
 - GitHub Actionsランナーが `actions/checkout@v4` と `actions/setup-node@v4` のNode.js 20内部ランタイムについて非推奨警告を出力。**アプリ用Node.js 20**と**Actionsの内部ランタイム**は区別し、actionsのバージョンは別途見直す。
 
-対応したコードの再検証、Lint修正、依存関係の監査が終了するまで本PRはDraftのままとする。
+上記はCI導入当時の履歴。PR #5はマージ済みであり、2026-12-01の依存関係更新PR #7でパッケージとNode.jsを更新している。
 
 ## CI初回検証後の対応
 
 2026-12-01、修正後のGitHub Actionsでは **Vitest・TypeScript・Next.js buildが成功**し、Biome lintのみ既存の違反で失敗した。ユーザーの「CI構築を先に完了する」方針に従い、BiomeのPRチェックを変更されたTS/TSXファイルに限定する暫定運用へ変更。既存のテストは成功しているため削除しない。全件Lintのコマンドは継続して利用可能。
+
+## Next.js 16 / React 19への依存関係更新（2026-12-01）
+
+Draft PR #7で、Node.js 24・Next.js 16・React 19・Mantine 8・Vitest 4・Biome 2などへ更新した。既存Storybookのパッケージは互換性のため必要最小限の更新を行うが、Storybookテスト連携・Playwright・CDは今回の対象外。Next.jsビルドが自動更新していた `tsconfig.json` の `jsx`・`target`・開発時型定義のincludeも明示した。
+
+- `npm install --package-lock-only --ignore-scripts` をGitHub Actions上で実行してlockfileを再生成。一時的な書き込み権限付きメンテナンスワークフローは生成後に削除済み。
+- 最初のフルCI（コミット `97337ea4`）では、Vitest・TypeScript・Biome・Next.js buildが成功した。ただしこの時のLintは変更対象0件。
+- 追加の数量境界テストで変更ファイルを発生させ、**Biome 2が実際に1ファイルを検査し成功したことを確認**。以後のCIについては最新コミットの実行結果を確認する。
+- 依存関係のインストール時に報告された警告は**4件（すべてmoderate）**に減少。導入前の警告は121件だった。個別の脆弱性内容や本番到達性は別途調査が必要。
+- 既存のLint違反全件は修正していない。PRごとのLint対象を変更ファイルに限定する暫定運用は維持する。
