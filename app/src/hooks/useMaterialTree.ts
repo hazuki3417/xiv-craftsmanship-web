@@ -48,20 +48,19 @@ export const calcQuantity = (nodes: Node[], request: number): Node[] => {
 			return newNode;
 		}
 
-		let parent = parents.peek();
-		if (parent === undefined) {
-			throw new Error("想定していないエラー");
+		// Nodes are stored in depth-first order. Unwind all completed branches
+		// before resolving the parent, including when returning to a grandparent.
+		while (true) {
+			const ancestor = parents.peek();
+			if (!ancestor || ancestor.data.depth.x < node.data.depth.x) {
+				break;
+			}
+			parents.pop();
 		}
 
-		// ループ中のNodeから、ループ中のNodeの親となるNodeを参照したい。
-		// 親子関係の参照となるように、Nodeの階層情報から親を参照できるようStackを制御する
-		const isCurrentParentChildNode = parent.data.depth.x === node.data.depth.x;
-		if (isCurrentParentChildNode) {
-			parents.pop();
-			parent = parents.peek();
-			if (parent === undefined) {
-				throw new Error("想定していないエラー");
-			}
+		const parent = parents.peek();
+		if (parent === undefined) {
+			throw new Error("Unexpected BOM tree: no parent for node");
 		}
 
 		// 必要な素材数の算出
