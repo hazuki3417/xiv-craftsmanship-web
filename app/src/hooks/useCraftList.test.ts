@@ -5,15 +5,16 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { defaultRecipeContext } from "@/app/_component/Recipe/Recipe.context"
 import { useCraftList } from "./useCraftList"
 
+let current: ReturnType<typeof useCraftList>
+
+const HookHarness = () => {
+  current = useCraftList()
+  return null
+}
+
 describe("useCraftList", () => {
   let element: HTMLDivElement
   let root: ReturnType<typeof createRoot>
-  let current: ReturnType<typeof useCraftList>
-
-  const HookHarness = () => {
-    current = useCraftList()
-    return null
-  }
 
   beforeEach(() => {
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
