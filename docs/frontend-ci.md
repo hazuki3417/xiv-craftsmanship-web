@@ -51,3 +51,21 @@ npm run build
 - CIは追加した時点で合格が保証されるわけではない。既存コードの型エラー、lint指摘、テスト失敗や本番ビルドの問題があれば、実装修正PRで対応する。
 - この設定の作成・プッシュだけではCIが成功した証拠にはならない。PRのGitHub Actions結果、ローカルでの `npm ci`・各コマンドの実行を確認する。
 - CIワークフローはbase branchで使用可能となった後、別PRのチェックにも適用する。現在の実装修正Draft PRへの適用はCI PRとのマージ順に依存する。
+
+## 初回GitHub Actions検証（2026-12-01）
+
+PR #5 の最初のコミット `4e29ebdc` に対するGitHub Actionsの結果は以下のとおり。
+
+| チェック | 初回結果 | 確認した問題 |
+| --- | --- | --- |
+| Next.js build | 成功 | `npm ci` と本番ビルドが成功 |
+| Vitest | 失敗 | 18件中17件成功。既存`quantity.test.ts`が旧上限99を期待し、現行実装の上限999と矛盾 |
+| TypeScript | 失敗 | `parseRecipeTree.test.ts` のfixtureで `craftLevel: null` が数値型と不一致 |
+| Biome lint | 失敗 | 既存の98ファイルから135件の指摘（未使用インポート、型のみのimport、hooksの依存関係など） |
+
+- 単体テストと型エラーの2件は、確定した999個上限と現在の型定義に沿ってfixtureを修正した。修正後のCI再実行結果は確認が必要。
+- **Lintの135件は未解消**。警告を無効にして緑に見せるのではなく、既存コード改善の対象として扱う。
+- `npm ci` は全チェックで成功。インストール時のnpm audit出力に121件（low 4、moderate 22、high 66、critical 29）の警告を確認。個々の影響範囲は未調査であり、必ずしも実行環境で悪用可能な脆弱性が121件あるという意味ではない。依存関係更新の前に分類が必要。
+- GitHub Actionsランナーが `actions/checkout@v4` と `actions/setup-node@v4` のNode.js 20内部ランタイムについて非推奨警告を出力。**アプリ用Node.js 20**と**Actionsの内部ランタイム**は区別し、actionsのバージョンは別途見直す。
+
+対応したコードの再検証、Lint修正、依存関係の監査が終了するまで本PRはDraftのままとする。
