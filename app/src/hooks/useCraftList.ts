@@ -1,41 +1,37 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo, useReducer } from "react"
 import type { RecipeContextValue } from "@/app/_component/Recipe/Recipe.context"
 import { defaultRecipeContext } from "@/app/_component/Recipe/Recipe.context"
-import type { RecipeData, RecipeDataId } from "@/app/_component/MaterialManagerProvider/MaterialManagerProvider.context"
-import { addCraft } from "@/reducers/addCraft"
-import { clearCrafts } from "@/reducers/clearCrafts"
-import { getCraftMaterialNodes } from "@/reducers/getCraftMaterialNodes"
-import { removeCraft } from "@/reducers/removeCraft"
-import { updateCraft } from "@/reducers/updateCraft"
+import type { RecipeDataId } from "@/app/_component/MaterialManagerProvider/MaterialManagerProvider.context"
+import { getCraftMaterialNodes } from "@/functions/getCraftMaterialNodes"
+import { craftListReducer } from "@/reducers/craftListReducer"
 
-/** Frontend-only list state; React bindings stay separate from pure operations. */
+/**
+ * React integration for the pure craft-list reducer.
+ * Keep the existing MaterialManagerContext API unchanged.
+ */
 export const useCraftList = () => {
-  const [recipes, setRecipes] = useState<RecipeData[]>([])
+  const [recipes, dispatchAction] = useReducer(craftListReducer, [])
 
   const add = useCallback((
     id: RecipeDataId,
     create: (value: RecipeContextValue) => RecipeContextValue,
   ) => {
-    setRecipes((current) =>
-      current.some((recipe) => recipe.id === id)
-        ? current
-        : addCraft(current, id, create(defaultRecipeContext))
-    )
+    dispatchAction({ type: "add", id, value: create(defaultRecipeContext) })
   }, [])
 
   const remove = useCallback((id: RecipeDataId) => {
-    setRecipes((current) => removeCraft(current, id))
+    dispatchAction({ type: "remove", id })
   }, [])
 
   const dispatch = useCallback((
     id: RecipeDataId,
     update: (value: RecipeContextValue) => RecipeContextValue,
   ) => {
-    setRecipes((current) => updateCraft(current, id, update))
+    dispatchAction({ type: "update", id, update })
   }, [])
 
   const clear = useCallback(() => {
-    setRecipes(clearCrafts)
+    dispatchAction({ type: "clear" })
   }, [])
 
   const fetch = useCallback((id: RecipeDataId): RecipeContextValue => {
