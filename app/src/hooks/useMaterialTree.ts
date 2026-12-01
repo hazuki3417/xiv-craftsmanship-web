@@ -33,7 +33,8 @@ export const calcQuantity = (nodes: Node[], request: number): Node[] => {
 
 	return nodes.map((node) => {
 		if (node.data.nodeType === "root") {
-			const quantity = node.data.unit * request;
+			// request is the desired number of finished items, not craft rounds.
+			const quantity = request;
 
 			const newNode: Node = {
 				...node,
