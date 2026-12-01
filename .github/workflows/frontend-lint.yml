@@ -42,7 +42,9 @@ jobs:
         run: |
           base="${PR_BASE_SHA:-$(git rev-parse HEAD^)}"
           head="${PR_HEAD_SHA:-$(git rev-parse HEAD)}"
-          mapfile -d '' -t changed < <(git diff --name-only -z --diff-filter=ACMR "$base" "$head" -- app/src)
+          # Run git from the repository root; this job's working directory is app/.
+          # Otherwise -- app/src incorrectly resolves to app/app/src and skips every file.
+          mapfile -d '' -t changed < <(git -C "$GITHUB_WORKSPACE" diff --name-only -z --diff-filter=ACMR "$base" "$head" -- app/src)
           files=()
           for file in "${changed[@]}"; do
             case "$file" in
@@ -55,4 +57,6 @@ jobs:
             echo "No changed frontend TypeScript files to lint."
             exit 0
           fi
+          printf 'Linting changed frontend files:\\n'
+          printf '  %s\\n' "${files[@]}"
           npm exec -- biome lint "${files[@]}"
