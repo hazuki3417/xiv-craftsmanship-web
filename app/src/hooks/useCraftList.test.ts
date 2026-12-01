@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from "react"
+import { act, createElement } from "react"
 import { createRoot } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { defaultRecipeContext } from "@/app/_component/Recipe/Recipe.context"
@@ -20,7 +20,7 @@ describe("useCraftList", () => {
     element = document.createElement("div")
     document.body.appendChild(element)
     root = createRoot(element)
-    act(() => root.render(<HookHarness />))
+    act(() => root.render(createElement(HookHarness)))
   })
 
   afterEach(() => {
