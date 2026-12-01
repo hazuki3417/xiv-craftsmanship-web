@@ -1,0 +1,84 @@
+# フロントエンドCI・テスト環境
+
+## 整備方針（2026-12-01更新）
+
+- [memoria-web](https://github.com/hazuki3417/memoria-web) は**参考実装**であり、設定・構造をそのまま一致させることは目的としない。最終的には類似する開発環境を目指しつつ、本リポジトリ固有の構成と必要性を優先する。
+- **今回整備する範囲**は GitHub Actions、Vitest、TypeScript、Biome、Devbox およびローカル実行手順の基本的なCI・テスト基盤。
+- **今回対象外**は Storybookテスト連携、Playwright、VRT/Dockerテスト環境、およびCD。現時点で無理に同等化しない。
+- 既存テストは現在成功しているため維持する。CI構築を優先し、既存Lint違反の全面修正やアプリ改修はその後に進める。
+
+## 目的と参考実装
+
+本リポジトリの `app/` にある Next.js フロントエンドに対して、PRごとの自動チェックと再現可能なローカル実行手順を用意する。
+
+GitHub Actionsのワークフロー分割、`npm ci`、型チェック、Vitestおよび本番ビルドの考え方は [memoria-web](https://github.com/hazuki3417/memoria-web) の `develop` ブランチを参考にした。
+
+ただし、memoria-web（Node.js 24 / Next.js 16）と xiv-craftsmanship-web（Next.js 14.2.5）は依存関係・ディレクトリ構造が異なるため、ツールのメジャーバージョンやビルド設定をそのままコピーしていない。
+
+## ローカル実行
+
+リポジトリルートで Devbox に入り、アプリの作業ディレクトリに移動する。
+
+```sh
+devbox shell
+cd app
+npm ci
+npm run test:unit
+npm run check:type
+npm run check:lint
+npm run build
+```
+
+- Node.js は Devbox およびCIで **20** を使用する。現状の Next.js 14 と依存関係に合わせた選択。
+- パッケージのインストールは `app/package-lock.json` に基づく `npm ci` を使う。
+- 単体テストは `vitest run` を使い、終了しないwatchモードでCIが停止しないようにする。
+- `app/vitest.config.ts` は既存のテスト用にNode環境を維持し、アプリの `@/` エイリアスを解決する。
+- Biomeによるlintは `app/src` を対象とし、ソースの自動修正は行わない。
+
+## GitHub Actions
+
+以下のワークフローをそれぞれ独立したCIジョブとして設ける。
+
+| ワークフロー | 実行 | 目的 |
+| --- | --- | --- |
+| `frontend-unit-test.yml` | `npm run test:unit` | Vitest単体テスト |
+| `frontend-typecheck.yml` | `npm run check:type` | TypeScript型チェック |
+| `frontend-lint.yml` | PRで変更された `app/src` のTypeScriptファイルのみ `biome lint` | Biome lint（既存Lint違反は一旦ベースライン扱い） |
+| `frontend-build.yml` | `npm run build` | Next.js本番ビルド |
+
+- `main` 向けpull requestの `app/**`、CI設定またはDevbox設定変更で起動する。
+- `workflow_dispatch` から手動実行も可能。
+- `actions/checkout`、`actions/setup-node`、`npm ci` を使い、`app/package-lock.json` に依存するキャッシュを使用。
+- 権限は `contents: read` に限定し、pull request間の古い実行はキャンセルする。
+- 既存コードに大量のLint違反があるため、PRのLintゲートは**変更されたTypeScriptファイルに限定**する。git diffはPRのbase/head SHAを用い、削除済みファイルを除外する。workflow_dispatchでは直前のコミットとの差分を確認する。手元の `npm run check:lint` は引き続きソース全体を検査できる。
+- 変更された既存ファイルに過去から残るLint違反がある場合は、そのファイルを修正して合格させる。Lintルールを無効化したり既存テストを削除して通過させたりはしない。
+- デプロイやAWS認証・秘密情報へのアクセスは行わない。
+
+## スコープ・注意点
+
+- 今回は **CIとユニットテスト実行基盤** を整備する。E2E、ブラウザVRT、Storybookテストの自動実行、CD、Terraform/EC2/Docker Composeは対象外。
+- CIは追加した時点で合格が保証されるわけではない。既存コードの型エラー、lint指摘、テスト失敗や本番ビルドの問題があれば、実装修正PRで対応する。
+- この設定の作成・プッシュだけではCIが成功した証拠にはならない。PRのGitHub Actions結果、ローカルでの `npm ci`・各コマンドの実行を確認する。
+- CIワークフローはbase branchで使用可能となった後、別PRのチェックにも適用する。現在の実装修正Draft PRへの適用はCI PRとのマージ順に依存する。
+
+## 初回GitHub Actions検証（2026-12-01）
+
+PR #5 の最初のコミット `4e29ebdc` に対するGitHub Actionsの結果は以下のとおり。
+
+| チェック | 初回結果 | 確認した問題 |
+| --- | --- | --- |
+| Next.js build | 成功 | `npm ci` と本番ビルドが成功 |
+| Vitest | 失敗 | 18件中17件成功。既存`quantity.test.ts`が旧上限99を期待し、現行実装の上限999と矛盾 |
+| TypeScript | 失敗 | `parseRecipeTree.test.ts` のfixtureで `craftLevel: null` が数値型と不一致 |
+| Biome lint | 失敗 | 既存の98ファイルから135件の指摘（未使用インポート、型のみのimport、hooksの依存関係など） |
+
+- 単体テストと型エラーの2件は、確定した999個上限と現在の型定義に沿ってfixtureを修正した。修正後のCI再実行結果は確認が必要。
+- **Lintの135件は未解消**。警告を無効にして緑に見せるのではなく、既存コード改善の対象として扱う。
+- `npm ci` は全チェックで成功。インストール時のnpm audit出力に121件（low 4、moderate 22、high 66、critical 29）の警告を確認。個々の影響範囲は未調査であり、必ずしも実行環境で悪用可能な脆弱性が121件あるという意味ではない。依存関係更新の前に分類が必要。
+- GitHub Actionsランナーが `actions/checkout@v4` と `actions/setup-node@v4` のNode.js 20内部ランタイムについて非推奨警告を出力。**アプリ用Node.js 20**と**Actionsの内部ランタイム**は区別し、actionsのバージョンは別途見直す。
+
+対応したコードの再検証、Lint修正、依存関係の監査が終了するまで本PRはDraftのままとする。
+
+## CI初回検証後の対応
+
+2026-12-01、修正後のGitHub Actionsでは **Vitest・TypeScript・Next.js buildが成功**し、Biome lintのみ既存の違反で失敗した。ユーザーの「CI構築を先に完了する」方針に従い、BiomeのPRチェックを変更されたTS/TSXファイルに限定する暫定運用へ変更。既存のテストは成功しているため削除しない。全件Lintのコマンドは継続して利用可能。

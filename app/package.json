@@ -12,7 +12,11 @@
     "gen:restful": "orval --config orval.config.js",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test": "vitest"
+    "test": "vitest",
+    "check:type": "tsc --noEmit",
+    "check:lint": "biome lint src",
+    "test:unit": "vitest run",
+    "typecheck": "npm run check:type"
   },
   "dependencies": {
     "@apollo/client": "^3.11.3",

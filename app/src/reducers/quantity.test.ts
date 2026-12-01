@@ -19,16 +19,16 @@ describe("quanitity reducer test", () => {
 		});
 	});
 
-	it("countUp:99より大きくならないことを確認", () => {
+	it("countUp:999より大きくならないことを確認", () => {
 		const pattern: {
 			input: number;
 			expected: number;
 		}[] = [
-			{ input: 96, expected: 97 },
-			{ input: 97, expected: 98 },
-			{ input: 98, expected: 99 },
-			{ input: 99, expected: 99 },
-			{ input: 100, expected: 99 },
+			{ input: 996, expected: 997 },
+			{ input: 997, expected: 998 },
+			{ input: 998, expected: 999 },
+			{ input: 999, expected: 999 },
+			{ input: 1000, expected: 999 },
 		];
 		pattern.forEach((data) => {
 			const state = reducer({ count: data.input }, { type: "countUp" });
