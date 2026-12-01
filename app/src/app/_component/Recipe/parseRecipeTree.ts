@@ -1,7 +1,7 @@
-import { Depth } from "@/lib";
-import { Recipe } from "@/openapi";
+import type { Depth } from "@/lib";
+import type { Recipe } from "@/openapi";
 import { nanoid } from "nanoid";
-import { Node, Edge } from "@/hooks";
+import type { Node, Edge } from "@/hooks";
 
 /**
  * レシピツリーを解析して、Diagram用のノードとエッジを構築する
@@ -10,6 +10,7 @@ export const parseRecipeTree = (
 	recipe: Recipe,
 	parent: Node,
 	depth: { x: Depth; y: Depth },
+	selectedRecipes: Readonly<Record<string, string>> = {},
 ): { nodes: Node[]; edges: Edge[] } => {
 	const nodes: Node[] = [];
 	const edges: Edge[] = [];
@@ -68,7 +69,18 @@ export const parseRecipeTree = (
 
 		if (material.recipes.length > 0) {
 			// レシピが存在するとき
-			const recipe = material.recipes[0];
+			// The API's result order is not stable. Choose the lowest recipeId by
+			// default; a saved selection must identify an available recipe.
+			const selectedRecipeId = selectedRecipes[material.itemId];
+			const selectedRecipe = selectedRecipeId
+				? material.recipes.find((candidate) => candidate.recipeId === selectedRecipeId)
+				: material.recipes.reduce((lowest, candidate) =>
+					candidate.recipeId < lowest.recipeId ? candidate : lowest,
+				);
+			if (!selectedRecipe) {
+				throw new Error(`Unavailable recipe ${selectedRecipeId} for item ${material.itemId}`);
+			}
+			const recipe = selectedRecipe;
 			// NOTE: nodeの情報を一部上書きして追加する。
 			node.data.nodeType = "internal";
 			node.data.pieces = recipe.pieces;
@@ -79,6 +91,7 @@ export const parseRecipeTree = (
 				recipe,
 				node,
 				{ x: depth.x, y: depth.y },
+				selectedRecipes,
 			);
 
 			nodes.push(...childNodes);
