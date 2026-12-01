@@ -5,7 +5,7 @@
 ## 要件確認が必要な論点
 
 1. **登録前の選択と登録済み製品の選択の関係**: 検索からプレビューした未登録製品と、登録済み製品の詳細編集をどのUI操作で切り替えるか。入力確定時の即時反映は確定済み。
-2. **初期レシピが存在しない場合**: 展開を止める条件と表示。中間素材を購入する設定機能を導入する判断とは切り分ける。
+2. **レシピ取得異常時の表示**: レシピ候補が正常に0件と判明した場合は末端素材扱いと確定。API取得失敗・レスポンス不整合・再試行のUIは未決定。実データに候補0件の素材が存在するかは未確認。
 3. **ブラウザ内永続ストレージの例外処理**: 保存データの形式変更・不正値・容量制限、API側レシピの変更・削除。製作リストの全削除操作と事前確認ダイアログ、および現在選択中の製品・BOMを維持することは確定済み。ブラウザ・タブ終了後も保持することは確定済み。
 4. **中間素材の計算範囲**: ツリーの出現箇所ごとに製作回数を切り上げる現在の合意を、同一製品内の複数出現にも適用するかを例で確認する。
 
@@ -19,11 +19,13 @@
 
 - 同一recipeIdの重複追加では登録情報を変更せず、Mantine Notificationsでユーザーに理由を通知する。経緯は[設計判断](./decisions/duplicate-recipe-notification.md)を参照。
 
+- レシピ候補が正常に0件なら当該枝のみ末端素材として展開を停止する。API取得失敗とは区別する。判断の理由は[設計判断](./decisions/missing-intermediate-recipe.md)を参照。
+
 ## 既存実装との照合が必要な事項
 
 以下は静的なコード調査から得た候補であり、再現試験による確定不具合とは区別する。
 
-- `app/src/app/_component/Recipe/parseRecipeTree.ts`: 初期レシピとして `material.recipes[0]` を利用している。recipeId昇順の保証が必要。
+- `app/src/app/_component/Recipe/parseRecipeTree.ts`: 初期レシピとして `material.recipes[0]` を利用している。recipeId昇順の保証が必要。`material.recipes.length === 0` でleaf扱いとしており、今回の候補0件仕様と概ね整合する。API異常時との区別、素材種別別の集計表示を確認する。
 - `app/src/hooks/useMaterialTree.ts`: ノード配列の階層情報とStackで親を追跡し、必要数量を再計算している。子ノードではすでに `ceil(parent.quantity / parent.pieces)` を使用しているが、ルートの `quantity = node.data.unit * request` も希望個数の意味へ修正が必要。深い分岐や数量変更時の正しさをテストする。
 - `app/src/app/_component/MaterialManagerProvider/MaterialManagerProvider.tsx`: 登録済みレシピのノード情報を集計入力として保持する。重複したrecipeIdなら追加処理を無視するが、呼び出し元に結果を返していないため重複通知の発火方法は実装検討が必要。編集後の再計算結果と登録済み状態の同期も確認する。
 - `app/src/functions/material.tsx`: 同一itemIdで数量を加算している。計算対象と分類が正しいかテストする。
