@@ -14,7 +14,7 @@ describe("tree reducer test", () => {
 			pieces: 1,
 			job: "鍛冶師",
 			itemLevel: 710,
-			craftLevel: null,
+			craftLevel: 0,
 		};
 
 		const tree: Recipe = {
