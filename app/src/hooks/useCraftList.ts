@@ -2,13 +2,11 @@ import { useCallback, useMemo, useState } from "react"
 import type { RecipeContextValue } from "@/app/_component/Recipe/Recipe.context"
 import { defaultRecipeContext } from "@/app/_component/Recipe/Recipe.context"
 import type { RecipeData, RecipeDataId } from "@/app/_component/MaterialManagerProvider/MaterialManagerProvider.context"
-import {
-  addCraft,
-  clearCrafts,
-  getCraftMaterialNodes,
-  removeCraft,
-  updateCraft,
-} from "@/reducers/craft-list"
+import { addCraft } from "@/reducers/craft-list/addCraft"
+import { clearCrafts } from "@/reducers/craft-list/clearCrafts"
+import { getCraftMaterialNodes } from "@/reducers/craft-list/getCraftMaterialNodes"
+import { removeCraft } from "@/reducers/craft-list/removeCraft"
+import { updateCraft } from "@/reducers/craft-list/updateCraft"
 
 /** Frontend-only list state; React bindings stay separate from pure operations. */
 export const useCraftList = () => {
