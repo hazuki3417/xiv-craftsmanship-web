@@ -36,13 +36,15 @@ npm run build
 | --- | --- | --- |
 | `frontend-unit-test.yml` | `npm run test:unit` | Vitest単体テスト |
 | `frontend-typecheck.yml` | `npm run check:type` | TypeScript型チェック |
-| `frontend-lint.yml` | `npm run check:lint` | Biome lint |
+| `frontend-lint.yml` | PRで変更された `app/src` のTypeScriptファイルのみ `biome lint` | Biome lint（既存Lint違反は一旦ベースライン扱い） |
 | `frontend-build.yml` | `npm run build` | Next.js本番ビルド |
 
 - `main` 向けpull requestの `app/**`、CI設定またはDevbox設定変更で起動する。
 - `workflow_dispatch` から手動実行も可能。
 - `actions/checkout`、`actions/setup-node`、`npm ci` を使い、`app/package-lock.json` に依存するキャッシュを使用。
 - 権限は `contents: read` に限定し、pull request間の古い実行はキャンセルする。
+- 既存コードに大量のLint違反があるため、PRのLintゲートは**変更されたTypeScriptファイルに限定**する。git diffはPRのbase/head SHAを用い、削除済みファイルを除外する。workflow_dispatchでは直前のコミットとの差分を確認する。手元の `npm run check:lint` は引き続きソース全体を検査できる。
+- 変更された既存ファイルに過去から残るLint違反がある場合は、そのファイルを修正して合格させる。Lintルールを無効化したり既存テストを削除して通過させたりはしない。
 - デプロイやAWS認証・秘密情報へのアクセスは行わない。
 
 ## スコープ・注意点
@@ -69,3 +71,7 @@ PR #5 の最初のコミット `4e29ebdc` に対するGitHub Actionsの結果は
 - GitHub Actionsランナーが `actions/checkout@v4` と `actions/setup-node@v4` のNode.js 20内部ランタイムについて非推奨警告を出力。**アプリ用Node.js 20**と**Actionsの内部ランタイム**は区別し、actionsのバージョンは別途見直す。
 
 対応したコードの再検証、Lint修正、依存関係の監査が終了するまで本PRはDraftのままとする。
+
+## CI初回検証後の対応
+
+2026-12-01、修正後のGitHub Actionsでは **Vitest・TypeScript・Next.js buildが成功**し、Biome lintのみ既存の違反で失敗した。ユーザーの「CI構築を先に完了する」方針に従い、BiomeのPRチェックを変更されたTS/TSXファイルに限定する暫定運用へ変更。既存のテストは成功しているため削除しない。全件Lintのコマンドは継続して利用可能。
