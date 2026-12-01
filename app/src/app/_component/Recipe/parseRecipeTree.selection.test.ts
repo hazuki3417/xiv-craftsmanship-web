@@ -4,7 +4,7 @@ import type { Node } from "@/hooks";
 import { Depth } from "@/lib";
 import { parseRecipeTree } from "./parseRecipeTree";
 
-const leaf = (itemId: string) => ({
+const leaf = (itemId: string): Recipe["materials"][number] => ({
   itemId,
   itemName: itemId,
   quantity: 1,
