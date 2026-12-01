@@ -59,6 +59,22 @@ npm run typecheck
 npm run lint
 ```
 
+## CI・単体テストの実行
+
+フロントエンドのNode.js環境はDevboxで固定し、アプリのパッケージ操作は `app/` ディレクトリで実行します。
+
+```sh
+devbox shell
+cd app
+npm ci
+npm run test:unit
+npm run check:type
+npm run check:lint
+npm run build
+```
+
+`main` 向けPRでは GitHub Actions が単体テスト、型チェック、lint、Next.jsビルドを実行する構成です。詳しくは[フロントエンドCI・テスト環境](docs/frontend-ci.md)を参照してください。
+
 ## ドキュメント
 
 詳細については、以下のドキュメントを参照してください：
