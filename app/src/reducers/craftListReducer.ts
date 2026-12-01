@@ -1,4 +1,5 @@
 import type { RecipeContextValue } from "@/app/_component/Recipe/Recipe.context"
+import { defaultRecipeContext } from "@/app/_component/Recipe/Recipe.context"
 import type { RecipeData, RecipeDataId } from "@/app/_component/MaterialManagerProvider/MaterialManagerProvider.context"
 
 /**
@@ -8,7 +9,7 @@ import type { RecipeData, RecipeDataId } from "@/app/_component/MaterialManagerP
  * Callbacks supplied in actions must be pure: React may replay a reducer.
  */
 export type CraftListAction =
-  | { type: "add"; id: RecipeDataId; value: RecipeContextValue }
+  | { type: "add"; id: RecipeDataId; create: (defaultValue: RecipeContextValue) => RecipeContextValue }
   | { type: "remove"; id: RecipeDataId }
   | { type: "update"; id: RecipeDataId; update: (value: RecipeContextValue) => RecipeContextValue }
   | { type: "clear" }
@@ -21,7 +22,7 @@ export const craftListReducer = (
     case "add":
       return state.some((recipe) => recipe.id === action.id)
         ? state
-        : [...state, { id: action.id, value: action.value }]
+        : [...state, { id: action.id, value: action.create(defaultRecipeContext) }]
 
     case "remove":
       return state.some((recipe) => recipe.id === action.id)
