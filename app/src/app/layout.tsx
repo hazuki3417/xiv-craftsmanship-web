@@ -5,7 +5,7 @@ import type { FC, ReactNode } from "react";
 import type { Metadata } from "next";
 import { theme } from "@/lib/theme";
 import { Header } from "@/component/Header";
-import { ApolloProvider } from "@/providers/ApolloProvider";
+import ApolloProvider from "@/providers/ApolloProvider";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 
 const metadata: Metadata = {
