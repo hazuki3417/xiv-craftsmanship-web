@@ -1,13 +1,10 @@
-import { FC, useState, useEffect, useCallback, memo } from "react";
+import { useState, useEffect, useCallback, memo } from "react";
 import { useRecipe } from "./Recipe.context";
-import {
-	Combobox,
-	ComboboxProps,
-	InputProps,
-	useCombobox,
-} from "@mantine/core";
+import { Combobox, useCombobox } from "@mantine/core";
+import type { InputProps } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { Craft, getCraft, getRecipe } from "@/openapi";
+import { getCraft, getRecipe } from "@/openapi";
+import type { Craft } from "@/openapi";
 import { RecipeSearchBox } from "./RecipeSearchBox";
 import { RecipeSearchDropdown } from "./RecipeSearchDropdown";
 
@@ -69,7 +66,7 @@ export const RecipeSearch = (props: RecipeSearchProps) => {
 
 	const onCloseDropdown = useCallback(() => {
 		combobox.closeDropdown();
-	}, []);
+	}, [combobox.closeDropdown]);
 
 	const onSerachChange = useCallback(
 		(event: React.ChangeEvent<HTMLInputElement>) => {
@@ -79,11 +76,11 @@ export const RecipeSearch = (props: RecipeSearchProps) => {
 	);
 
 	const onClear = useCallback(
-		(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+		() => {
 			setSearch({ value: "", isOnChange: false });
 			action.clear();
 		},
-		[],
+		[action.clear],
 	);
 
 	useEffect(() => {
@@ -106,14 +103,14 @@ export const RecipeSearch = (props: RecipeSearchProps) => {
 					console.error(error);
 				});
 		}
-	}, [debouncedSearch]);
+	}, [debouncedSearch, combobox.openDropdown]);
 
 	useEffect(() => {
 		if (search.value === "") {
 			// NOTE: 空文字ならすぐに閉じる
 			combobox.closeDropdown();
 		}
-	}, [search]);
+	}, [search, combobox.closeDropdown]);
 
 	const crafts = lazyCraft.data === undefined ? [] : lazyCraft.data;
 

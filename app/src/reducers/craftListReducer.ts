@@ -1,5 +1,5 @@
-import type { RecipeContextValue } from "@/app/_component/Recipe/Recipe.context"
-import { defaultRecipeContext } from "@/app/_component/Recipe/Recipe.context"
+import type { RecipeContextValue } from "@/features/Recipe/Recipe.context"
+import { defaultRecipeContext } from "@/features/Recipe/Recipe.context"
 import type { RecipeData, RecipeDataId } from "@/providers/MaterialManagerContext"
 
 /**

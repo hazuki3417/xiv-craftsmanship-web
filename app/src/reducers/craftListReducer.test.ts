@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
-import { defaultRecipeContext } from "@/app/_component/Recipe/Recipe.context"
+import { defaultRecipeContext } from "@/features/Recipe/Recipe.context"
 import type { RecipeData } from "@/providers/MaterialManagerContext"
 import { craftListReducer } from "./craftListReducer"
 

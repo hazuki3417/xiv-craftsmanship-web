@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
-import { Node, Edge } from "@/hooks";
-import { Craft, Recipe } from "@/openapi";
+import type { Node, Edge } from "@/hooks";
+import type { Craft, Recipe } from "@/openapi";
 
 export interface RecipeContextValue {
 	spec: Craft | null;

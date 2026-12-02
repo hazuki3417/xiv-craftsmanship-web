@@ -1,6 +1,6 @@
 import { RFItemNode } from "./RFItemNode";
 import { ReactFlow } from "@xyflow/react";
-import { useRecipe } from "@/app/_component/Recipe";
+import { useRecipe } from "@/features/Recipe";
 import { Center, useMantineTheme } from "@mantine/core";
 
 export const Diagram = () => {

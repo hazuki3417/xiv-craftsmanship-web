@@ -1,5 +1,5 @@
 import { Group, Text } from "@mantine/core";
-import { Craft } from "@/openapi";
+import type { Craft } from "@/openapi";
 
 export type RecipeSearchDropdownItemProps = {
 	value: Craft;
