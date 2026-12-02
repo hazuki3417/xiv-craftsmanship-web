@@ -1,14 +1,13 @@
 import { Divider, Flex, Grid, Stack } from "@mantine/core";
-import { CraftItem, CraftItemSelect, RecipeSearch, useRecipe } from "../Recipe";
+import type { CraftItem } from "../Recipe";
+import { CraftItemSelect, RecipeSearch, useRecipe } from "../Recipe";
 import { useCallback, useMemo } from "react";
 import { useMaterialManager } from "@/hooks/useMaterialManager";
 import { RecipeInfoPanel } from "../Recipe/RecipeInfoPanel";
 import { Diagram } from "../Diagram";
 import { MaterialMiniTableSwitcher } from "../Recipe/MaterialMiniTableSwitcher";
 
-export type CraftProps = {};
-
-export const Craft = (props: CraftProps) => {
+export const Craft = () => {
 	const manager = useMaterialManager();
 	const recipe = useRecipe();
 
@@ -31,13 +30,13 @@ export const Craft = (props: CraftProps) => {
 		// 選択されているときの処理
 		const recipeId = recipe.value.spec.recipeId;
 		manager.action.add(recipeId, () => recipe.value);
-	}, [recipe.value.spec]);
+	}, [recipe.value, manager.action.add]);
 
 	const removeRecipe = useCallback(
 		(id: string) => {
 			manager.action.remove(id);
 		},
-		[recipe.value.spec],
+		[manager.action.remove],
 	);
 
 	return (
