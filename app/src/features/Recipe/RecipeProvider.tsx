@@ -1,9 +1,12 @@
-import { ReactNode, FC, useState, useEffect, useCallback, useRef } from "react";
-import { RecipeContext, RecipeContextValue } from "./Recipe.context";
+import { useState, useEffect, useCallback, useRef } from "react";
+import type { ReactNode, FC } from "react";
+import { RecipeContext } from "./Recipe.context";
+import type { RecipeContextValue } from "./Recipe.context";
 import { Depth } from "@/lib";
-import { Craft, Recipe } from "@/openapi";
+import type { Craft, Recipe } from "@/openapi";
 import { nanoid } from "nanoid";
-import { Node, useQuantity, useMaterialTree } from "@/hooks";
+import { useQuantity, useMaterialTree } from "@/hooks";
+import type { Node } from "@/hooks";
 import { parseRecipeTree } from "./parseRecipeTree";
 
 export interface RecipeProviderProps {
@@ -79,7 +82,7 @@ export const RecipeProvider: FC<RecipeProviderProps> = (props) => {
 
 		const { nodes, edges } = parseRecipeTree(recipe, root, depth);
 		setTree([root, ...nodes], edges);
-	}, [craft, recipe]);
+	}, [craft, recipe, quantity, setTree]);
 
 	/**
 	 * NOTE: 作成個数を変更したときの処理
@@ -101,7 +104,7 @@ export const RecipeProvider: FC<RecipeProviderProps> = (props) => {
 		console.debug("drawing tree diagrams. change quantity number.");
 
 		setQuantity(quantity);
-	}, [quantity]);
+	}, [quantity, craft, recipe, setQuantity]);
 
 	useEffect(() => {
 		isFirstRender.current = false;
@@ -139,7 +142,7 @@ export const RecipeProvider: FC<RecipeProviderProps> = (props) => {
 						setCraft(null);
 						setRecipe(null);
 						setTree([], []);
-					}, []),
+					}, [setTree]),
 				},
 			}}
 		>
@@ -147,4 +150,4 @@ export const RecipeProvider: FC<RecipeProviderProps> = (props) => {
 		</RecipeContext.Provider>
 	);
 };
-RecipeProvider.displayName = "@/_component/Recipe/RecipeProvider";
+RecipeProvider.displayName = "features/Recipe/RecipeProvider";

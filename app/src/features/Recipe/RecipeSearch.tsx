@@ -66,7 +66,7 @@ export const RecipeSearch = (props: RecipeSearchProps) => {
 
 	const onCloseDropdown = useCallback(() => {
 		combobox.closeDropdown();
-	}, []);
+	}, [combobox.closeDropdown]);
 
 	const onSerachChange = useCallback(
 		(event: React.ChangeEvent<HTMLInputElement>) => {
@@ -76,11 +76,11 @@ export const RecipeSearch = (props: RecipeSearchProps) => {
 	);
 
 	const onClear = useCallback(
-		(event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => {
+		() => {
 			setSearch({ value: "", isOnChange: false });
 			action.clear();
 		},
-		[],
+		[action.clear],
 	);
 
 	useEffect(() => {
@@ -103,14 +103,14 @@ export const RecipeSearch = (props: RecipeSearchProps) => {
 					console.error(error);
 				});
 		}
-	}, [debouncedSearch]);
+	}, [debouncedSearch, combobox.openDropdown]);
 
 	useEffect(() => {
 		if (search.value === "") {
 			// NOTE: 空文字ならすぐに閉じる
 			combobox.closeDropdown();
 		}
-	}, [search]);
+	}, [search, combobox.closeDropdown]);
 
 	const crafts = lazyCraft.data === undefined ? [] : lazyCraft.data;
 
