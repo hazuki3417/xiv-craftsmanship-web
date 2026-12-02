@@ -1,5 +1,4 @@
 export * from "./Craft";
-export * from "./Diagram";
 export * from "./Material";
 export * from "./MaterialCrystalTable";
 export * from "./MaterialInternalTable";
