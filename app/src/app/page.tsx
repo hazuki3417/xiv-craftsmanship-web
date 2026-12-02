@@ -1,17 +1,15 @@
 "use client";
 import { useState } from "react";
-import {
-	Craft,
-	defaultRecipeContext,
-	Material,
-} from "./_component";
+import { Craft } from "@/features/Craft";
+import { Material } from "@/features/Material";
+import { defaultRecipeContext } from "@/features/Recipe";
 import { MaterialManagerProvider } from "@/providers/MaterialManagerProvider";
 import { Grid, SegmentedControl } from "@mantine/core";
 import type { SegmentedControlItem } from "@mantine/core";
 
 // NOTE: 仮実装（いずれ消す）
 import axios from "axios";
-import { RecipeProvider } from "./_component/Recipe/RecipeProvider";
+import { RecipeProvider } from "@/features/Recipe/RecipeProvider";
 axios.defaults.baseURL = "http://localhost:3000/api/";
 
 const segments: SegmentedControlItem[] = [
