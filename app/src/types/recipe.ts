@@ -1,4 +1,4 @@
-import type { Node, Edge } from "@/hooks/useMaterialTree";
+import type { Node, Edge } from "@/types/materialTree";
 import type { Craft, Recipe } from "@/openapi";
 
 /** Recipe state snapshot independent of React Context and UI features. */

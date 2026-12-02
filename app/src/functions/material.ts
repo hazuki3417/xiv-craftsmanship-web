@@ -1,11 +1,5 @@
-import { NodeDataType } from "@/hooks";
-import { SortState, SortType } from "@/reducers/toggle-sort";
-import { ReactNode } from "react";
-import {
-	IconArrowsSort,
-	IconSortAscending,
-	IconSortDescending,
-} from "@tabler/icons-react";
+import type { NodeDataType } from "@/types/materialTree";
+import type { SortState } from "@/reducers/toggle-sort";
 
 export const aggregate = (nodes: NodeDataType[]): NodeDataType[] => {
 	const idMap: { [id: string]: NodeDataType } = {};
@@ -45,12 +39,3 @@ export const sorting = (
 	});
 };
 
-export const sortingIcon = (sort: SortType, size: string): ReactNode => {
-	if (sort === "ascending") {
-		return <IconSortAscending size={size} />;
-	}
-	if (sort === "descending") {
-		return <IconSortDescending size={size} />;
-	}
-	return <IconArrowsSort size={size} />;
-};

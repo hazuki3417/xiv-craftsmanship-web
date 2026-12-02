@@ -1,7 +1,7 @@
 import { memo } from "react";
 import { useRecipe } from "./Recipe.context";
 import { Button, Group } from "@mantine/core";
-import { QuanitityChangeInput } from "./QuanitityChangeInput";
+import { QuantityChangeInput } from "./QuantityChangeInput";
 import { RecipeInfo } from "./RecipeInfo";
 
 const MemoizedRecipeInfo = memo(RecipeInfo);
@@ -31,7 +31,7 @@ export const RecipeInfoPanel = (props: RecipeInfoPanelProps) => {
 	return (
 		<Group justify="space-between">
 			<Group>
-				<QuanitityChangeInput
+				<QuantityChangeInput
 					quantity={value.quantity.count}
 					onCountUp={action.quantity.countUp}
 					onCountDown={action.quantity.countDown}

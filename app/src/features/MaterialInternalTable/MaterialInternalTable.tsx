@@ -8,7 +8,8 @@ import {
 	useMaterialInternalTable,
 } from "./useMaterialInternalTable";
 import { useMemo } from "react";
-import { sorting, sortingIcon } from "@/functions/material";
+import { sorting } from "@/functions/material";
+import { SortIcon } from "@/ui/SortIcon";
 import { node } from "@/functions/node";
 
 export type MaterialInternalTableProps = {
@@ -20,9 +21,9 @@ export const MaterialInternalTable = (props: MaterialInternalTableProps) => {
 	const { sort, name, quantity } = useMaterialInternalTable(props.sort);
 
 	const iconSize = "16";
-	const iconName = useMemo(() => sortingIcon(sort.name, iconSize), [sort.name]);
+	const iconName = useMemo(() => <SortIcon sort={sort.name} size={iconSize} />, [sort.name]);
 	const iconQuantity = useMemo(
-		() => sortingIcon(sort.quantity, iconSize),
+		() => <SortIcon sort={sort.quantity} size={iconSize} />,
 		[sort.quantity],
 	);
 
@@ -49,4 +50,4 @@ export const MaterialInternalTable = (props: MaterialInternalTableProps) => {
 	);
 };
 
-MaterialInternalTable.displayName = "@/_component/MaterialInternalTable";
+MaterialInternalTable.displayName = "features/MaterialInternalTable";

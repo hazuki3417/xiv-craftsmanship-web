@@ -8,7 +8,8 @@ import {
 	useMaterialLeafTable,
 } from "./useMaterialLeafTable";
 import { useMemo } from "react";
-import { sorting, sortingIcon } from "@/functions/material";
+import { sorting } from "@/functions/material";
+import { SortIcon } from "@/ui/SortIcon";
 import { node } from "@/functions/node";
 
 export type MaterialLeafTableProps = {
@@ -20,9 +21,9 @@ export const MaterialLeafTable = (props: MaterialLeafTableProps) => {
 	const { sort, name, quantity } = useMaterialLeafTable(props.sort);
 
 	const iconSize = "16";
-	const iconName = useMemo(() => sortingIcon(sort.name, iconSize), [sort.name]);
+	const iconName = useMemo(() => <SortIcon sort={sort.name} size={iconSize} />, [sort.name]);
 	const iconQuantity = useMemo(
-		() => sortingIcon(sort.quantity, iconSize),
+		() => <SortIcon sort={sort.quantity} size={iconSize} />,
 		[sort.quantity],
 	);
 
@@ -49,4 +50,4 @@ export const MaterialLeafTable = (props: MaterialLeafTableProps) => {
 	);
 };
 
-MaterialLeafTable.displayName = "@/_component/MaterialLeafTable";
+MaterialLeafTable.displayName = "features/MaterialLeafTable";

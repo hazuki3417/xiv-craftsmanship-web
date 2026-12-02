@@ -8,7 +8,8 @@ import {
 	useMaterialMiniTable,
 } from "./useMaterialMiniTable";
 import { useMemo } from "react";
-import { sorting, sortingIcon } from "@/functions/material";
+import { sorting } from "@/functions/material";
+import { SortIcon } from "@/ui/SortIcon";
 import { useAggregateItems } from "@/hooks/useAggregateItems";
 
 export type MaterialMiniTableProps = {
@@ -20,9 +21,9 @@ export const MaterialMiniTable = (props: MaterialMiniTableProps) => {
 	const { sort, name, quantity } = useMaterialMiniTable(props.sort);
 
 	const iconSize = "16";
-	const iconName = useMemo(() => sortingIcon(sort.name, iconSize), [sort.name]);
+	const iconName = useMemo(() => <SortIcon sort={sort.name} size={iconSize} />, [sort.name]);
 	const iconQuantity = useMemo(
-		() => sortingIcon(sort.quantity, iconSize),
+		() => <SortIcon sort={sort.quantity} size={iconSize} />,
 		[sort.quantity],
 	);
 
@@ -46,4 +47,4 @@ export const MaterialMiniTable = (props: MaterialMiniTableProps) => {
 	);
 };
 
-MaterialMiniTable.displayName = "@/_component/MaterialMiniTable";
+MaterialMiniTable.displayName = "features/MaterialMiniTable";

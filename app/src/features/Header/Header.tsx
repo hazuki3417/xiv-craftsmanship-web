@@ -1,12 +1,7 @@
 "use client";
-import {
-	Container,
-	Flex,
-	MantineTheme,
-	rem,
-	useMantineTheme,
-} from "@mantine/core";
-import { FC } from "react";
+import { Container, Flex, rem, useMantineTheme } from "@mantine/core";
+import type { MantineTheme } from "@mantine/core";
+import type { FC } from "react";
 
 const makeStyle = (theme: MantineTheme) => {
 	return {

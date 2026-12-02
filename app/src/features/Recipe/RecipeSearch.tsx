@@ -1,130 +1,53 @@
-import { useState, useEffect, useCallback, memo } from "react";
-import { useRecipe } from "./Recipe.context";
+import { useCallback, useEffect, memo } from "react";
 import { Combobox, useCombobox } from "@mantine/core";
 import type { InputProps } from "@mantine/core";
-import { useDebouncedValue } from "@mantine/hooks";
-import { getCraft, getRecipe } from "@/openapi";
-import type { Craft } from "@/openapi";
 import { RecipeSearchBox } from "./RecipeSearchBox";
 import { RecipeSearchDropdown } from "./RecipeSearchDropdown";
+import { useRecipeSearch } from "./useRecipeSearch";
 
 const MemorizeRecipeSearchBox = memo(RecipeSearchBox);
 const MemorizeRecipeSearchDropdown = memo(RecipeSearchDropdown);
 
-type SearchState = {
-	value: string;
-	isOnChange: boolean;
-};
+export type RecipeSearchProps = Pick<InputProps, "style">;
 
-export type RecipeSearchProps = Pick<InputProps, "style"> & {};
-
-export const RecipeSearch = (props: RecipeSearchProps) => {
-	const { style } = props;
+export const RecipeSearch = ({ style }: RecipeSearchProps) => {
 	const combobox = useCombobox();
+	const { search, items, loading, onChange, clear, select } = useRecipeSearch();
 
-	const { value, action } = useRecipe();
-
-	const name = value.spec?.name || "";
-
-	const [search, setSearch] = useState<SearchState>({
-		value: name,
-		isOnChange: false,
-	});
-	const [debouncedSearch] = useDebouncedValue(search, 500);
-
-	const [lazyCraft, setLazyCraft] = useState<{
-		loading: boolean;
-		data?: Craft[];
-	}>({
-		loading: false,
-	});
-
-	const onOptionSubmit = async (value: string) => {
-		const craft = lazyCraft.data?.find((craft) => craft.recipeId === value);
-		if (!craft) {
-			return;
-		}
-
-		// 選択したアイテムの名称を検索Textに設定
-		setSearch({ value: craft.name, isOnChange: false });
+	const onOptionSubmit = useCallback((recipeId: string) => {
+		void select(recipeId);
 		combobox.closeDropdown();
-
-		// 選択したアイテムの詳細情報を取得
-		await getRecipe(craft.recipeId)
-			.then((res) => {
-				if (!res.data) {
-					console.error("response data not found");
-					return;
-				}
-				action.spec.set(craft);
-				action.tree.set(res.data);
-			})
-			.catch((error) => {
-				console.error(error);
-			});
-	};
+	}, [select, combobox.closeDropdown]);
 
 	const onCloseDropdown = useCallback(() => {
 		combobox.closeDropdown();
 	}, [combobox.closeDropdown]);
 
-	const onSerachChange = useCallback(
-		(event: React.ChangeEvent<HTMLInputElement>) => {
-			setSearch({ value: event.target.value, isOnChange: true });
-		},
-		[],
-	);
+	const onSearchChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+		onChange(event.target.value);
+	}, [onChange]);
 
-	const onClear = useCallback(
-		() => {
-			setSearch({ value: "", isOnChange: false });
-			action.clear();
-		},
-		[action.clear],
-	);
+	const onClear = useCallback(() => {
+		clear();
+		combobox.closeDropdown();
+	}, [clear, combobox.closeDropdown]);
 
 	useEffect(() => {
-		// NOTE: debounceにより最後の入力から一定時間後に発火する
-
-		if (debouncedSearch.isOnChange === false) {
-			// NOTE: Option選択による変更の場合は検索を行わない
-			return;
-		}
-
-		// NOTE: キー入力があるときは検索を行う
-		if (debouncedSearch.value) {
-			combobox.openDropdown();
-			setLazyCraft({ loading: true });
-			getCraft({ name: debouncedSearch.value })
-				.then((res) => {
-					setLazyCraft({ loading: false, data: res.data });
-				})
-				.catch((error) => {
-					console.error(error);
-				});
-		}
-	}, [debouncedSearch, combobox.openDropdown]);
-
-	useEffect(() => {
-		if (search.value === "") {
-			// NOTE: 空文字ならすぐに閉じる
-			combobox.closeDropdown();
-		}
-	}, [search, combobox.closeDropdown]);
-
-	const crafts = lazyCraft.data === undefined ? [] : lazyCraft.data;
+		if (search === "") combobox.closeDropdown();
+		else if (loading || items.length > 0) combobox.openDropdown();
+	}, [search, loading, items, combobox.closeDropdown, combobox.openDropdown]);
 
 	return (
 		<Combobox size="xs" store={combobox} onOptionSubmit={onOptionSubmit}>
 			<MemorizeRecipeSearchBox
 				style={style}
-				loading={lazyCraft.loading}
-				value={search.value}
+				loading={loading}
+				value={search}
 				onBlur={onCloseDropdown}
-				onChange={onSerachChange}
+				onChange={onSearchChange}
 				onClear={onClear}
 			/>
-			<MemorizeRecipeSearchDropdown items={crafts} />
+			<MemorizeRecipeSearchDropdown items={items} />
 		</Combobox>
 	);
 };
