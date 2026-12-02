@@ -1,98 +1,61 @@
 # 命名規則
 
-このドキュメントでは、プロジェクト全体の命名規則について説明します。
+## 前提
 
-## ディレクトリ命名
+フロントエンドの目標配置と依存関係は [project-structure.md](./project-structure.md) を正本とする。
+`memoria-web` の構造は参考にするが、汎用UIの正式な配置先は **`src/ui/`** とする。
+既存の `src/component/`・`src/app/_component/` は段階的に移行する。
 
-### コンポーネントディレクトリ
-- 規則: PascalCase
-- 例: `Header/`, `ClipBoardCopyButton/`
-- 理由: Reactコンポーネントの命名規則との一貫性
+## ディレクトリ名
 
-### 機能モジュールディレクトリ
-- 規則: camelCase
-- 例: `hooks/`, `functions/`
-- 理由: JavaScript/TypeScriptの一般的な命名規則との整合性
+| 対象 | 規則 | 例 |
+| --- | --- | --- |
+| 汎用UI | `ui/` 配下にPascalCaseのコンポーネント名 | `ui/CopyActionIcon/` |
+| 製品固有機能 | `features/` 配下にPascalCaseの機能名 | `features/Recipe/` |
+| 横断Context/Provider | `providers/` | `providers/MaterialManagerProvider.tsx` |
+| Hooks・Reducer・純粋関数 | 機能ごとの不要な専用ディレクトリを作らず、各分類の直下へ配置 | `hooks/useCraftList.ts` |
+| Next.jsのroute | App Routerの規約に従う | `app/page.tsx` |
+| その他の技術・設定ディレクトリ | 既存の命名規則を維持する | `graphql/`、`openapi/` |
 
-### その他のディレクトリ
-- 規則: kebab-case
-- 例: `xiv-craftsmanship-web/`
-- 理由: 一般的なプロジェクト命名規則との整合性
+`ui/` の判定は「画面上に表示されるか」ではなく「製品ドメインに依存しない再利用可能な部品か」とする。
+製作リストやレシピのContextを必要とするUIは `features/` に置く。
+複数部品で構成されたUIに限って、コンポーネント用フォルダを用意してよい。
 
-## ファイル命名
+## ファイル名
 
-### コンポーネント関連
-- メインコンポーネント: PascalCase.tsx
-  - 例: `Header.tsx`, `ClipBoardCopyButton.tsx`
-- Storybookファイル: PascalCase.stories.ts
-  - 例: `Header.stories.ts`
-- テストファイル: PascalCase.test.tsx
-  - 例: `Header.test.tsx`
-- エクスポート定義: index.ts
+| 種類 | 形式 | 対応テスト |
+| --- | --- | --- |
+| Reactコンポーネント | `PascalCase.tsx` | `PascalCase.test.tsx` |
+| カスタムHook | `useName.ts` | `useName.test.ts` |
+| Reducer | `nameReducer.ts` | `nameReducer.test.ts` |
+| 純粋関数 | `camelCase.ts` | `camelCase.test.ts` |
+| Storybook | `PascalCase.stories.tsx` | 実装・テストとは別ファイル |
+| Context・型 | `NameContext.ts` / `type.ts` 等 | 複雑なロジックを持つ場合は対応するテスト |
+| 再export | `index.ts` | 原則不要 |
+| Next.jsのエントリポイント | `page.tsx`・`layout.tsx`・`route.ts` | 振る舞いに応じて別途検証 |
 
-### フックとユーティリティ
-- カスタムフック: use{Name}.ts
-  - 例: `useQuantity.ts`, `useMaterialTree.ts`
-- ユーティリティ関数: camelCase.ts
-  - 例: `material.ts`, `node.ts`
-- 型定義ファイル: camelCase.d.ts
-  - 例: `env.d.ts`
+公開する関数、Hook、Reducer、コンポーネントは原則 **1ファイルに1つ**。
+実装のテストは原則 **1ファイル対1テストファイル** とし、同じディレクトリに置く。
+複数の `describe` やテストケースを1つの対応テストファイルに記載してよい。
+小さな内部関数・型・定数・index再export・自動生成コードを無理に個別ファイル化しない。
 
-### GraphQL関連
-- クエリ/ミューテーション: camelCase.ts
-  - 例: `getItems.ts`, `updateItem.ts`
-- スキーマ定義: camelCase.graphql
-  - 例: `schema.graphql`
+## コード上の名前
 
-### 設定ファイル
-- 規則: kebab-case.{json|js|ts}
-- 例: `tsconfig.json`, `next.config.mjs`
+- Reactコンポーネントと共有型: PascalCase（`RecipeInfoPanel`、`QuantityState`）。
+- Hooks: `use` + PascalCase（`useCraftList`）。
+- Reducers: 対象 + `Reducer`（`craftListReducer`）。Actionの形は `(state, action) => nextState`。
+- 純粋関数・変数: camelCase（`getCraftMaterialNodes`、`calculateTotal`）。
+- 定数: SCREAMING_SNAKE_CASE（`MAX_ITEMS`）。
+- コンポーネントProps: `{ComponentName}Props`。
+- Reducer State / Action: `{Name}State` / `{Name}Action`。
+- イベントのProps: `on{Event}`（`onClick`）。
+- 内部のイベントハンドラ: `handle{Action}`（`handleSubmit`）。
+- BooleanのProps: `is`、`has`、`should` で始める。
 
-## コード命名
+## 依存・import
 
-### 型定義
-#### インターフェース
-- コンポーネントProps: `{ComponentName}Props`
-  - 例: `interface HeaderProps`
-- カスタムフック戻り値: `Use{Name}`
-  - 例: `interface UseQuantity`
-- その他: PascalCase
-  - 例: `interface NodeDataType`
-
-#### 型エイリアス
-- 共有型: PascalCase
-  - 例: `type Maybe<T>`, `type InputMaybe<T>`
-- 状態管理: `{Name}State`
-  - 例: `type QuantityState`
-- アクション型: `{Name}Action`
-  - 例: `type QuantityAction`
-
-#### 列挙型
-- 規則: PascalCase
-- 例: `enum SortType`
-
-### 変数・関数
-- 関数名: camelCase
-  - 例: `calculateTotal`, `handleChange`
-- 変数名: camelCase
-  - 例: `userId`, `itemCount`
-- グローバル定数: SCREAMING_SNAKE_CASE
-  - 例: `MAX_ITEMS`, `DEFAULT_LIMIT`
-- デフォルト値: `default{Name}`
-  - 例: `defaultQuantityState`
-- 設定オブジェクト: camelCase
-  - 例: `themeConfig`
-
-## コンポーネントProps
-
-### イベントハンドラ
-- 規則: `on{Event}`
-- 例: `onClick`, `onSubmit`, `onValueChange`
-
-### コールバック関数
-- 規則: `handle{Action}`
-- 例: `handleClick`, `handleSubmit`
-
-### Boolean Props
-- 規則: is/has/should で始める
-- 例: `isLoading`, `hasError`, `shouldUpdate`
+- 汎用UIは製品固有Context・API・Reducerに依存しない。
+- Reducerと純粋関数からReactのHookや画面コンポーネントをimportしない。
+- 同じコンポーネント群では親が子をimportし、子から親をimportしない。
+- 移動時はimportパス・Storybook参照・テスト・生成設定を確認する。
+- 旧名称を残すためだけの恒久的な互換フォルダを増やさない。
