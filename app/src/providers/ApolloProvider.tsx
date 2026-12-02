@@ -1,7 +1,7 @@
 "use client";
 import { ApolloProvider as OriginProvider } from "@apollo/client";
-import { FC } from "react";
-import { ReactNode, memo, useMemo } from "react";
+import { memo, useMemo } from "react";
+import type { FC, ReactNode } from "react";
 import { ApolloClient } from "@/graphql";
 
 type Props = {

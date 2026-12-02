@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest"
 import { defaultRecipeContext } from "@/app/_component/Recipe/Recipe.context"
-import type { RecipeData } from "@/app/_component/MaterialManagerProvider/MaterialManagerProvider.context"
+import type { RecipeData } from "@/providers/MaterialManagerContext"
 import { craftListReducer } from "./craftListReducer"
 
 describe("craftListReducer", () => {

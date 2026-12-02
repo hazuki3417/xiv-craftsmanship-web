@@ -1,5 +1,5 @@
 import type { NodeDataType } from "@/hooks/useMaterialTree"
-import type { RecipeData } from "@/app/_component/MaterialManagerProvider/MaterialManagerProvider.context"
+import type { RecipeData } from "@/providers/MaterialManagerContext"
 
 /** Keep BOM occurrences separate for per-path rounding; omit finished-product roots. */
 export const getCraftMaterialNodes = (

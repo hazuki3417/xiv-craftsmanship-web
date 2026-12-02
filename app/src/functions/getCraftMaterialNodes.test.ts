@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { defaultRecipeContext } from "@/app/_component/Recipe/Recipe.context"
-import type { RecipeData } from "@/app/_component/MaterialManagerProvider/MaterialManagerProvider.context"
+import type { RecipeData } from "@/providers/MaterialManagerContext"
 import type { Node, NodeType } from "@/hooks/useMaterialTree"
 import { getCraftMaterialNodes } from "./getCraftMaterialNodes"
 

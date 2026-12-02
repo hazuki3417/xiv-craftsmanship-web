@@ -1,6 +1,6 @@
-import { createContext, useContext } from "react";
-import type { RecipeContextValue } from "../Recipe";
-import type { NodeDataType } from "@/hooks";
+import { createContext } from "react";
+import type { RecipeContextValue } from "@/app/_component/Recipe/Recipe.context";
+import type { NodeDataType } from "@/hooks/useMaterialTree";
 
 export type RecipeDataId = string;
 export type RecipeData = {
@@ -36,12 +36,3 @@ export const MaterialManagerContext = createContext<
 	MaterialManagerContextType | undefined
 >(undefined);
 
-export const useMaterialManager = () => {
-	const context = useContext(MaterialManagerContext);
-	if (context === undefined) {
-		throw new Error(
-			"useMaterialManager must be used within a MaterialManagerProvider",
-		);
-	}
-	return context;
-};

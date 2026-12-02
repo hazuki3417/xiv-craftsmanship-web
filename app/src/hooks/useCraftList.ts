@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useReducer } from "react"
 import type { RecipeContextValue } from "@/app/_component/Recipe/Recipe.context"
-import type { RecipeDataId } from "@/app/_component/MaterialManagerProvider/MaterialManagerProvider.context"
+import type { RecipeDataId } from "@/providers/MaterialManagerContext"
 import { getCraftMaterialNodes } from "@/functions/getCraftMaterialNodes"
 import { craftListReducer } from "@/reducers/craftListReducer"
 

@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from "react"
 import { useCraftList } from "@/hooks/useCraftList"
-import { MaterialManagerContext } from "./MaterialManagerProvider.context"
+import { MaterialManagerContext } from "./MaterialManagerContext"
 
 export type MaterialManagerProviderProps = {
   children: ReactNode
@@ -26,4 +26,4 @@ export const MaterialManagerProvider: FC<MaterialManagerProviderProps> = ({
     </MaterialManagerContext.Provider>
   )
 }
-MaterialManagerProvider.displayName = "component/MaterialManagerProvider"
+MaterialManagerProvider.displayName = "providers/MaterialManagerProvider"
