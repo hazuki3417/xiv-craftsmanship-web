@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { parseRecipeTree } from "./parseRecipeTree";
-import { Node } from "@/hooks";
+import type { Node } from "@/hooks";
 import { nanoid } from "nanoid";
-import { Depth } from "./../../../lib";
-import { Craft, Recipe } from "@/openapi";
+import { Depth } from "@/lib";
+import type { Craft, Recipe } from "@/openapi";
 
 describe("tree reducer test", () => {
 	describe("toggle name", () => {

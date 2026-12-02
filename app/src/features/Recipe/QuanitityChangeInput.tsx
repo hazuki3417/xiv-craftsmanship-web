@@ -18,14 +18,14 @@ export const QuanitityChangeInput = (props: QuanitityChangeInputProps) => {
 				<IconPlus style={{ width: rem(16) }} onClick={onCountUp} />
 			</ActionIcon>
 		);
-	}, []);
+	}, [onCountUp]);
 	const CountDownIcon = useMemo(() => {
 		return (
 			<ActionIcon variant="light">
 				<IconMinus style={{ width: rem(16) }} onClick={onCountDown} />
 			</ActionIcon>
 		);
-	}, []);
+	}, [onCountDown]);
 
 	return (
 		<Group gap="xs">

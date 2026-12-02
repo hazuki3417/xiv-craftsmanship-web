@@ -1,6 +1,6 @@
 import { Combobox } from "@mantine/core";
 import { useMemo } from "react";
-import { Craft } from "@/openapi";
+import type { Craft } from "@/openapi";
 import { RecipeSearchDropdownItem } from "./RecipeSearchDropdownItem";
 
 export type RecipeSearchDropdownProps = {

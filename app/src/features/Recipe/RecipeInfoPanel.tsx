@@ -1,9 +1,8 @@
-import { memo, useCallback } from "react";
+import { memo } from "react";
 import { useRecipe } from "./Recipe.context";
-import { ActionIcon, Button, Group, rem } from "@mantine/core";
+import { Button, Group } from "@mantine/core";
 import { QuanitityChangeInput } from "./QuanitityChangeInput";
 import { RecipeInfo } from "./RecipeInfo";
-import { IconPlus } from "@tabler/icons-react";
 
 const MemoizedRecipeInfo = memo(RecipeInfo);
 

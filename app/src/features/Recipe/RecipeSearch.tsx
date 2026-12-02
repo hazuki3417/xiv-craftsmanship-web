@@ -1,13 +1,10 @@
-import { FC, useState, useEffect, useCallback, memo } from "react";
+import { useState, useEffect, useCallback, memo } from "react";
 import { useRecipe } from "./Recipe.context";
-import {
-	Combobox,
-	ComboboxProps,
-	InputProps,
-	useCombobox,
-} from "@mantine/core";
+import { Combobox, useCombobox } from "@mantine/core";
+import type { InputProps } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
-import { Craft, getCraft, getRecipe } from "@/openapi";
+import { getCraft, getRecipe } from "@/openapi";
+import type { Craft } from "@/openapi";
 import { RecipeSearchBox } from "./RecipeSearchBox";
 import { RecipeSearchDropdown } from "./RecipeSearchDropdown";
 

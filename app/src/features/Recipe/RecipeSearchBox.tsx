@@ -1,14 +1,8 @@
-import {
-	ActionIcon,
-	BoxProps,
-	Combobox,
-	Input,
-	InputProps,
-	Loader,
-	rem,
-} from "@mantine/core";
+import { ActionIcon, Combobox, Input, Loader, rem } from "@mantine/core";
+import type { InputProps } from "@mantine/core";
 import { IconSearch, IconX } from "@tabler/icons-react";
-import React, { useMemo } from "react";
+import { useMemo } from "react";
+import type React from "react";
 
 export type RecipeSearchBoxProps = Pick<InputProps, "style"> & {
 	loading: boolean;

@@ -1,11 +1,8 @@
 import { memo, useState } from "react";
 import { useRecipe } from "./Recipe.context";
 
-import {
-	SegmentedControl,
-	ScrollArea,
-	SegmentedControlItem,
-} from "@mantine/core";
+import { SegmentedControl, ScrollArea } from "@mantine/core";
+import type { SegmentedControlItem } from "@mantine/core";
 
 import { MaterialMiniTable } from "@/features/MaterialMiniTable";
 import { node } from "@/functions/node";
@@ -18,11 +15,7 @@ const segments: SegmentedControlItem[] = [
 
 const MemorizeSegmentedControl = memo(SegmentedControl);
 
-export type MaterialMiniTableSwitcherProps = {};
-
-export const MaterialMiniTableSwitcher = (
-	props: MaterialMiniTableSwitcherProps,
-) => {
+export const MaterialMiniTableSwitcher = () => {
 	const { value } = useRecipe();
 	const [segment, setSegment] = useState<string>("leaf");
 
