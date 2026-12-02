@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Craft } from "@/features/Craft";
 import { Material } from "@/features/Material";
-import { defaultRecipeContext } from "@/features/Recipe";
+import { defaultRecipeContext } from "@/types/recipe";
 import { MaterialManagerProvider } from "@/providers/MaterialManagerProvider";
 import { Grid, SegmentedControl } from "@mantine/core";
 import type { SegmentedControlItem } from "@mantine/core";

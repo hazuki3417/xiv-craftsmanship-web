@@ -1,5 +1,5 @@
 import { createContext } from "react";
-import type { RecipeContextValue } from "@/features/Recipe/Recipe.context";
+import type { RecipeContextValue } from "@/types/recipe";
 import type { NodeDataType } from "@/hooks/useMaterialTree";
 
 export type RecipeDataId = string;
