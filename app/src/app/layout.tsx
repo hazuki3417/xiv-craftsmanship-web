@@ -1,11 +1,12 @@
 import "@mantine/core/styles.css";
 import "@xyflow/react/dist/style.css";
 import { ColorSchemeScript, Container } from "@mantine/core";
-import { FC } from "react";
-import { ReactNode } from "react";
+import type { FC, ReactNode } from "react";
 import type { Metadata } from "next";
 import { theme } from "@/lib/theme";
-import { Header, ApolloProvider, ThemeProvider } from "@/component";
+import { Header } from "@/component/Header";
+import { ApolloProvider } from "@/providers/ApolloProvider";
+import { ThemeProvider } from "@/providers/ThemeProvider";
 
 const metadata: Metadata = {
 	title: "xiv-craftsmanship",
