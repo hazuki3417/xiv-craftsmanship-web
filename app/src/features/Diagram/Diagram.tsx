@@ -1,12 +1,9 @@
 import { RFItemNode } from "./RFItemNode";
 import { ReactFlow } from "@xyflow/react";
-import { useRecipe } from "../Recipe";
+import { useRecipe } from "@/app/_component/Recipe";
 import { Center, useMantineTheme } from "@mantine/core";
 
-export type DiagramProps = {};
-
-export const Diagram = (props: DiagramProps) => {
-	const { ...rest } = props;
+export const Diagram = () => {
 	const theme = useMantineTheme();
 	const { value } = useRecipe();
 
@@ -31,4 +28,4 @@ export const Diagram = (props: DiagramProps) => {
 		</ReactFlow>
 	);
 };
-Diagram.displayName = "@/component/Diagram";
+Diagram.displayName = "features/Diagram";

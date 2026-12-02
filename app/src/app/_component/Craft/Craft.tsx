@@ -4,7 +4,7 @@ import { CraftItemSelect, RecipeSearch, useRecipe } from "../Recipe";
 import { useCallback, useMemo } from "react";
 import { useMaterialManager } from "@/hooks/useMaterialManager";
 import { RecipeInfoPanel } from "../Recipe/RecipeInfoPanel";
-import { Diagram } from "../Diagram";
+import { Diagram } from "@/features/Diagram";
 import { MaterialMiniTableSwitcher } from "../Recipe/MaterialMiniTableSwitcher";
 
 export const Craft = () => {
