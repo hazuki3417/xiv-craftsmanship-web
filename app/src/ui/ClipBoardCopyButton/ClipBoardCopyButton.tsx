@@ -1,6 +1,6 @@
 import { CopyButton } from "@mantine/core";
 import { ReactNode, useCallback } from "react";
-import { CopyActionIcon } from "@/component";
+import { CopyActionIcon } from "@/ui/CopyActionIcon";
 
 export interface ClipBoardCopyButtonProps {
 	value: string;
@@ -19,4 +19,4 @@ export const ClipBoardCopyButton = (props: ClipBoardCopyButtonProps) => {
 	const memoToggleIcon = useCallback(toggleIcon, []);
 	return <CopyButton value={value} timeout={2000} children={memoToggleIcon} />;
 };
-ClipBoardCopyButton.displayName = "@/component/ClipBoardCopyButton";
+ClipBoardCopyButton.displayName = "@/ui/ClipBoardCopyButton";
