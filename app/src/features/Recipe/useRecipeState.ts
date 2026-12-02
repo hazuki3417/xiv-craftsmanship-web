@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useReducer, useEffect, useCallback, useRef } from "react";
 import { Depth } from "@/lib";
 import type { Craft, Recipe } from "@/openapi";
 import { nanoid } from "nanoid";
@@ -7,6 +7,7 @@ import type { Node } from "@/hooks";
 import type { RecipeContextValue } from "@/types/recipe";
 import type { RecipeContextType } from "./Recipe.context";
 import { parseRecipeTree } from "./parseRecipeTree";
+import { recipeSelectionReducer } from "@/reducers/recipeSelectionReducer";
 
 /**
  * Owns the currently edited recipe, its diagram, and quantity updates.
@@ -15,8 +16,11 @@ import { parseRecipeTree } from "./parseRecipeTree";
 export const useRecipeState = (value: RecipeContextValue): RecipeContextType => {
 	const isFirstRender = useRef(true);
 
-	const [craft, setCraft] = useState(value.spec);
-	const [recipe, setRecipe] = useState(value.tree);
+	const [selection, dispatchSelection] = useReducer(recipeSelectionReducer, {
+		spec: value.spec,
+		tree: value.tree,
+	});
+	const { spec: craft, tree: recipe } = selection;
 
 	const { quantity, countUp, countDown, set } = useQuantity({
 		count: value.quantity.count,
@@ -119,12 +123,12 @@ export const useRecipeState = (value: RecipeContextValue): RecipeContextType => 
 				action: {
 					spec: {
 						set: useCallback((craft: Craft) => {
-							setCraft(craft);
+							dispatchSelection({ type: "setSpec", spec: craft });
 						}, []),
 					},
 					tree: {
 						set: useCallback((recipe: Recipe) => {
-							setRecipe(recipe);
+							dispatchSelection({ type: "setTree", tree: recipe });
 						}, []),
 					},
 					quantity: {
@@ -133,8 +137,7 @@ export const useRecipeState = (value: RecipeContextValue): RecipeContextType => 
 						countDown: countDown,
 					},
 					clear: useCallback(() => {
-						setCraft(null);
-						setRecipe(null);
+						dispatchSelection({ type: "clear" });
 						setTree([], []);
 					}, [setTree]),
 				},
