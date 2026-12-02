@@ -7,7 +7,7 @@ import {
 	SegmentedControlItem,
 } from "@mantine/core";
 
-import { MaterialMiniTable } from "@/app/_component/MaterialMiniTable";
+import { MaterialMiniTable } from "@/features/MaterialMiniTable";
 import { node } from "@/functions/node";
 
 const segments: SegmentedControlItem[] = [

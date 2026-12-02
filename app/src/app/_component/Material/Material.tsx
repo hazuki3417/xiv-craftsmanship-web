@@ -1,7 +1,7 @@
 import { Grid, ScrollArea, Stack, Title } from "@mantine/core";
-import { MaterialCrystalTable } from "../MaterialCrystalTable";
-import { MaterialInternalTable } from "../MaterialInternalTable";
-import { MaterialLeafTable } from "../MaterialLeafTable";
+import { MaterialCrystalTable } from "@/features/MaterialCrystalTable";
+import { MaterialInternalTable } from "@/features/MaterialInternalTable";
+import { MaterialLeafTable } from "@/features/MaterialLeafTable";
 import { useMaterialManager } from "@/hooks/useMaterialManager";
 import { useMemo } from "react";
 
