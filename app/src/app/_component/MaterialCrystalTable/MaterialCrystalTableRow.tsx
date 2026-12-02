@@ -1,5 +1,5 @@
 import { FC, memo } from "react";
-import { ClipBoardCopyInput } from "@/component";
+import { ClipBoardCopyInput } from "@/ui";
 import { Table } from "@mantine/core";
 
 const MemoizedClipBoardCopyInput = memo(ClipBoardCopyInput);
