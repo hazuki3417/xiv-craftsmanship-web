@@ -1,6 +1,6 @@
 import type { RecipeContextValue } from "@/app/_component/Recipe/Recipe.context"
 import { defaultRecipeContext } from "@/app/_component/Recipe/Recipe.context"
-import type { RecipeData, RecipeDataId } from "@/app/_component/MaterialManagerProvider/MaterialManagerProvider.context"
+import type { RecipeData, RecipeDataId } from "@/providers/MaterialManagerContext"
 
 /**
  * A pure state transition function. All craft-list modifications are expressed
