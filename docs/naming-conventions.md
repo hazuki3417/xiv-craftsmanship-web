@@ -4,7 +4,7 @@
 
 フロントエンドの目標配置と依存関係は [project-structure.md](./project-structure.md) を正本とする。
 `memoria-web` の構造は参考にするが、汎用UIの正式な配置先は **`src/ui/`** とする。
-既存の `src/component/`・`src/app/_component/` は段階的に移行する。
+旧 `src/component/`・`src/app/_component/` からの移行は完了している。
 
 ## ディレクトリ名
 

@@ -6,9 +6,9 @@
 `memoria-web` および `memoria-design` の Presentation/Container 分離を参考にするが、ディレクトリ名や階層はそのまま複製しない。
 
 **移行先の正式名称は `ui/` とする**。`components/` は新設しない。
-この文書は**目標構成**を示すもので、既存コードの移動が完了したことを意味しない。
+この文書はフロントエンドの**現行配置規則**を示す。
 
-## 目標構成
+## ディレクトリ構成
 
 ```text
 .
@@ -54,7 +54,7 @@ UIに見えるものを一律 `ui/` に入れるわけではない。
 `ClipBoardCopyButton` や `CopyActionIcon` のような用途非依存の部品は `ui/` に配置する。
 `RecipeSearch` や `Diagram` のように製作レシピ・BOM固有のデータや状態に依存するものは `features/` に配置する。
 画面構成だけを行うファイルは `app/` に残す。
-Headerのような境界が曖昧な部品は、実際の依存と再利用範囲を調べてから移動先を決める。
+製品固有の文字列を直接表示する `Header` は `features/Header/` に置く。汎用的なソートアイコンは `ui/SortIcon/` に置く。
 
 ### 依存方向
 
@@ -81,12 +81,13 @@ Headerのような境界が曖昧な部品は、実際の依存と再利用範�
 4. 横断的Context/Providerを `src/providers/` に整理し、循環依存とContextへの不要な依存を解消する。
 5. `functions/`・`lib/`・`hooks/`・`reducers/` の責務と型依存を再点検する。
 
-各段階は**挙動を変更しない小さなPR**とし、最低限Vitest・型チェック・Biome・Next.jsビルドを確認する。
+移行時は原則として挙動を維持し、最低限Vitest・型チェック・Biome・Next.jsビルドを確認する。複数の関連修正を1つのPRにまとめることもできる。
 UI移動時には必要に応じてStorybookの参照・importも更新する。
 表示の目視確認ができない期間にスタイル変更・VRTスナップショット更新は行わない。
 
-## 現状との差分
+## 現在の構成
 
-2026年12月時点で `src/component/` と `src/app/_component/` が残っている。
-前者には汎用UIとProviderが混在し、後者には製品機能UIとContextが混在している。
-この文書の `ui/`、`features/`、`providers/` は移行先であり、各段階のPR完了までは旧パスを実在する配置として扱う。
+`src/component/` と `src/app/_component/` からの移行を完了し、UIは `ui/` と `features/` に分類する。
+横断的な状態管理Hook・Reducerは、それぞれ `hooks/`・`reducers/` に配置する。
+BOM数量計算などの純粋関数は `functions/` に配置し、UIのレンダリング関数を混在させない。
+型は `types/` に集約し、純粋関数がHookからランタイム値をimportする依存方向を避ける。

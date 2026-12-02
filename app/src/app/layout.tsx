@@ -4,7 +4,7 @@ import { ColorSchemeScript, Container } from "@mantine/core";
 import type { FC, ReactNode } from "react";
 import type { Metadata } from "next";
 import { theme } from "@/lib/theme";
-import { Header } from "@/component/Header";
+import { Header } from "@/features/Header";
 import ApolloProvider from "@/providers/ApolloProvider";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 

@@ -8,7 +8,8 @@ import {
 	useMaterialCrystalTable,
 } from "./useMaterialCrystalTable";
 import { useMemo } from "react";
-import { sorting, sortingIcon } from "@/functions/material";
+import { sorting } from "@/functions/material";
+import { SortIcon } from "@/ui/SortIcon";
 import { node } from "@/functions/node";
 
 export type MaterialCrystalTableProps = {
@@ -20,9 +21,9 @@ export const MaterialCrystalTable = (props: MaterialCrystalTableProps) => {
 	const { sort, name, quantity } = useMaterialCrystalTable(props.sort);
 
 	const iconSize = "16";
-	const iconName = useMemo(() => sortingIcon(sort.name, iconSize), [sort.name]);
+	const iconName = useMemo(() => <SortIcon sort={sort.name} size={iconSize} />, [sort.name]);
 	const iconQuantity = useMemo(
-		() => sortingIcon(sort.quantity, iconSize),
+		() => <SortIcon sort={sort.quantity} size={iconSize} />,
 		[sort.quantity],
 	);
 
@@ -49,4 +50,4 @@ export const MaterialCrystalTable = (props: MaterialCrystalTableProps) => {
 	);
 };
 
-MaterialCrystalTable.displayName = "@/_component/MaterialCrystalTable";
+MaterialCrystalTable.displayName = "features/MaterialCrystalTable";

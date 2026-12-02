@@ -2,14 +2,14 @@ import { ActionIcon, Group, NumberInput, rem } from "@mantine/core";
 import { IconMinus, IconPlus } from "@tabler/icons-react";
 import { useMemo } from "react";
 
-export type QuanitityChangeInputProps = {
+export type QuantityChangeInputProps = {
 	quantity: number;
 	onCountUp: React.MouseEventHandler<SVGSVGElement>;
 	onCountDown: React.MouseEventHandler<SVGSVGElement>;
 	onChange: (value: string | number) => void;
 };
 
-export const QuanitityChangeInput = (props: QuanitityChangeInputProps) => {
+export const QuantityChangeInput = (props: QuantityChangeInputProps) => {
 	const { quantity, onCountUp, onCountDown, onChange } = props;
 
 	const CountUpIcon = useMemo(() => {
