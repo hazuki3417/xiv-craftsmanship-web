@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import type { ReactNode, FC } from "react";
 import { RecipeContext } from "./Recipe.context";
-import type { RecipeContextValue } from "./Recipe.context";
+import type { RecipeContextValue } from "@/types/recipe";
 import { Depth } from "@/lib";
 import type { Craft, Recipe } from "@/openapi";
 import { nanoid } from "nanoid";

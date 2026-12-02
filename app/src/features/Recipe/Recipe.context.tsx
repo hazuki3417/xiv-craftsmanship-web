@@ -1,26 +1,9 @@
 import { createContext, useContext } from "react";
-import type { Node, Edge } from "@/hooks";
 import type { Craft, Recipe } from "@/openapi";
+import type { RecipeContextValue } from "@/types/recipe";
 
-export interface RecipeContextValue {
-	spec: Craft | null;
-	tree: Recipe | null;
-	nodes: Node[];
-	edges: Edge[];
-	quantity: {
-		count: number;
-	};
-}
-
-export const defaultRecipeContext: RecipeContextValue = {
-	spec: null,
-	tree: null,
-	nodes: [],
-	edges: [],
-	quantity: {
-		count: 1,
-	},
-};
+export { defaultRecipeContext } from "@/types/recipe";
+export type { RecipeContextValue } from "@/types/recipe";
 
 export interface RecipeContextAction {
 	spec: {

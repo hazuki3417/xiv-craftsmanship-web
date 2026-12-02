@@ -2,7 +2,7 @@
 import { act, createElement } from "react"
 import { createRoot } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
-import { defaultRecipeContext } from "@/features/Recipe/Recipe.context"
+import { defaultRecipeContext } from "@/types/recipe"
 import { useCraftList } from "./useCraftList"
 
 let current: ReturnType<typeof useCraftList>
