@@ -12,8 +12,6 @@ import { recipeSelectionReducer } from "@/reducers/recipeSelectionReducer";
  * The saved craft list remains managed independently by useCraftList.
  */
 export const useRecipeState = (value: RecipeContextValue): RecipeContextType => {
-	const isFirstRender = useRef(true);
-
 	const [selection, dispatchSelection] = useReducer(recipeSelectionReducer, {
 		spec: value.spec,
 		tree: value.tree,
