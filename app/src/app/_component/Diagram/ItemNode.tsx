@@ -1,6 +1,6 @@
 import { Box, Group, Stack } from "@mantine/core";
 import { memo } from "react";
-import { ClipBoardCopyInput } from "@/component";
+import { ClipBoardCopyInput } from "@/ui";
 
 const MemorizedClipBoardCopyInput = memo(ClipBoardCopyInput);
 

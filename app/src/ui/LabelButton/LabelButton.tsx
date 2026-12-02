@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Group, UnstyledButton } from "@mantine/core";
 
 export type LabelButtonProps = {
