@@ -1,4 +1,5 @@
-import { memo, ReactNode } from "react";
+import { memo } from "react";
+import type { ReactNode } from "react";
 import { rem, Table } from "@mantine/core";
 import { LabelButton } from "@/ui/LabelButton";
 

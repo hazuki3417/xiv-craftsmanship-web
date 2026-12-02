@@ -1,4 +1,5 @@
-import { Input, InputProps } from "@mantine/core";
+import { Input } from "@mantine/core";
+import type { InputProps } from "@mantine/core";
 import { memo } from "react";
 import { ClipBoardCopyButton } from "../ClipBoardCopyButton";
 
