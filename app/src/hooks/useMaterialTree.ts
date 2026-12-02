@@ -20,11 +20,11 @@ export const useMaterialTree = (value: MaterialTreeState): UseMaterialTree => {
 	const setTree = useCallback((nodes: Node[], edges: Edge[]) => {
 		setNodes(nodes);
 		setEdges(edges);
-	}, []);
+	}, [setNodes, setEdges]);
 
 	const setQuantity = useCallback((quantity: number) => {
 		setNodes((prev) => calcQuantity(prev, quantity));
-	}, []);
+	}, [setNodes]);
 
 	return {
 		nodes: nodes,
