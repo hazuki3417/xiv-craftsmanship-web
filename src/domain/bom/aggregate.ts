@@ -29,6 +29,8 @@ export const aggregateMaterials = (plans: readonly CalculatedPlan[]): RequiredMa
     });
     node.children.forEach(addOccurrence);
   };
-  plans.forEach((plan) => plan.materials.forEach(addOccurrence));
+  plans.forEach((plan) => {
+    plan.materials.forEach(addOccurrence);
+  });
   return [...rows.values()];
 };
