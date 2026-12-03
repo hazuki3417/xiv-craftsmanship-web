@@ -49,7 +49,7 @@ jobs:
           head="${PR_HEAD_SHA:-$(git rev-parse HEAD)}"
           # Ignore unchanged-content renames caused by flattening app/src to src.
           # Changed/new files are still checked. Diff from the repository root.
-          mapfile -d '' -t changed < <(git diff -M --name-only -z --diff-filter=ACM "$base" "$head" -- src)
+          mapfile -d '' -t changed < <(git diff -M --name-only -z --diff-filter=ACM "$base" "$head" --)
           files=()
           for file in "${changed[@]}"; do
             case "$file" in
