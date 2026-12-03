@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | [screen-structure.md](./screen-structure.md) | 画面分割、切替、レスポンシブ、全体レイアウト | 基本方針合意済み。詳細は継続検討 |
 | [craft-planning.md](./craft-planning.md) | 製作計画：検索・製作リスト・プレビュー・BOM・レシピ選択 | 基本方針とレシピ選択UI詳細に合意済み。実APIとの最終照合は未完了 |
-| [required-materials.md](./required-materials.md) | 必要素材：調達対象の確認 | 画面の責務のみ合意済み。詳細は未決定 |
+| [required-materials.md](./required-materials.md) | 必要素材：調達対象の確認 | 3分類とAPI I/Fを前提に表示案を検討中。レイアウト未決定 |
 
 ## 合意済みの全体原則（2026-12-03）
 
@@ -29,7 +29,7 @@
 - **末端素材（ドメイン上の説明）**：製作で生成できず、店売りや採集など製作以外の手段で手に入れるアイテム。
 - **クリスタル**：アイテムではあるが、中間素材・末端素材のいずれでもない独立した分類。製作時に消費するコスト（製造における電力に相当）として捉える。
 - **製作可能性・クリスタルの判定方針**：スクレイピングデータのDB取り込み完了後、`recipes.item_id` への参照有無を `isCraftable: boolean`、`item_tree.type=crystal` による使用有無を `isCrystal: boolean` としてアイテム単位で算出・保持する。クリスタルは中間／末端に振り分けない。DB未収録レシピが存在する可能性は残る。異なる用途で同じアイテムが登録された場合などはデータ不整合として検証する。
-- **API公開方針（A案採用）**：DBから算出した `isCraftable: boolean` と `isCrystal: boolean` をそのまま返し、APIで `category` を確定しない。BOM上の表示分類はWeb側で判断する。具体的なレスポンス位置と不整合時の扱いは今後決める。
+- **API公開方針（A案採用）**：DBから算出した `isCraftable: boolean` と `isCrystal: boolean` をそのまま返し、APIで `category` を確定しない。具体的には既存の `GET /recipe/{recipeId}` に含まれる再帰的な `Material` に2属性を必須追加する。[I/F契約（PR #24）](https://github.com/hazuki3417/xiv-craftsmanship-web/blob/docs/domain-material-classification/docs/api-item-attributes-contract.md)に記録。DB/APIの実装は後回し。
 - **既存BOMとの差分の解消状況**：分類の修正案は [Draft PR #24](https://github.com/hazuki3417/xiv-craftsmanship-web/pull/24) でマージ済み仕様へ反映中（未マージ）。詳細は[整合性レビュー](./domain-alignment-review.md)を参照。
 
 **この合意は用語と目的の定義であり、購入／採集／自作を選択する機能、店売り有無の判定、所持数管理などを新たに実装すると決めたものではない。**
