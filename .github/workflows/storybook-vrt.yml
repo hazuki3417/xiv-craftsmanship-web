@@ -1,0 +1,70 @@
+name: CI / Storybook Visual Regression
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - ".storybook/**"
+      - "tests/vrt/**"
+      - "playwright.vrt.config.ts"
+      - "compose.yaml"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Compare approved baselines or generate candidate images"
+        required: true
+        type: choice
+        default: compare
+        options:
+          - compare
+          - generate
+
+permissions:
+  contents: read
+
+jobs:
+  vrt-compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify Docker Compose
+        run: docker compose --profile vrt config --quiet
+      - name: Inspect VRT runtime
+        run: |
+          docker compose --profile vrt run --rm --entrypoint /bin/bash vrt -euc '
+            node --version
+            fc-list | head -n 10 || true
+          '
+      - name: Compare approved VRT baselines
+        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'compare'
+        run: |
+          if find tests/vrt/baselines -maxdepth 1 -name '*.png' -print -quit 2>/dev/null | grep -q .; then
+            docker compose --profile vrt run --rm vrt
+          else
+            echo "No approved baselines yet; screenshot comparison skipped."
+          fi
+      - name: Generate unapproved candidate baselines (manual only)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'generate'
+        run: docker compose --profile vrt run --rm -e VRT_UPDATE=1 vrt
+      - name: Upload Playwright diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: vrt-compose-diagnostics
+          path: |
+            tests/vrt/report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload candidate baselines for review (unapproved)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'generate'
+        uses: actions/upload-artifact@v7
+        with:
+          name: vrt-candidate-baselines-unapproved
+          path: tests/vrt/baselines/
+          if-no-files-found: error
+          retention-days: 14
