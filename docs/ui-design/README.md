@@ -15,6 +15,7 @@
 | [required-materials.md](./required-materials.md) | 必要素材：調達対象の確認 | 統合一覧、チェック・保存、検索・複数フィルター・4種ソート、レスポンシブ、空状態まで基本設計合意済み |
 | [procurement-use-cases.md](./procurement-use-cases.md) | 調達ドメインを起点としたユースケース一覧・対応状況 | 初期12件を保持し、対応・対象外の判断理由を継続管理 |
 | [required-materials-proposal.md](./required-materials-proposal.md) | 必要素材画面の一括設計の決定履歴 | レビュー済みの選択肢と採用理由・保留事項を記録 |
+| [frontend-implementation-plan.md](./frontend-implementation-plan.md) | フロント実装設計と既存コードとの差分 | 状態の所有権、BOM計算、保存・復元、実装順序、テスト観点を提案（未実装） |
 
 ## 合意済みの全体原則（2026-12-03）
 
