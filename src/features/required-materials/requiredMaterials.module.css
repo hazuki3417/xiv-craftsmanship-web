@@ -1,0 +1,16 @@
+.filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 240px); gap: 16px; }
+.materialRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--mantine-color-gray-2);
+  padding: 14px 0;
+}
+.materialRow:last-child { border-bottom: 0; }
+.materialInfo { min-width: 0; overflow-wrap: anywhere; }
+.materialQuantity { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+@media (max-width: 767px) {
+  .filters { grid-template-columns: minmax(0, 1fr); }
+  .materialRow { gap: 8px; }
+}
