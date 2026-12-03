@@ -21,7 +21,11 @@
     "build:next": "next build",
     "dev:storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build",
-    "openapi:codegen": "orval --config orval.config.js"
+    "openapi:codegen": "orval --config orval.config.js",
+    "test:interaction": "vitest run --config vitest.storybook.config.ts",
+    "test:visual": "playwright test --config=playwright.vrt.config.ts",
+    "test:visual:update": "playwright test --config=playwright.vrt.config.ts --update-snapshots",
+    "test:visual:report": "playwright show-report ./tests/vrt/report"
   },
   "dependencies": {
     "@apollo/client": "^3.13.8",
@@ -56,7 +60,11 @@
     "@storybook/nextjs-vite": "^10.5.10",
     "@storybook/addon-docs": "^10.5.10",
     "@storybook/addon-a11y": "^10.5.10",
-    "jsdom": "^28.1.0"
+    "jsdom": "^28.1.0",
+    "@playwright/test": "^1.62.1",
+    "@storybook/addon-vitest": "^10.5.10",
+    "@vitest/browser-playwright": "^4.1.11",
+    "playwright": "^1.62.1"
   },
   "engines": {
     "node": ">=24.0.0 <25"
