@@ -164,7 +164,7 @@
 ## アイテム分類データの責務（2026-12-03合意）
 
 - DBは収録データの全取り込み後、`recipes.item_id` の存在から `items.is_craftable`、`item_tree.type='crystal'` の `child_item_id` の存在から `items.is_crystal` を算出・保持し、矛盾データを検証する。
-- APIは分類値ではなく `isCraftable: boolean` と `isCrystal: boolean` をそのままWebへ公開する。
+- APIは分類値ではなく `isCraftable: boolean` と `isCrystal: boolean` をそのままWebへ公開する。具体的な必須項目と対象レスポンスは[API I/F契約](./api-item-attributes-contract.md)による。
 - Webはこれらの属性から分類を判断し、候補との不一致を正常なBOMとして処理しない。
 - 分類根拠は収録DBに依存し、ゲーム内の全レシピを網羅する保証ではない。DB・API・Webの実装変更は別PRで行う。
 
