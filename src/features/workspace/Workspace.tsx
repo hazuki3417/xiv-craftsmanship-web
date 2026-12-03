@@ -1,0 +1,67 @@
+"use client";
+
+import { useState } from "react";
+import { Alert, Button, Container, Group, Loader, SegmentedControl, Stack, Text, Title } from "@mantine/core";
+import { CraftPlanningScreen } from "@/features/craft-planning/CraftPlanningScreen";
+import { RequiredMaterialsScreen } from "@/features/required-materials/RequiredMaterialsScreen";
+import { DEMO_RECIPE_ID } from "@/infrastructure/api/recipeGateway";
+import { usePlanningWorkspace } from "./usePlanningWorkspace";
+
+export function Workspace() {
+  const workspace = usePlanningWorkspace();
+  const [screen, setScreen] = useState("planning");
+  const { status, state, error } = workspace;
+  const demoActive = state.registered.some((product) => product.recipeId === DEMO_RECIPE_ID)
+    || (state.editor.mode === "preview" && state.editor.product.recipeId === DEMO_RECIPE_ID);
+  return (
+    <Container size="xl" py="xl">
+      <Stack gap="xl">
+        <header>
+          <Title order={1} size="h2">XIV Craftsmanship</Title>
+          <Text c="dimmed" mt="xs">製作するものを決めて、必要素材の調達を管理する</Text>
+        </header>
+        {status === "restoring" && (
+          <Group role="status"><Loader size="sm" /><Text>製作計画を復元しています…</Text></Group>
+        )}
+        {status === "blocked" && (
+          <Alert color="red" title="製作計画の復元を停止しました">
+            <Stack align="flex-start" gap="sm">
+              <Text>{error}</Text>
+              <Text size="sm">保存済みデータは削除・上書きしていません。</Text>
+              <Button variant="light" color="red" onClick={workspace.retryRestore}>復元を再試行</Button>
+            </Stack>
+          </Alert>
+        )}
+        {status === "ready" && (
+          <>
+            <SegmentedControl
+              fullWidth
+              size="md"
+              value={screen}
+              onChange={setScreen}
+              data={[
+                { value: "planning", label: "製作計画" },
+                { value: "materials", label: "必要素材" },
+              ]}
+              aria-label="画面を選択"
+            />
+            {demoActive && (
+              <Alert color="yellow" title="サンプルデータを使用中">
+                この計画には操作確認用のサンプルが含まれています。実際のFFXIVのレシピ・素材データではありません。
+              </Alert>
+            )}
+            {error && (
+              <Alert color="red" title="処理を完了できませんでした" role="alert">{error}</Alert>
+            )}
+            <div style={{ display: screen === "planning" ? "block" : "none" }}>
+              <CraftPlanningScreen workspace={workspace} />
+            </div>
+            <div style={{ display: screen === "materials" ? "block" : "none" }}>
+              <RequiredMaterialsScreen workspace={workspace} onGoToPlanning={() => setScreen("planning")} />
+            </div>
+          </>
+        )}
+      </Stack>
+    </Container>
+  );
+}
