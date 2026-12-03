@@ -46,7 +46,7 @@ describe("planning snapshot and restore", () => {
 
   it("retains the old snapshot when API data is temporarily unavailable", async () => {
     const s = storage(encodePlanningSnapshot(state()));
-    const result = await restorePlanningSession(s, async () => { throw new Error("offline"); });
+    const result = await restorePlanningSession(s.getItem(PLANNING_STORAGE_KEY), async () => { throw new Error("offline"); });
     expect(result.status).toBe("blocked");
     expect(s.setItem).not.toHaveBeenCalled();
     expect(readPlanningSnapshot(s)).toEqual(state());
@@ -54,7 +54,7 @@ describe("planning snapshot and restore", () => {
 
   it("restores the matching acquisition without changing the plan revision", async () => {
     const s = storage(encodePlanningSnapshot(state()));
-    const result = await restorePlanningSession(s, async () => fixture);
+    const result = await restorePlanningSession(s.getItem(PLANNING_STORAGE_KEY), async () => fixture);
     expect(result).toEqual({ status: "ready", state: state(), shouldPersist: false });
   });
 
@@ -63,7 +63,7 @@ describe("planning snapshot and restore", () => {
     const s = storage(encodePlanningSnapshot({ ...full, registered: [
       ...full.registered, { recipeId: "gone", quantity: 1, selectedRecipeIds: {} },
     ] }));
-    const result = await restorePlanningSession(s, async (id) => id === "gone" ? null : fixture);
+    const result = await restorePlanningSession(s.getItem(PLANNING_STORAGE_KEY), async (id) => id === "gone" ? null : fixture);
     expect(result.status).toBe("ready");
     if (result.status !== "ready") return;
     expect(result.state.registered).toHaveLength(1);
@@ -82,11 +82,12 @@ describe("planning snapshot and restore", () => {
   it("persists plan change and its checkbox reset in one write", () => {
     const s = storage();
     const before = state();
-    const after = dispatchAndPersist(before, { type: "setRegisteredQuantity", recipeId: "recipe-root", quantity: 4 }, s);
+    const save = (next: PlanningState) => writePlanningSnapshot(s, next);
+    const after = dispatchAndPersist(before, { type: "setRegisteredQuantity", recipeId: "recipe-root", quantity: 4 }, save);
     expect(after.acquiredItemIds).toEqual([]);
     expect(s.setItem).toHaveBeenCalledTimes(1);
     expect(readPlanningSnapshot(s)).toEqual(after);
-    expect(dispatchAndPersist(after, { type: "setRegisteredQuantity", recipeId: "recipe-root", quantity: 4 }, s)).toBe(after);
+    expect(dispatchAndPersist(after, { type: "setRegisteredQuantity", recipeId: "recipe-root", quantity: 4 }, save)).toBe(after);
     expect(s.setItem).toHaveBeenCalledTimes(1);
     expect(emptyPlanningState().registered).toEqual([]);
     writePlanningSnapshot(s, after);

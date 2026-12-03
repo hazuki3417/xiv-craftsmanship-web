@@ -2,7 +2,7 @@ import { calculatePlan } from "@/domain/bom/calculate";
 import { aggregateMaterials } from "@/domain/bom/aggregate";
 import type { Recipe } from "@/domain/bom/model";
 import { emptyPlanningState, type PlannedProduct, type PlanningState } from "@/domain/planning/model";
-import { readPlanningSnapshot, type KeyValueStore } from "@/infrastructure/storage/browserPlanningStore";
+import { decodePlanningSnapshot } from "./snapshot";
 
 export type RestoreResult =
   | { readonly status: "ready"; readonly state: PlanningState; readonly shouldPersist: boolean }
@@ -16,12 +16,12 @@ export type RestoreResult =
 export type LoadRecipe = (recipeId: string) => Promise<Recipe | null>;
 
 export const restorePlanningSession = async (
-  storage: Pick<KeyValueStore, "getItem">,
+  rawSnapshot: string | null,
   loadRecipe: LoadRecipe,
 ): Promise<RestoreResult> => {
   let snapshot: PlanningState | null;
   try {
-    snapshot = readPlanningSnapshot(storage);
+    snapshot = rawSnapshot === null ? null : decodePlanningSnapshot(rawSnapshot);
   } catch {
     return { status: "invalid", reason: "Invalid or unreadable stored planning data" };
   }

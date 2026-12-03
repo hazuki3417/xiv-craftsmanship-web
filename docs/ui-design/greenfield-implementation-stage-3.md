@@ -7,7 +7,7 @@
 - domain/planning：登録製品と表示選択の独立したモデル、完成品数量の検証。
 - application/planning：登録計画の追加・削除・有効数量変更・中間レシピ選択と、itemId単位の調達済みチェック。**登録計画の確定変更と全チェック解除が単一の純粋状態遷移**。
 - application/persistence：ブラウザ保存スキーマの検証、復元と一時的なAPI障害の区別、再構築不能と確定した登録の除外。
-- infrastructure/storage：ブラウザstorage portへの計画＋チェック一体書き込み。
+- infrastructure/storage：ブラウザstorage portへの計画＋チェック一体書き込み。applicationには保存コールバックと保存済みJSONを注入し、storage実装への逆方向依存を作らない。
 - features/required-materials/listSelectors：カテゴリ複数選択OR＋検索・進捗AND、4種ソート、フィルター前の調達済み件数／全品目数。入力配列を破壊しない。
 - 関連する単体テスト。旧コンポーネントを残し、まだUIへ接続しない。
 

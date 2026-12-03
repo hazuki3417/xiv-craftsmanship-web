@@ -1,8 +1,7 @@
 import type { PlanningAction } from "./reducer";
 import { planningReducer } from "./reducer";
 import type { PlanningState } from "@/domain/planning/model";
-import type { KeyValueStore } from "@/infrastructure/storage/browserPlanningStore";
-import { writePlanningSnapshot } from "@/infrastructure/storage/browserPlanningStore";
+/** Persistence is injected by the composition root: no browser storage dependency. */
 
 /**
  * Headless orchestration for the UI adapter.
@@ -11,11 +10,11 @@ import { writePlanningSnapshot } from "@/infrastructure/storage/browserPlanningS
 export const dispatchAndPersist = (
   current: PlanningState,
   action: PlanningAction,
-  storage: Pick<KeyValueStore, "setItem">,
+  persist: (state: PlanningState) => void,
 ): PlanningState => {
   const next = planningReducer(current, action);
   if (next !== current && action.type !== "restore") {
-    writePlanningSnapshot(storage, next);
+    persist(next);
   }
   return next;
 };
