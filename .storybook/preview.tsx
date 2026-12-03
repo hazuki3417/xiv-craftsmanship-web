@@ -3,8 +3,23 @@ import type { Preview } from "@storybook/nextjs-vite";
 import { MantineProvider } from "@mantine/core";
 
 const preview: Preview = {
+  parameters: {
+    layout: "padded",
+    options: {
+      storySort: (a, b) => {
+        if (a.title !== b.title) return 0;
+        const group = (name = "") =>
+          name.startsWith("Visual ·") ? 0 : name.startsWith("Interaction ·") ? 1 : 2;
+        return group(a.name) - group(b.name);
+      },
+    },
+    controls: {
+      matchers: { color: /(background|color)$/i, date: /Date$/i },
+    },
+    a11y: { test: "todo" },
+  },
   decorators: [(Story) => (
-    <MantineProvider>
+    <MantineProvider defaultColorScheme="light">
       <Story />
     </MantineProvider>
   )],
