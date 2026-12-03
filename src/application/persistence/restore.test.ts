@@ -74,7 +74,7 @@ describe("planning snapshot and restore", () => {
 
   it("does not overwrite unreadable or unknown-version stored data", async () => {
     const s = storage("older unrecognized data");
-    const result = await restorePlanningSession(s, async () => fixture);
+    const result = await restorePlanningSession(s.getItem(PLANNING_STORAGE_KEY), async () => fixture);
     expect(result.status).toBe("invalid");
     expect(s.setItem).not.toHaveBeenCalled();
   });
