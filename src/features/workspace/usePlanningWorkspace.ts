@@ -45,6 +45,8 @@ export const usePlanningWorkspace = (): PlanningWorkspace => {
   }, []);
 
   useEffect(() => {
+    // Explicitly rerun restoration when the user requests another attempt.
+    void retryKey;
     let cancelled = false;
     const generation = ++restoreGeneration.current;
     statusRef.current = "restoring";

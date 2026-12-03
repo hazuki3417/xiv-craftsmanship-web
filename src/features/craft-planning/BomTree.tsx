@@ -11,6 +11,19 @@ const categoryLabels = {
   crystal: "クリスタル",
 };
 
+/**
+ * Stable sibling keys use an item's occurrence number among identical IDs.
+ * Reordering different items does not reset branch expansion state.
+ */
+const identified = <T extends { readonly itemId: string }>(items: readonly T[]) => {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const ordinal = seen.get(item.itemId) ?? 0;
+    seen.set(item.itemId, ordinal + 1);
+    return { item, key: `${item.itemId}:${ordinal}` };
+  });
+};
+
 function Branch({
   source, occurrence, path, onRecipeChange,
 }: {
@@ -53,15 +66,18 @@ function Branch({
       )}
       {selected && occurrence.children.length > 0 && (
         <Stack gap="xs" mt="sm" className={styles.children}>
-          {occurrence.children.map((child, index) => (
-            <Branch
-              key={`${path}/${index}/${child.itemId}`}
-              path={`${path}/${index}`}
-              source={selected.materials[index]}
-              occurrence={child}
-              onRecipeChange={onRecipeChange}
-            />
-          ))}
+          {identified(occurrence.children).map(({ item: child, key }) => {
+            const index = occurrence.children.indexOf(child);
+            return (
+              <Branch
+                key={`${path}/${key}`}
+                path={`${path}/${key}`}
+                source={selected.materials[index]}
+                occurrence={child}
+                onRecipeChange={onRecipeChange}
+              />
+            );
+          })}
         </Stack>
       )}
     </>
@@ -90,15 +106,18 @@ export function BomTree({ recipe, plan, onRecipeChange }: BomTreeProps) {
         <Text fw={600}>必要素材の内訳</Text>
         <Text size="sm" c="dimmed">完成品の製作 {plan.craftingRounds.toLocaleString("ja-JP")} 回</Text>
       </Group>
-      {plan.materials.map((node, index) => (
-        <Branch
-          key={`root/${index}/${node.itemId}`}
-          path={`root/${index}`}
-          source={recipe.materials[index]}
-          occurrence={node}
-          onRecipeChange={onRecipeChange}
-        />
-      ))}
+      {identified(plan.materials).map(({ item: node, key }) => {
+        const index = plan.materials.indexOf(node);
+        return (
+          <Branch
+            key={`root/${key}`}
+            path={`root/${key}`}
+            source={recipe.materials[index]}
+            occurrence={node}
+            onRecipeChange={onRecipeChange}
+          />
+        );
+      })}
       {plan.materials.length === 0 && (
         <Text c="dimmed" size="sm">このレシピに必要な素材はありません。</Text>
       )}
