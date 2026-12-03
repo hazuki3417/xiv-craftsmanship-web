@@ -1,6 +1,3 @@
-const { url } = require("inspector");
-const { mock } = require("node:test");
-
 module.exports = {
   "xiv-craftmanship-api": {
     input: {

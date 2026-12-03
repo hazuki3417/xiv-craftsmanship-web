@@ -1,110 +1,32 @@
-# 開発ガイド
+# 開発ガイド（新フロントエンド）
 
-## アーキテクチャ設計
+## 基本方針
 
-### コンポーネント設計
-- Atomic Designベースのコンポーネント分割を採用
-- Presentation/Container パターンによる関心の分離
-- コンポーネントの再利用性と保守性を重視
+既存UIを新設計の参考・制約とせず、合意済みの[画面設計](./ui-design/README.md)、[BOM仕様](./bom-calculation-spec.md)、[フロントエンド構造](./project-structure.md)から実装する。
 
-### 状態管理
-- React Context APIを基本とした状態管理
-- カスタムフックによるロジックの抽象化
-- グローバル状態とローカル状態の適切な使い分け
+Next.js App Router・React・TypeScriptを使用する。UIはMantineを第一候補とするが、必要に応じて新画面の要件から個別に選択する。
 
-## 実装規約
+## 責務と状態
 
-### Reactコンポーネント
-- 関数コンポーネントを使用
-- Props型を必ず定義
-- 適切なメモ化の実施
-- 副作用の最小化
+- `domain`：BOM・レシピ経路と数量の純粋関数。React・ブラウザの処理を入れない。
+- `application`：登録済み計画、独立プレビュー、調達済みチェックの状態と永続化フロー。
+- `infrastructure`：API validation/adaptation、保存処理。APIに欠ける分類フラグを推測しない。
+- `features`：製作計画と必要素材の画面固有UI。重複するドメインロジックを作らない。
+- `ui`：再利用可能な非ドメインUI。必要な場合に追加する。
 
-```typescript
-export interface ComponentProps {
-  value: string;
-  onChange: (value: string) => void;
-}
+登録済み計画の有効な変更によるチェック全件解除は単一の状態遷移で実装する。API取得失敗・不完全なBOMを正常な空一覧として扱わず、ブラウザ保存の一時的な失敗でユーザーデータを破壊しない。
 
-export const Component: FC<ComponentProps> = memo((props) => {
-  const { value, onChange } = props;
-  return <div>{value}</div>;
-});
-```
+## コーディングとテスト
 
-### カスタムフック
-- ロジックの再利用を促進
-- 明確な責務の範囲
-- TypeScriptの型安全性を確保
+- TypeScriptのstrict型検査と、Vitestによる純粋関数・状態遷移・永続化・表示selectorのテストを行う。
+- ドメインの計算は入力を破壊せず、数量の端数処理・レシピ選択・循環をテストする。
+- UIの実装時はキーボード操作、アクセシビリティ、Compact/Medium/Wideの表示を検証する。
+- Storybookは新UIの部品検証に使用できる。旧コンポーネントのStoryを復元しない。
+- CIは`npm run test:unit`、`npm run check:type`、変更TSのBiome Lint、`npm run build`。必要に応じてDocker buildも確認する。
+- formatter/linterは**Biome**。旧ドキュメントにあったESLint/Prettierを現行ツールとして案内しない。
 
-```typescript
-export const useCustomHook = (initialValue: string) => {
-  const [value, setValue] = useState(initialValue);
-  return { value, setValue };
-};
-```
+## 開発・レビュー
 
-### 状態管理
-- 適切なスコープでの状態管理
-- イミュータブルな状態更新
-- 予測可能な状態遷移
+機能的にまとまった単位でDraft PRを作る。UI・状態・APIの境界の変更は仕様と設計判断を併せて説明し、CIを確認してから明示的なマージ承認を得る。
 
-## パフォーマンス最適化
-
-### レンダリング最適化
-- 不要なレンダリングの防止
-- メモ化（useMemo, useCallback）の適切な使用
-- 重い処理の適切な配置
-
-### データフェッチ
-- クエリの最適化
-- キャッシュの活用
-- エラーハンドリングの実装
-
-## テスト
-
-### ユニットテスト
-- コンポーネントの独立したテスト
-- ロジックの網羅的なテスト
-- モックの適切な使用
-
-### 統合テスト
-- コンポーネント間の連携テスト
-- ユースケースベースのテスト
-- エッジケースの考慮
-
-## エラーハンドリング
-
-### 実装方針
-- エラーの適切な捕捉
-- ユーザーフレンドリーなエラー表示
-- ログの適切な記録
-
-### エラーバウンダリ
-- コンポーネントツリーの保護
-- グレースフルデグラデーション
-- リカバリー機能の提供
-
-## アクセシビリティ
-
-### 基本方針
-- WAI-ARIAの適切な使用
-- キーボードアクセシビリティ
-- スクリーンリーダー対応
-
-### 実装要件
-- セマンティックなHTML
-- 適切なフォーカス管理
-- コントラスト比の確保
-
-## 開発フロー
-
-### コード品質
-- ESLintとPrettierによる静的解析
-- TypeScriptのstrict mode必須
-- PRレビューの実施
-
-### パフォーマンス要件
-- First Contentful Paint: 2秒以内
-- Time to Interactive: 3.5秒以内
-- Lighthouse スコア: 90以上
+現段階では新画面が未接続のため、トップページは機能なしの最小表示。新UIの実装時に責務が明確になるまで不要な抽象化・横断的フォルダを増やさない。

@@ -8,7 +8,6 @@
     "start": "next start",
     "lint": "npm run check:lint",
     "format": "biome format --write",
-    "gen:graphql": "npm run graphql:codegen",
     "gen:restful": "npm run openapi:codegen",
     "storybook": "npm run dev:storybook",
     "build-storybook": "npm run build:storybook",
@@ -22,7 +21,6 @@
     "build:next": "next build",
     "dev:storybook": "storybook dev -p 6006",
     "build:storybook": "storybook build",
-    "graphql:codegen": "graphql-codegen --config codegen.ts",
     "openapi:codegen": "orval --config orval.config.js"
   },
   "dependencies": {

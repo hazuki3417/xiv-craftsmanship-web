@@ -1,54 +1,38 @@
 # XIV Craftsmanship Web
 
-FF14のクラフター向け支援ツールのWebアプリケーションです。クラフトレシピツリーの可視化、必要素材の計算、材料リスト管理、数量調整などを提供します。
+FFXIVの製作計画と必要素材の管理を支援するWebアプリケーションです。
+
+## 現在の開発状況
+
+旧UIとそれに依存する状態管理・GraphQLの試験実装を撤去し、Next.jsの最小画面から新UIを構築しています。製作計画・BOM計算・調達進捗・永続化の新しいドメイン／アプリケーションコードとテストは維持しています。新画面はまだ接続されていません。
+
+既決仕様は [UI設計](docs/ui-design/README.md) と [BOM計算仕様](docs/bom-calculation-spec.md) を参照してください。
 
 ## 開発環境
 
-Next.jsアプリケーションはリポジトリ直下に配置しています。DevboxでNode.js 24を使用し、依存関係はルートの `package-lock.json` を正本として管理します。
+Node.js 24、Next.js 16、React 19、TypeScript、Mantine、Vitest、Biomeを使用します。依存関係はリポジトリルートの `package-lock.json` を正本とします。
 
 ```sh
-git clone https://github.com/hazuki3417/xiv-craftsmanship-web.git
-cd xiv-craftsmanship-web
 devbox shell
 npm ci
 npm run dev
 ```
 
-開発サーバーは `http://localhost:3000` で起動します。APIへのリクエストは既存のNext.jsリライト設定に従ってローカルのAPIサーバー（`localhost:8080`）へ転送されるため、APIを使う機能の確認にはAPIサーバーも必要です。
-
-### 主なコマンド
-
-以下はリポジトリルートで実行します。
+`http://localhost:3000` で最小画面を確認できます。現時点の画面はAPIを使用しません。
 
 | コマンド | 内容 |
 | --- | --- |
-| `npm run dev` | Next.js開発サーバー |
+| `npm run dev` | 開発サーバー |
 | `npm run build` | Next.js本番ビルド |
-| `npm run test:unit` | Vitest単体テスト（CIと同じ非watchモード） |
+| `npm run test:unit` | Vitest単体テスト |
 | `npm run check:type` | TypeScript型チェック |
-| `npm run check:lint` | Biomeによるソース全体のLint |
-| `npm run format` | Biomeフォーマット |
-| `npm run storybook` | 既存Storybookの起動（Storybook・VRTはCIでは検証しない） |
+| `npm run check:lint` | Biome Lint |
+| `npm run storybook` | Storybook |
 
-## 技術スタック
+REST APIの生成クライアントは今後の接続に備えて維持していますが、現行APIは新素材分類フラグに未対応です。フロントで属性を推測補完しません。
 
-- Next.js 16 / React 19 / TypeScript 5
-- Mantine 8、React Flow、Apollo Client、React Query
-- Vitest 4、Biome 2
-- Devbox（Node.js 24）、GitHub Actions
+旧UIが使っていた依存パッケージの精査とlockfileの更新は別作業で行います。これまでの要件・ADR・開発履歴は削除しません。
 
 ## CI
 
-`main`向けのプルリクエストで、GitHub Actionsが単体テスト、型チェック、変更されたTypeScriptファイルへのBiome Lint、本番ビルドを実行します。**既存コード全件のLint合格を意味するものではありません。**
-
-構成と実行方法の詳細は[フロントエンドCI・テスト環境](docs/frontend-ci.md)を参照してください。
-
-## ドキュメント
-
-- [プロジェクト構成](docs/project-structure.md)
-- [開発ガイドライン](docs/development-guide.md)
-- [デプロイメントガイド](docs/deployment.md)
-
-## 作者
-
-[hazuki3417](https://github.com/hazuki3417)
+`main` 向けPRで単体テスト・TypeScript型チェック・変更ファイルのLint・ビルドを実行します。詳細は [フロントエンドCI・テスト環境](docs/frontend-ci.md) を参照してください。
