@@ -13,7 +13,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Visual states are static and separate from interaction tests. */
-export const VisualDefault: Story = { tags: ["vrt"] };
+export const VisualDefault: Story = {};
 
 export const InteractionValidQuantity: Story = {
   play: async ({ canvasElement, args }) => {

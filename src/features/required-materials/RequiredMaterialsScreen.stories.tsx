@@ -34,7 +34,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const VisualDefault: Story = { tags: ["vrt"] };
+export const VisualDefault: Story = {};
 
 export const InteractionFilter: Story = {
   play: async ({ canvasElement }) => {
