@@ -27,6 +27,6 @@ docker compose --profile vrt run --rm vrt
 
 VRT is opt-in with Story-level `tags: ["vrt"]`. Interaction Storybook `play` tests remain separate. For portal displays, the auxiliary `vrt-modal` or `vrt-menu` tag changes the visibility check.
 
-No baseline is accepted automatically. Use an identical Docker/browser/font setup to generate candidate screenshots, visually review them, and commit only approved PNGs under `tests/vrt/baselines/`. Before any approved baselines exist, the VRT GitHub workflow checks Compose/runtime but **skips screenshot comparison**. A green workflow at that stage is not proof of visual regression comparison. The manual generate workflow can upload candidate PNG artifacts once the workflow exists on the default branch.
+No baseline is accepted automatically. Use an identical Docker/browser/font setup to generate candidate screenshots, visually review them, and commit only approved PNGs under `tests/vrt/baselines/`. Before any approved baselines exist, a PR VRT workflow **generates unapproved candidate screenshots**, uploads an Artifact, and validates the capture pipeline instead of comparing. This is NOT a successful baseline comparison. A green workflow at that stage is not proof of visual regression comparison. The manual generate workflow can upload candidate PNG artifacts once the workflow exists on the default branch.
 
 No app E2E tests are introduced. Browser-based interaction tests run only against isolated Storybook components.

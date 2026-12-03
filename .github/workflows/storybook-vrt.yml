@@ -39,13 +39,16 @@ jobs:
             node --version
             fc-list | head -n 10 || true
           '
-      - name: Compare approved VRT baselines
+      - name: Compare approved baselines or collect unapproved first-time screenshots
+        id: compare
         if: github.event_name != 'workflow_dispatch' || inputs.mode == 'compare'
         run: |
           if find tests/vrt/baselines -maxdepth 1 -name '*.png' -print -quit 2>/dev/null | grep -q .; then
             docker compose --profile vrt run --rm vrt
           else
-            echo "No approved baselines yet; screenshot comparison skipped."
+            echo "No approved baseline exists. Generating unapproved screenshots to validate capture."
+            docker compose --profile vrt run --rm -e VRT_UPDATE=1 vrt
+            echo "candidates=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Generate unapproved candidate baselines (manual only)
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'generate'
@@ -61,7 +64,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Upload candidate baselines for review (unapproved)
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'generate'
+        if: steps.compare.outputs.candidates == 'true' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'generate')
         uses: actions/upload-artifact@v7
         with:
           name: vrt-candidate-baselines-unapproved
