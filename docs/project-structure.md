@@ -1,94 +1,58 @@
-# プロジェクト構造
+# プロジェクト構造（新規フロントエンド）
 
-## 目的と適用範囲
+> **2026-12-03** 旧UIと旧配置を廃止し、新アーキテクチャに移行。UI未接続の段階では、将来の空ディレクトリは作成しない。
 
-この文書は `xiv-craftsmanship-web` のフロントエンドで使用する配置ルールを定義する。
-`memoria-web` および `memoria-design` の Presentation/Container 分離を参考にするが、ディレクトリ名や階層はそのまま複製しない。
+## 正本と設計原則
 
-**移行先の正式名称は `ui/` とする**。`components/` は新設しない。
-この文書はフロントエンドの**現行配置規則**を示す。
+実装上の依存方向・状態所有権・保存復元の判断は[新規フロントエンドアーキテクチャ](./ui-design/frontend-architecture-proposal.md)を参照する。旧`hooks/`・`reducers/`・`functions/`などの技術分類別ディレクトリを復活させる必要はない。
 
-## ディレクトリ構成
+- `domain`：React・HTTP・ブラウザに依存しない型と純粋関数。BOMの計算・分類・合算や製作計画の基本モデルを所有。
+- `application`：計画と進捗の状態遷移、復元、セッションの調停。ブラウザ保存の具体実装への依存は注入で分離。
+- `infrastructure`：API DTOの検証・変換、fixture、ブラウザ保存アダプター。
+- `features`：製作計画と必要素材などユースケース固有のUI・画面selector。
+- `ui`：製作品やBOMのドメインを知らない汎用UI。必要になってから追加する。
+- `app`：Next.jsのrouteとcomposition root。ドメイン計算の正本を持たない。
+
+## 現在のディレクトリ構成
 
 ```text
-.
-├── src/                           # Next.jsのソースコード
-│   ├── app/                       # App Router: route、layout、page、route handler
-│   ├── ui/                        # ドメイン非依存の再利用可能なUI部品
-│   ├── features/                  # 製品固有の機能UI
-│   ├── providers/                 # 横断的なContextとProvider
-│   ├── hooks/                     # Reactの状態管理・連携用Hook
-│   ├── reducers/                  # 純粋な状態遷移
-│   ├── functions/                 # Reactから独立した純粋関数・業務計算
-│   ├── graphql/                   # GraphQL操作定義・クライアント・生成コード
-│   ├── openapi/                   # OpenAPIクライアント生成コード
-│   ├── lib/                       # 共通処理
-│   └── types/                     # 共有型定義
-├── public/
-├── .storybook/
-├── package.json
-├── next.config.mjs
-├── tsconfig.json
-├── codegen.ts
-├── orval.config.js
-├── docker/
-├── docs/
-└── devbox.json
+src/
+  app/
+    layout.tsx                     # Next.jsとUIライブラリの最小構成
+    page.tsx                       # 新画面実装前の最小表示
+  domain/
+    bom/                           # 分類・経路別BOM計算・集計・テスト
+    planning/                      # 計画のドメインモデル
+  application/
+    planning/                      # 計画と調達チェックの単一状態遷移
+    persistence/                   # スナップショット検証・復元
+  infrastructure/
+    api/                           # 新API契約の検証とfixture
+    storage/                       # ブラウザ永続化アダプター
+  features/
+    required-materials/            # 必要素材一覧selectorとテスト
+  openapi/                         # 既存REST API生成クライアント
 ```
 
-## 配置の判断基準
+実際に`features/craft-planning`、`ui`などが必要になれば、新画面実装に合わせて追加する。旧UIの模倣・移植を目的にフォルダを増やさない。
 
-| 場所 | 入れるもの | 入れないもの |
-| --- | --- | --- |
-| `app/` | App Routerのエントリポイント、ページ固有の薄い組み立て | 別ページでも使う機能UI、BOM計算 |
-| `ui/` | Propsで表示内容・操作を受け取る、製作ドメインに依存しないUI部品 | `useRecipe`等の製品固有Context、API通信、製作リスト操作 |
-| `features/` | `Craft`、`RecipeSearch`、`Diagram`、素材表など製品固有のUIとその組み立て | 汎用のボタンや入力部品、横断的Provider |
-| `providers/` | 複数機能にまたがって提供するContextとProvider | コンポーネントの表示・業務計算 |
-| `hooks/` | `useReducer`等を使うReactとの接続と状態操作の公開 | DOMを描画するUI、単独の業務計算 |
-| `reducers/` | Actionを受け取って次のstateを返す純粋Reducer | Actionのない一般の配列操作・計算 |
-| `functions/` | BOM・素材ノード抽出など、副作用のない計算 | Hook、Context、UI |
-| `lib/` | 技術的な共通処理、基盤ラッパー | 製作ドメインの計算 |
+## 依存規約
 
-### UIと機能UIの境界
+```text
+app ──> features ──> application ──> domain
+ │           └─────────────────────> domain
+ ├───────────────────────────────> infrastructure
+ └───────────────────────────────> ui
+infrastructure ──────────────────> domain
+```
 
-UIに見えるものを一律 `ui/` に入れるわけではない。
-`ClipBoardCopyButton` や `CopyActionIcon` のような用途非依存の部品は `ui/` に配置する。
-`RecipeSearch` や `Diagram` のように製作レシピ・BOM固有のデータや状態に依存するものは `features/` に配置する。
-画面構成だけを行うファイルは `app/` に残す。
-製品固有の文字列を直接表示する `Header` は `features/Header/` に置く。汎用的なソートアイコンは `ui/SortIcon/` に置く。
+- `domain`からReact/Mantine/Next.js/HTTP/ブラウザ/描画ノードへ依存させない。
+- `application`から`infrastructure`の具体実装を直接importせず、必要な入出力を渡す。
+- `features`間の内部UIを直接共有しない。共通の状態はapplication側から参照する。
+- `ui`にドメイン知識を持たせない。
+- 生成されたREST APIクライアントは手編集しない。新分類属性が実APIへ導入されるまではfixtureと実APIを混同しない。
+- UIやアプリ状態のテストは責務のあるソースと近くに配置する。
 
-### 依存方向
+## 旧構造の取り扱い
 
-- `src/app/` は `features/`、`providers/`、`ui/` を組み立てる。
-- `features/` は `ui/`、`hooks/`、`providers/`、`functions/` を利用できる。
-- `ui/` は製品固有の `features/`、製作Context、Reducerに依存しない。
-- `hooks/` はReducerや純粋関数を利用できるが、その逆は避ける。
-- `reducers/` と `functions/` はUI・Provider・Hookからランタイム値をimportしない。共有型が必要な場合は、循環依存しない場所へ分離する。
-- GraphQL・OpenAPIの生成コードは手編集せず、生成設定と実際の利用先を一致させる。
-
-## ファイルとテストの規則
-
-- 公開コンポーネント・Hook・Reducer・純粋関数は、原則として**1ファイルに1つ**とする。
-- 手書きのロジックは、`useCraftList.ts` と `useCraftList.test.ts` のように、**実装ファイルと対応テストを1対1**にする。
-- テストを別の機能の巨大な結合テストに集約しない。UIのStorybookはテストファイルとは別に、必要に応じて同じ場所に置く。
-- 型・定数・小さな内部コールバック・indexの再export・自動生成コードは、この規則を機械的に適用する対象外。
-- 特定の関数のためだけの専用フォルダは作らない。複数の構成要素からなるUIコンポーネント群については、関係するファイルをまとめる目的で既存のコンポーネントフォルダを利用できる。
-
-## 段階的な移行
-
-1. この文書と `docs/naming-conventions.md` で分類・命名・依存ルールを確定する。
-2. `src/component/` から再利用可能な表示部品を `src/ui/` へ移す。Providerや製品固有のHeaderは個別に分類する。
-3. `src/app/_component/` に集中している製品固有の機能UIを `src/features/` へ移す。
-4. 横断的Context/Providerを `src/providers/` に整理し、循環依存とContextへの不要な依存を解消する。
-5. `functions/`・`lib/`・`hooks/`・`reducers/` の責務と型依存を再点検する。
-
-移行時は原則として挙動を維持し、最低限Vitest・型チェック・Biome・Next.jsビルドを確認する。複数の関連修正を1つのPRにまとめることもできる。
-UI移動時には必要に応じてStorybookの参照・importも更新する。
-表示の目視確認ができない期間にスタイル変更・VRTスナップショット更新は行わない。
-
-## 現在の構成
-
-`src/component/` と `src/app/_component/` からの移行を完了し、UIは `ui/` と `features/` に分類する。
-横断的な状態管理Hook・Reducerは、それぞれ `hooks/`・`reducers/` に配置する。
-BOM数量計算などの純粋関数は `functions/` に配置し、UIのレンダリング関数を混在させない。
-型は `types/` に集約し、純粋関数がHookからランタイム値をimportする依存方向を避ける。
+旧`src/hooks/`・`src/reducers/`・`src/functions/`・`src/providers/`・`src/graphql/`・旧UI群は削除対象。以前の構成や挙動を保つことを新実装の要件にしない。意思決定の経緯を含むドキュメントは保持し、**この文書と新アーキテクチャを今後の配置の正本**とする。
