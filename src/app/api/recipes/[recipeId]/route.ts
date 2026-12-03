@@ -12,7 +12,7 @@ export async function GET(
   const { recipeId } = await params;
   try {
     const response = await fetch(
-      `${base.replace(/\\/$/, "")}/recipe/${encodeURIComponent(recipeId)}`,
+      `${base.endsWith("/") ? base.slice(0, -1) : base}/recipe/${encodeURIComponent(recipeId)}`,
       { cache: "no-store", signal: AbortSignal.timeout(10000) },
     );
     if (response.status === 404) {

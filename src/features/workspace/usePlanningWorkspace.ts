@@ -17,6 +17,7 @@ export interface PlanningWorkspace {
   readonly recipes: Readonly<Record<string, Recipe>>;
   readonly plans: readonly CalculatedPlan[];
   readonly previewPlan: CalculatedPlan | null;
+  readonly calculationError: string | null;
   readonly dispatch: (action: PlanningAction) => void;
   readonly searchRecipe: (recipeId: string) => Promise<void>;
   readonly retryRestore: () => void;
@@ -183,6 +184,7 @@ export const usePlanningWorkspace = (): PlanningWorkspace => {
     recipes,
     plans: calculationError?.startsWith("登録済み") ? [] : plans,
     previewPlan,
+    calculationError,
     dispatch,
     searchRecipe,
     retryRestore: () => setRetryKey((n) => n + 1),

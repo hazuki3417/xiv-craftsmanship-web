@@ -20,7 +20,7 @@ export function RequiredMaterialsScreen({
   workspace, onGoToPlanning,
 }: { readonly workspace: PlanningWorkspace; readonly onGoToPlanning: () => void }) {
   const [criteria, setCriteria] = useState(defaultMaterialListCriteria);
-  const { state, plans, dispatch } = workspace;
+  const { state, plans, dispatch, calculationError } = workspace;
   const view = selectMaterialList(plans, state.acquiredItemIds, criteria);
   const updateCategories = (category: ItemCategory, checked: boolean) => {
     setCriteria((previous) => ({
@@ -30,6 +30,13 @@ export function RequiredMaterialsScreen({
         : previous.categories.filter((value) => value !== category),
     }));
   };
+  if (calculationError?.startsWith("登録済み")) {
+    return (
+      <Paper withBorder radius="md" p="xl">
+        <Text c="red">BOMを正しく計算できないため、必要素材の一覧と進捗は表示できません。</Text>
+      </Paper>
+    );
+  }
   if (state.registered.length === 0) {
     return (
       <Paper withBorder p="xl" radius="md">
