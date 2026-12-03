@@ -58,6 +58,7 @@ export const selectMaterialList = (
       case "quantity-asc": return compareQuantity(a, b);
       case "quantity-desc": return -compareQuantity(a, b);
     }
+    return 0;
   });
   return { rows, acquiredCount, totalCount: fullRows.length, visibleCount: rows.length };
 };

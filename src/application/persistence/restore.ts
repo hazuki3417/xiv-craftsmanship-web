@@ -51,9 +51,11 @@ export const restorePlanningSession = async (
     return { status: "blocked", reason: "Recipe data is temporarily unavailable" };
   }
   let editor = snapshot.editor;
-  if (editor.mode === "registered" &&
-      !registered.some((value) => value.recipeId === editor.recipeId)) {
-    editor = { mode: "none" };
+  if (editor.mode === "registered") {
+    const selectedRecipeId = editor.recipeId;
+    if (!registered.some((value) => value.recipeId === selectedRecipeId)) {
+      editor = { mode: "none" };
+    }
   }
   if (editor.mode === "preview") {
     try {

@@ -90,9 +90,10 @@ export const planningReducer = (
     }
     case "clearRegistered": {
       if (state.registered.length === 0) return state;
-      const selected = state.editor.mode === "registered"
-        ? state.registered.find((p) => p.recipeId === state.editor.recipeId)
-        : undefined;
+      const selectedRecipeId = state.editor.mode === "registered" ? state.editor.recipeId : null;
+      const selected = selectedRecipeId === null
+        ? undefined
+        : state.registered.find((p) => p.recipeId === selectedRecipeId);
       const editor = selected ? { mode: "preview", product: selected } as const : state.editor;
       return changedPlan(state, [], editor);
     }
