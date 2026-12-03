@@ -1,7 +1,7 @@
 ################################################################################
 # build stage
 ################################################################################
-FROM node:22-alpine AS builder
+FROM node:24-alpine AS builder
 
 # NOTE: ビルド時に外部から値を変更できるように指定
 ARG NEXT_PUBLIC_API_URL
@@ -11,21 +11,20 @@ ARG NEXT_PUBLIC_HOST_URL
 ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
 ENV NEXT_PUBLIC_HOST_URL=${NEXT_PUBLIC_HOST_URL}
 
-COPY app /app
-
-# 作業ディレクトリを設定
 WORKDIR /app
 
-# 依存関係をインストール
-RUN npm install
+# ルートのlockfileを利用して再現可能な依存関係をインストール
+COPY package.json package-lock.json ./
+RUN npm ci
 
-# Next.js アプリケーションをビルド
+# Next.jsアプリケーションをルートからコピーしてビルド
+COPY . .
 RUN npm run build
 
 ################################################################################
 # final stage
 ################################################################################
-FROM node:22-alpine AS runner
+FROM node:24-alpine AS runner
 
 # NOTE: NODE_ENVは常にproductionに設定する
 ENV NODE_ENV=production
@@ -42,10 +41,11 @@ WORKDIR /app
 # 必要なファイルだけをコピー
 COPY --from=builder /app/package.json /app/package-lock.json ./
 COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/next.config.mjs ./next.config.mjs
 COPY --from=builder /app/public ./public
 
 # 依存関係をインストール (productionモード)
-RUN npm install --only=production
+RUN npm ci --omit=dev
 
 # アプリケーションを起動
 CMD ["npm", "start"]

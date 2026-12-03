@@ -4,7 +4,15 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "app/**"
+      - "src/**"
+      - "public/**"
+      - ".storybook/**"
+      - "*.json"
+      - "*.mjs"
+      - "*.js"
+      - "*.ts"
+      - ".dockerignore"
+      - ".gitignore"
       - "devbox.json"
       - ".github/workflows/**"
   workflow_dispatch:
@@ -20,9 +28,6 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: app
     steps:
       - uses: actions/checkout@v7
         with:
@@ -31,7 +36,7 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: package-lock.json
       - name: Install dependencies
         run: npm ci
       - name: Lint changed frontend TypeScript files
@@ -42,14 +47,14 @@ jobs:
         run: |
           base="${PR_BASE_SHA:-$(git rev-parse HEAD^)}"
           head="${PR_HEAD_SHA:-$(git rev-parse HEAD)}"
-          # Run git from the repository root; this job's working directory is app/.
-          # Otherwise -- app/src incorrectly resolves to app/app/src and skips every file.
-          mapfile -d '' -t changed < <(git -C "$GITHUB_WORKSPACE" diff --name-only -z --diff-filter=ACMR "$base" "$head" -- app/src)
+          # Ignore unchanged-content renames caused by flattening app/src to src.
+          # Changed/new files are still checked. Diff from the repository root.
+          mapfile -d '' -t changed < <(git diff -M --name-only -z --diff-filter=ACM "$base" "$head" --)
           files=()
           for file in "${changed[@]}"; do
             case "$file" in
-              app/src/*.ts|app/src/*.tsx)
-                files+=("${file#app/}")
+              src/*.ts|src/*.tsx)
+                files+=("$file")
                 ;;
             esac
           done

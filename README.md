@@ -4,13 +4,12 @@ FF14のクラフター向け支援ツールのWebアプリケーションです�
 
 ## 開発環境
 
-フロントエンドは `app/` に配置しています。DevboxでNode.js 24を使用し、依存関係は `app/package-lock.json` を正本として管理します。
+Next.jsアプリケーションはリポジトリ直下に配置しています。DevboxでNode.js 24を使用し、依存関係はルートの `package-lock.json` を正本として管理します。
 
 ```sh
 git clone https://github.com/hazuki3417/xiv-craftsmanship-web.git
 cd xiv-craftsmanship-web
 devbox shell
-cd app
 npm ci
 npm run dev
 ```
@@ -19,7 +18,7 @@ npm run dev
 
 ### 主なコマンド
 
-以下は `app/` で実行します。
+以下はリポジトリルートで実行します。
 
 | コマンド | 内容 |
 | --- | --- |
@@ -46,8 +45,8 @@ npm run dev
 
 ## ドキュメント
 
-- [プロジェクト構成](docs/directory-structure.md)
-- [開発ガイドライン](docs/guideline.md)
+- [プロジェクト構成](docs/project-structure.md)
+- [開発ガイドライン](docs/development-guide.md)
 - [デプロイメントガイド](docs/deployment.md)
 
 ## 作者
