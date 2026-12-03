@@ -70,6 +70,9 @@ export const calculatePlan = ({ recipe, requiredQuantity, selectedRecipeIds = {}
   if (requiredQuantity > 999) throw new BomCalculationError("Finished quantity must be at most 999");
   positive(recipe.pieces, `recipe ${recipe.recipeId} output`);
   const rootRounds = Math.ceil(requiredQuantity / recipe.pieces);
+  // Defaults are resolved once per item in this registered product, not once
+  // per occurrence. A later occurrence must support the shared recipeId.
+  const sharedChoices = new Map<string, string>();
 
   const expandMaterial = (
     material: Material,
@@ -88,7 +91,14 @@ export const calculatePlan = ({ recipe, requiredQuantity, selectedRecipeIds = {}
         children: [],
       };
     }
-    const selected = chooseRecipe(material, selectedRecipeIds);
+    const existingChoice = sharedChoices.get(material.itemId);
+    const selected = chooseRecipe(
+      material,
+      existingChoice === undefined
+        ? selectedRecipeIds
+        : { [material.itemId]: existingChoice },
+    );
+    sharedChoices.set(material.itemId, selected.recipeId);
     if (ancestorItems.has(material.itemId) || ancestorRecipes.has(selected.recipeId)) {
       throw new BomCalculationError(`Cyclic crafting path at ${material.itemId}`);
     }

@@ -64,6 +64,16 @@ describe("calculatePlan", () => {
       .toThrow(BomCalculationError);
   });
 
+  it("does not choose a different default recipe in a later occurrence of the same item", () => {
+    const a = recipe("a", "X", 1, [leaf("Y", 1)]);
+    const z = recipe("z", "X", 1, [leaf("Y", 2)]);
+    const root = recipe("A", "A", 1, [
+      craftable("X", 1, [a, z]),
+      craftable("X", 1, [z]),
+    ]);
+    expect(() => calculatePlan({ recipe: root, requiredQuantity: 1 })).toThrow(BomCalculationError);
+  });
+
   it("rejects an explicit shared selection missing at another occurrence (T-053)", () => {
     const x1 = recipe("x1", "X", 1, [leaf("Y", 1)]);
     const x2 = recipe("x2", "X", 1, [leaf("Y", 2)]);
@@ -73,8 +83,8 @@ describe("calculatePlan", () => {
   });
 
   it("rejects cycles on the current ancestry, without excluding reused items on other branches", () => {
-    const selfCycle = recipe("X", "X", 1, [craftable("X", 1, [])]);
-    // Mutable fixture for an otherwise recursive API structure:
+    const selfCycle = recipe("X", "X", 1, []);
+    // A deliberately cyclic test graph; ordinary validated API JSON is acyclic.
     const nested = craftable("X", 1, [selfCycle]);
     (selfCycle.materials as Material[]).push(nested);
     const root = recipe("A", "A", 1, [nested]);
