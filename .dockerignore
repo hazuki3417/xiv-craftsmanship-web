@@ -1,6 +1,13 @@
-# 一旦すべてを除外
-*
-# 必要なものを任意で追加（image buildの速度に関わるため）
-!app
-app/.next
-app/node_modules
+# Keep build dependencies out of the Docker context.
+.git
+.github
+node_modules
+.next
+out
+build
+coverage
+.env
+.env.*
+*.log
+*.tsbuildinfo
+devbox.lock

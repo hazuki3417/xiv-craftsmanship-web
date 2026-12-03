@@ -12,24 +12,25 @@
 
 ```text
 .
-├── app/                           # Next.jsアプリケーションルート
-│   ├── src/
-│   │   ├── app/                   # App Router: route、layout、page、route handler
-│   │   ├── ui/                    # ドメイン非依存の再利用可能なUI部品
-│   │   ├── features/              # 製作・レシピ検索・素材一覧など製品固有の機能UI
-│   │   ├── providers/             # 横断的なContextとProvider
-│   │   ├── hooks/                 # Reactの状態管理・連携用Hook
-│   │   ├── reducers/              # (state, action) => nextState の純粋な状態遷移
-│   │   ├── functions/             # Reactから独立した純粋関数・業務計算
-│   │   ├── graphql/               # GraphQL操作定義・クライアント・生成コード
-│   │   ├── openapi/               # OpenAPIクライアント生成コード
-│   │   ├── lib/                   # 汎用的な基盤ライブラリ・共通処理
-│   │   └── types/                 # 共有型定義
-│   ├── package.json
-│   ├── next.config.mjs
-│   ├── tsconfig.json
-│   ├── codegen.ts
-│   └── orval.config.js
+├── src/                           # Next.jsのソースコード
+│   ├── app/                       # App Router: route、layout、page、route handler
+│   ├── ui/                        # ドメイン非依存の再利用可能なUI部品
+│   ├── features/                  # 製品固有の機能UI
+│   ├── providers/                 # 横断的なContextとProvider
+│   ├── hooks/                     # Reactの状態管理・連携用Hook
+│   ├── reducers/                  # 純粋な状態遷移
+│   ├── functions/                 # Reactから独立した純粋関数・業務計算
+│   ├── graphql/                   # GraphQL操作定義・クライアント・生成コード
+│   ├── openapi/                   # OpenAPIクライアント生成コード
+│   ├── lib/                       # 共通処理
+│   └── types/                     # 共有型定義
+├── public/
+├── .storybook/
+├── package.json
+├── next.config.mjs
+├── tsconfig.json
+├── codegen.ts
+├── orval.config.js
 ├── docker/
 ├── docs/
 └── devbox.json
@@ -58,7 +59,7 @@ UIに見えるものを一律 `ui/` に入れるわけではない。
 
 ### 依存方向
 
-- `app/` は `features/`、`providers/`、`ui/` を組み立てる。
+- `src/app/` は `features/`、`providers/`、`ui/` を組み立てる。
 - `features/` は `ui/`、`hooks/`、`providers/`、`functions/` を利用できる。
 - `ui/` は製品固有の `features/`、製作Context、Reducerに依存しない。
 - `hooks/` はReducerや純粋関数を利用できるが、その逆は避ける。

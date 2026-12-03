@@ -9,7 +9,7 @@
 
 ## 目的と参考実装
 
-本リポジトリの `app/` にある Next.js フロントエンドに対して、PRごとの自動チェックと再現可能なローカル実行手順を用意する。
+本リポジトリ直下にある Next.js フロントエンドに対して、PRごとの自動チェックと再現可能なローカル実行手順を用意する。
 
 GitHub Actionsのワークフロー分割、`npm ci`、型チェック、Vitestおよび本番ビルドの考え方は [memoria-web](https://github.com/hazuki3417/memoria-web) の `develop` ブランチを参考にした。
 
@@ -17,11 +17,10 @@ GitHub Actionsのワークフロー分割、`npm ci`、型チェック、Vitest�
 
 ## ローカル実行
 
-リポジトリルートで Devbox に入り、アプリの作業ディレクトリに移動する。
+リポジトリルートでDevboxに入り、そのままnpmコマンドを実行する。
 
 ```sh
 devbox shell
-cd app
 npm ci
 npm run test:unit
 npm run check:type
@@ -30,10 +29,10 @@ npm run build
 ```
 
 - Node.js は Devbox およびCIで **24** を使用する（Next.js 16 / React 19への更新後）。
-- パッケージのインストールは `app/package-lock.json` に基づく `npm ci` を使う。
+- パッケージのインストールは `package-lock.json` に基づく `npm ci` を使う。
 - 単体テストは `vitest run` を使い、終了しないwatchモードでCIが停止しないようにする。
-- `app/vitest.config.ts` は既存のテスト用にNode環境を維持し、アプリの `@/` エイリアスを解決する。
-- Biomeによるlintは `app/src` を対象とし、ソースの自動修正は行わない。
+- `vitest.config.ts` は既存のテスト用にNode環境を維持し、アプリの `@/` エイリアスを解決する。
+- Biomeによるlintは `src` を対象とし、ソースの自動修正は行わない。
 
 ## GitHub Actions
 
@@ -43,12 +42,12 @@ npm run build
 | --- | --- | --- |
 | `frontend-unit-test.yml` | `npm run test:unit` | Vitest単体テスト |
 | `frontend-typecheck.yml` | `npm run check:type` | TypeScript型チェック |
-| `frontend-lint.yml` | PRで変更された `app/src` のTypeScriptファイルのみ `biome lint` | Biome lint（既存Lint違反は一旦ベースライン扱い） |
+| `frontend-lint.yml` | PRで変更された `src` のTypeScriptファイルのみ `biome lint` | Biome lint（既存Lint違反は一旦ベースライン扱い） |
 | `frontend-build.yml` | `npm run build` | Next.js本番ビルド |
 
-- `main` 向けpull requestの `app/**`、CI設定またはDevbox設定変更で起動する。
+- `main` 向けpull requestの `src/**`・ルート設定ファイル、CI設定またはDevbox設定変更で起動する。
 - `workflow_dispatch` から手動実行も可能。
-- `actions/checkout`、`actions/setup-node`、`npm ci` を使い、`app/package-lock.json` に依存するキャッシュを使用。
+- `actions/checkout`、`actions/setup-node`、`npm ci` を使い、`package-lock.json` に依存するキャッシュを使用。
 - 権限は `contents: read` に限定し、pull request間の古い実行はキャンセルする。
 - 既存コードに大量のLint違反があるため、PRのLintゲートは**変更されたTypeScriptファイルに限定**する。git diffはPRのbase/head SHAを用い、削除済みファイルを除外する。workflow_dispatchでは直前のコミットとの差分を確認する。手元の `npm run check:lint` は引き続きソース全体を検査できる。
 - 変更された既存ファイルに過去から残るLint違反がある場合は、そのファイルを修正して合格させる。Lintルールを無効化したり既存テストを削除して通過させたりはしない。

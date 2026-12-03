@@ -6,8 +6,11 @@ on:
     branches:
       - main
     paths:
-      - docker/*
-      - app/**/*.ts
+      - 'docker/**'
+      - 'src/**'
+      - 'package*.json'
+      - 'next.config.mjs'
+      - '.dockerignore'
 env:
   ENVIRONMENT: develop
   IMAGE_NAME: xiv-craftsmanship-web
