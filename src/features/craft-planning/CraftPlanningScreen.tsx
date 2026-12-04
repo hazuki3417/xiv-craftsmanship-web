@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePlanningScroll } from "./usePlanningScroll";
 import {
   Alert, Button, Group, Stack, Text, Title,
 } from "@mantine/core";
@@ -17,11 +18,12 @@ import styles from "./craftPlanning.module.css";
 const nameOf = (recipeId: string, itemId?: string) =>
   itemId || recipeId;
 
-export function CraftPlanningScreen({ workspace }: { readonly workspace: PlanningWorkspace }) {
+export function CraftPlanningScreen({ workspace, visible = true }: { readonly workspace: PlanningWorkspace; readonly visible?: boolean }) {
   const { state, recipes, dispatch, searchRecipe, previewPlan } = workspace;
-  const [showDetailOnCompact, setShowDetailOnCompact] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const editor = state.editor;
+  const scroll = usePlanningScroll({ state, visible });
+  const { showDetail, openDetail, returnToList, listPane, detailPane, listViewport } = scroll;
   const current: PlannedProduct | undefined = editor.mode === "preview"
     ? editor.product
     : editor.mode === "registered"
@@ -64,36 +66,34 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
 
   const openRecipe = (id: string, candidate: CraftCandidate) => {
     setLocalError(null);
-    setShowDetailOnCompact(true);
     void searchRecipe(id, candidate);
   };
 
   return (
-    <>
-      <div className={styles.panes}>
-        <section className={`${styles.listPane} ${showDetailOnCompact ? styles.compactHide : ""}`}>
-          <Stack gap="md">
+    <div className={styles.panes}>
+        <section ref={listPane} className={`${styles.listPane} ${showDetail ? styles.compactHide : ""}`}>
+          <Stack gap="md" className={styles.listStack}>
             <CraftSearchPanel search={searchCrafts} onSelect={openRecipe} />
             <CraftListPanel
+              viewportRef={listViewport}
               products={state.registered}
               recipes={recipes}
               selectedRecipeId={editor.mode === "registered" ? editor.recipeId : undefined}
               onSelect={(recipeId) => {
                 setLocalError(null);
                 dispatch({ type: "selectRegistered", recipeId });
-                setShowDetailOnCompact(true);
+                openDetail();
               }}
               onClear={() => {
                 dispatch({ type: "clearRegistered" });
                 setLocalError(null);
-                setShowDetailOnCompact(false);
               }}
             />
           </Stack>
         </section>
-        <section className={`${styles.detailPane} ${!showDetailOnCompact ? styles.compactHide : ""}`}>
+        <section ref={detailPane} className={`${styles.detailPane} ${!showDetail ? styles.compactHide : ""}`}>
           <Stack gap="md">
-            <Button variant="subtle" className={styles.compactBack} onClick={() => setShowDetailOnCompact(false)}>
+            <Button variant="subtle" className={styles.compactBack} onClick={returnToList}>
               ← 製作リストへ戻る
             </Button>
             {!current || !recipe || !detailPlan ? (
@@ -135,7 +135,6 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
                     {editor.mode === "registered" && (
                       <Button variant="outline" color="red" onClick={() => {
                         dispatch({ type: "removeRegistered", recipeId: editor.recipeId });
-                        setShowDetailOnCompact(false);
                       }}>製作リストから削除</Button>
                     )}
                   </Group>
@@ -144,7 +143,6 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
             )}
           </Stack>
         </section>
-      </div>
-    </>
+    </div>
   );
 }

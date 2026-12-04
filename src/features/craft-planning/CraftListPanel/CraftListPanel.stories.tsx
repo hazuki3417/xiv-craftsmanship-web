@@ -1,4 +1,4 @@
-import { Box } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { CraftListPanel } from "./CraftListPanel";
@@ -16,16 +16,17 @@ const products = [
 const meta = {
   title: "Features/CraftPlanning/CraftListPanel",
   component: CraftListPanel,
-  decorators: [(Story) => <Box maw={340}><Story /></Box>],
+  decorators: [(Story) => <Stack maw={340} h={320}><Story /></Stack>],
   args: { recipes, products, selectedRecipeId: "first", onSelect: fn(), onClear: fn() },
 } satisfies Meta<typeof CraftListPanel>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Selected: Story = { tags: ["vrt"] };
+export const Selected: Story = { tags: ["visual", "vrt"] };
 export const Unselected: Story = { tags: ["vrt"], args: { selectedRecipeId: undefined } };
 export const Empty: Story = { tags: ["vrt"], args: { products: [], selectedRecipeId: undefined } };
 export const InteractionSelect: Story = {
+  tags: ["interaction"],
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: /甲冑師.*999/ }));
@@ -33,5 +34,38 @@ export const InteractionSelect: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "すべて削除" }));
     await expect(args.onClear).toHaveBeenCalledTimes(1);
     await expect(canvas.queryByRole("dialog")).not.toBeInTheDocument();
+  },
+};
+
+export const EmptyInteraction: Story = {
+  tags: ["interaction"],
+  args: { products: [], selectedRecipeId: undefined },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "すべて削除" })).toBeDisabled();
+    await expect(canvas.getByText("製作品が登録されていません")).toBeVisible();
+  },
+};
+
+const manyProducts = Array.from({ length: 80 }, (_, index) => ({
+  recipeId: `recipe-${index}`, quantity: index + 1, selectedRecipeIds: {},
+}));
+const manyRecipes = Object.fromEntries(manyProducts.map((product, index) => [
+  product.recipeId, { ...recipes.first, recipeId: product.recipeId, itemName: `製作品 ${index + 1}` },
+]));
+export const ManyProducts: Story = {
+  tags: ["visual", "vrt"],
+  args: { products: manyProducts, recipes: manyRecipes, selectedRecipeId: "recipe-0" },
+};
+export const ManyProductsInteraction: Story = {
+  tags: ["interaction"],
+  args: ManyProducts.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getAllByRole("button")).toHaveLength(81);
+    await expect(canvas.getByRole("button", { name: "すべて削除" })).toBeEnabled();
+    const last = canvas.getByRole("button", { name: /製作品 80.*80/ });
+    await userEvent.click(last);
+    await expect(canvas.getByRole("button", { name: "すべて削除" })).toBeInTheDocument();
   },
 };

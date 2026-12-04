@@ -1,0 +1,15 @@
+@media (min-width: 48em) and (min-height: 30em) {
+  .planning {
+    flex: 1;
+    min-height: 0;
+  }
+  .planning > :not(.planningContent) {
+    flex-shrink: 0;
+  }
+  .planningContent:not([hidden]) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+}
