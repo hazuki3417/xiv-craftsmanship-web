@@ -5,15 +5,25 @@ export interface CraftCandidate {
   readonly craftLevel: number;
 }
 
-export type CraftSearch = (name: string, signal: AbortSignal) => Promise<readonly CraftCandidate[]>;
+export const CRAFT_SEARCH_LIMIT = 50;
+
+export interface CraftSearchResult {
+  readonly items: readonly CraftCandidate[];
+  readonly hasMore: boolean;
+}
+
+export type CraftSearch = (name: string, signal: AbortSignal) => Promise<CraftSearchResult>;
 
 export const searchCrafts: CraftSearch = async (name, signal) => {
   const response = await fetch(`/api/crafts?${new URLSearchParams({ name })}`, { signal, cache: "no-store" });
   if (!response.ok) throw new Error("Craft search failed");
   const data: unknown = await response.json();
-  if (!Array.isArray(data)) throw new Error("Invalid craft search response");
+  if (typeof data !== "object" || data === null) throw new Error("Invalid craft search response");
+  const { items, hasMore } = data as Record<string, unknown>;
+  if (!Array.isArray(items) || items.length > CRAFT_SEARCH_LIMIT || typeof hasMore !== "boolean"
+    || (hasMore && items.length !== CRAFT_SEARCH_LIMIT)) throw new Error("Invalid craft search response");
   const ids = new Set<string>();
-  return data.map((value: unknown) => {
+  const candidates = items.map((value: unknown) => {
     if (typeof value !== "object" || value === null) throw new Error("Invalid craft");
     const { recipeId, name, job, craftLevel } = value as Record<string, unknown>;
     if (typeof recipeId !== "string" || !recipeId || ids.has(recipeId)
@@ -24,4 +34,5 @@ export const searchCrafts: CraftSearch = async (name, signal) => {
     ids.add(recipeId);
     return { recipeId, name, job, craftLevel };
   });
+  return { items: candidates, hasMore };
 };

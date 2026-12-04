@@ -1,13 +1,13 @@
 "use client";
 
-import { CloseButton, Combobox, Group, Loader, Paper, ScrollArea, Stack, Text, TextInput, Title, useCombobox } from "@mantine/core";
+import { CloseButton, Combobox, Divider, Group, Loader, Paper, ScrollArea, Stack, Text, TextInput, Title, useCombobox } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
-import type { CraftCandidate, CraftSearch } from "@/infrastructure/api/searchCrafts";
+import type { CraftSearch, CraftSearchResult } from "@/infrastructure/api/searchCrafts";
 
 type SearchState =
   | { status: "idle" | "waiting" | "loading" | "error" }
-  | { status: "success"; items: readonly CraftCandidate[] };
+  | ({ status: "success" } & CraftSearchResult);
 
 export interface CraftSearchPanelProps {
   readonly search: CraftSearch;
@@ -40,8 +40,8 @@ export function CraftSearchPanel({ search, onSelect }: CraftSearchPanelProps) {
       setResult({ status: "loading" });
       if (wantsDropdown.current) combobox.openDropdown();
       void search(query.trim(), controller.signal).then(
-        (items) => {
-          if (sequence === generation.current && !controller.signal.aborted) setResult({ status: "success", items });
+        (response) => {
+          if (sequence === generation.current && !controller.signal.aborted) setResult({ status: "success", ...response });
         },
         () => {
           if (sequence === generation.current && !controller.signal.aborted) setResult({ status: "error" });
@@ -116,6 +116,12 @@ export function CraftSearchPanel({ search, onSelect }: CraftSearchPanelProps) {
                 </ScrollArea.Autosize>
               ))}
             </Combobox.Options>
+            {result.status === "success" && result.hasMore && (
+              <>
+                <Divider my="xs" />
+                <Text size="xs" c="dimmed" ta="center" role="status">検索結果の一部を表示しています</Text>
+              </>
+            )}
           </Combobox.Dropdown>
         </Combobox>
       </Stack>

@@ -12,7 +12,7 @@ const meta = {
   title: "Features/CraftPlanning/CraftSearchPanel",
   component: CraftSearchPanel,
   decorators: [(Story) => <Box maw={340}><Story /></Box>],
-  args: { search: async (name) => candidates.filter((item) => item.name.includes(name)), onSelect: fn() },
+  args: { search: async (name) => ({ items: candidates.filter((item) => item.name.includes(name)), hasMore: false }), onSelect: fn() },
 } satisfies Meta<typeof CraftSearchPanel>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -40,7 +40,7 @@ export const Loading: Story = {
 };
 export const Empty: Story = {
   tags: ["visual", "vrt"],
-  args: { search: async () => [] },
+  args: { search: async () => ({ items: [], hasMore: false }) },
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
     await expect(await within(canvasElement.ownerDocument.body).findByText("該当する製作品がありません")).toBeVisible();
@@ -56,7 +56,7 @@ export const Error: Story = {
 };
 export const SelectionAndReopen: Story = {
   tags: ["interaction"],
-  args: { search: fn(async () => candidates), onSelect: fn() },
+  args: { search: fn(async () => ({ items: candidates, hasMore: false })), onSelect: fn() },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
@@ -70,6 +70,36 @@ export const SelectionAndReopen: Story = {
     await expect(args.search).toHaveBeenCalledTimes(1);
     await userEvent.click(canvas.getByRole("button", { name: "検索をクリア" }));
     await expect(input).toHaveValue("");
-    await expect(body.queryByText("鍛冶師 · Lv. 42")).not.toBeVisible();
+    await expect(body.queryByText("鍛冶師 · Lv. 42")).not.toBeInTheDocument();
+  },
+};
+
+const fiftyCandidates = Array.from({ length: 50 }, (_, index) => ({
+  recipeId: String(index + 1),
+  name: `コバルト装備 ${String(index + 1).padStart(2, "0")}`,
+  job: "甲冑師",
+  craftLevel: 42,
+}));
+
+export const TruncatedResults: Story = {
+  tags: ["visual", "vrt"],
+  args: { search: async () => ({ items: fiftyCandidates, hasMore: true }) },
+  play: async ({ canvasElement }) => {
+    await typeQuery(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(await body.findByText("検索結果の一部を表示しています")).toBeVisible();
+    await expect(body.getAllByRole("option")).toHaveLength(50);
+  },
+};
+
+export const ExactlyAtLimit: Story = {
+  tags: ["interaction"],
+  args: { search: async () => ({ items: fiftyCandidates, hasMore: false }) },
+  play: async ({ canvasElement }) => {
+    await typeQuery(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(await body.findByText("コバルト装備 01")).toBeVisible();
+    await expect(body.getAllByRole("option")).toHaveLength(50);
+    await expect(body.queryByText("検索結果の一部を表示しています")).not.toBeInTheDocument();
   },
 };
