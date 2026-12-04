@@ -11,7 +11,7 @@
 .branchBody { padding-top: 8px; }
 .children { padding-left: min(2vw, 22px);  }
 .quantity { white-space: nowrap; font-variant-numeric: tabular-nums; }
-.actionBar { position: sticky; bottom: 0; background: var(--mantine-color-body); padding: var(--mantine-spacing-sm) 0; }
+
 .compactBack { display: none; }
 @media (max-width: 1099px) {
   .panes { grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.2fr); gap: var(--mantine-spacing-md); }
@@ -34,4 +34,5 @@
   .listStack { height: 100%; min-height: 0; }
   .listStack > :first-child { flex-shrink: 0; }
   .detailPane { overflow-y: auto; overflow-x: hidden; }
+  .detailStack { min-height: 100%; }
 }

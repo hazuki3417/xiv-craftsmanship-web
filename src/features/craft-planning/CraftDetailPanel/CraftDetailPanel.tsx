@@ -1,0 +1,100 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Accordion, Alert, Button, Divider, Group, Paper, Stack, Text, Title } from "@mantine/core";
+import type { CalculatedPlan } from "@/domain/bom/calculate";
+import type { Recipe } from "@/domain/bom/model";
+import type { EditorSelection, PlannedProduct } from "@/domain/planning/model";
+import { BomTree } from "../BomTree";
+import { QuantityEditor } from "../QuantityEditor";
+
+export interface CraftDetailPanelProps {
+  readonly mode: EditorSelection["mode"];
+  readonly product?: PlannedProduct;
+  readonly recipe?: Recipe;
+  readonly plan: CalculatedPlan | null;
+  readonly duplicate?: boolean;
+  readonly error?: string | null;
+  readonly onQuantityChange: (quantity: number) => void;
+  readonly onRecipeChange: (itemId: string, recipeId: string) => void;
+  readonly onAdd: () => void;
+  readonly onRemove: () => void;
+}
+
+export function CraftDetailPanel({
+  mode, product, recipe, plan, duplicate = false, error, onQuantityChange,
+  onRecipeChange, onAdd, onRemove,
+}: CraftDetailPanelProps) {
+  const [expanded, setExpanded] = useState<string | null>(null);
+  useEffect(() => {
+    if (mode === "none") setExpanded(null);
+  }, [mode]);
+  const registered = mode === "registered";
+  const selected = mode !== "none";
+  const ready = selected && !!product && !!recipe && !!plan;
+  const output = plan && recipe ? plan.craftingRounds * recipe.pieces : 0;
+  const breakdown = ready && recipe && plan && product ? [
+    ["1回あたりの完成個数", recipe.pieces, "個"],
+    ["製作回数", plan.craftingRounds, "回"],
+    ["完成数量", output, "個"],
+    ["余剰数量", output - product.quantity, "個"],
+  ] as const : [];
+
+  return (
+    <Paper style={{ flex: 1 }}>
+      <Stack>
+        <Group justify="space-between" align="flex-start" wrap="nowrap">
+          <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
+            <Title order={2} size="h4" style={{ overflowWrap: "anywhere" }}>
+              {selected ? recipe?.itemName ?? "アイテム名未取得" : "-"}
+            </Title>
+            <Text size="xs" c="dimmed">
+              {selected ? recipe?.job ?? "ジョブ未取得" : "-"} · Lv. {selected ? recipe?.craftLevel ?? "-" : "-"}
+            </Text>
+          </Stack>
+          <Button
+            variant={registered ? "subtle" : "filled"}
+            color={registered ? "red" : undefined}
+            disabled={registered ? !product : !ready || duplicate}
+            aria-label={registered ? "製作リストから削除" : "製作リストに追加"}
+            style={{ flexShrink: 0 }}
+            onClick={registered ? onRemove : onAdd}
+          >
+            {registered ? "削除" : "追加"}
+          </Button>
+        </Group>
+        <Divider />
+        {!selected ? (
+          <Text c="dimmed">製作品を選択してください</Text>
+        ) : !product || !recipe || !plan ? (
+          <Text c="dimmed">BOMを表示できません。レシピ情報・選択内容を確認してください。</Text>
+        ) : (
+          <>
+            {duplicate && !registered && <Text c="dimmed" size="xs">同じレシピは登録済みです</Text>}
+            <QuantityEditor key={product.recipeId} quantity={product.quantity} onCommit={onQuantityChange} />
+            <Accordion variant="unstyled" value={expanded} onChange={setExpanded}>
+              <Accordion.Item value="breakdown">
+                <Accordion.Control>
+                  <Text size="xs" c="dimmed">計算内訳</Text>
+                </Accordion.Control>
+                <Accordion.Panel>
+                  <Stack gap="xs">
+                    {breakdown.map(([label, value, unit]) => (
+                      <Group key={label} justify="space-between" wrap="nowrap">
+                        <Text size="xs" c="dimmed">{label}</Text>
+                        <Text size="xs" style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{value.toLocaleString("ja-JP")}{unit}</Text>
+                      </Group>
+                    ))}
+                  </Stack>
+                </Accordion.Panel>
+              </Accordion.Item>
+            </Accordion>
+            <Divider />
+            {error && <Alert color="red" title="レシピ選択エラー">{error}</Alert>}
+            <BomTree recipe={recipe} plan={plan} onRecipeChange={onRecipeChange} />
+          </>
+        )}
+      </Stack>
+    </Paper>
+  );
+}

@@ -89,10 +89,7 @@ export interface BomTreeProps {
 export function BomTree({ recipe, plan, onRecipeChange }: BomTreeProps) {
   return (
     <Stack gap="xs">
-      <Group justify="space-between">
-        <Text fw={600}>必要素材の内訳</Text>
-        <Text c="dimmed">完成品の製作 {plan.craftingRounds.toLocaleString("ja-JP")} 回</Text>
-      </Group>
+      <Text fw={600}>必要素材の内訳</Text>
       {identified(plan.materials).map(({ item: node, key }) => {
         const index = plan.materials.indexOf(node);
         return (

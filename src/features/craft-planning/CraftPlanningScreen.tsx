@@ -3,20 +3,16 @@
 import { useState } from "react";
 import { usePlanningScroll } from "./usePlanningScroll";
 import {
-  Alert, Button, Group, Stack, Text, Title,
+  Button, Stack,
 } from "@mantine/core";
 import { calculatePlan } from "@/domain/bom/calculate";
 import type { PlannedProduct } from "@/domain/planning/model";
 import type { PlanningWorkspace } from "@/features/workspace/usePlanningWorkspace";
-import { BomTree } from "./BomTree";
-import { QuantityEditor } from "./QuantityEditor";
+import { CraftDetailPanel } from "./CraftDetailPanel/CraftDetailPanel";
 import { CraftSearchPanel } from "./CraftSearchPanel/CraftSearchPanel";
 import { CraftListPanel } from "./CraftListPanel/CraftListPanel";
 import { searchCrafts, type CraftCandidate } from "@/infrastructure/api/searchCrafts";
 import styles from "./craftPlanning.module.css";
-
-const nameOf = (recipeId: string, itemId?: string) =>
-  itemId || recipeId;
 
 export function CraftPlanningScreen({ workspace, visible = true }: { readonly workspace: PlanningWorkspace; readonly visible?: boolean }) {
   const { state, recipes, dispatch, searchRecipe, previewPlan } = workspace;
@@ -42,8 +38,7 @@ export function CraftPlanningScreen({ workspace, visible = true }: { readonly wo
       detailPlan = null;
     }
   }
-  const addable = current && editor.mode === "preview" &&
-    !state.registered.some((item) => item.recipeId === current.recipeId);
+  const duplicate = editor.mode === "preview" && state.registered.some((item) => item.recipeId === editor.product.recipeId);
 
   const changeRecipe = (itemId: string, selectedRecipeId: string) => {
     if (!recipe || !current) return;
@@ -92,55 +87,27 @@ export function CraftPlanningScreen({ workspace, visible = true }: { readonly wo
           </Stack>
         </section>
         <section ref={detailPane} className={`${styles.detailPane} ${!showDetail ? styles.compactHide : ""}`}>
-          <Stack gap="md">
+          <Stack gap="md" className={styles.detailStack}>
             <Button variant="subtle" className={styles.compactBack} onClick={returnToList}>
               ← 製作リストへ戻る
             </Button>
-            {!current || !recipe || !detailPlan ? (
-              <Stack p="md">
-                <Text c="dimmed">
-                  {current ? "BOMを表示できません。レシピ情報・選択内容を確認してください。" : "製作品を選択してください。"}
-                </Text>
-              </Stack>
-            ) : (
-              <Stack>
-                <Stack gap="lg">
-                  <Group justify="space-between" align="flex-start">
-                    <div>
-                      <Title order={2} size="h3">{recipe.itemName ?? nameOf(recipe.recipeId, recipe.itemId)}</Title>
-                      <Text c="dimmed">{recipe.job} · {recipe.pieces}個/回</Text>
-                    </div>
-                  </Group>
-                  <QuantityEditor
-                    key={current.recipeId + editor.mode}
-                    quantity={current.quantity}
-                    onCommit={(quantity) => {
-                      if (editor.mode === "preview") dispatch({ type: "setPreviewQuantity", quantity });
-                      if (editor.mode === "registered") dispatch({ type: "setRegisteredQuantity", recipeId: editor.recipeId, quantity });
-                    }}
-                  />
-                  {localError && <Alert color="red" title="レシピ選択エラー">{localError}</Alert>}
-                  <BomTree recipe={recipe} plan={detailPlan} onRecipeChange={changeRecipe} />
-                  <Group justify="flex-end" className={styles.actionBar}>
-                    {editor.mode === "preview" && (
-                      <Button
-                        disabled={!addable}
-                        onClick={() => {
-                          dispatch({ type: "addPreview" });
-                        }}
-                      >
-                        {addable ? "製作リストに追加" : "同じレシピは登録済みです"}
-                      </Button>
-                    )}
-                    {editor.mode === "registered" && (
-                      <Button variant="outline" color="red" onClick={() => {
-                        dispatch({ type: "removeRegistered", recipeId: editor.recipeId });
-                      }}>製作リストから削除</Button>
-                    )}
-                  </Group>
-                </Stack>
-              </Stack>
-            )}
+            <CraftDetailPanel
+              mode={editor.mode}
+              product={current}
+              recipe={recipe}
+              plan={detailPlan}
+              duplicate={duplicate}
+              error={localError}
+              onQuantityChange={(quantity) => {
+                if (editor.mode === "preview") dispatch({ type: "setPreviewQuantity", quantity });
+                if (editor.mode === "registered") dispatch({ type: "setRegisteredQuantity", recipeId: editor.recipeId, quantity });
+              }}
+              onRecipeChange={changeRecipe}
+              onAdd={() => dispatch({ type: "addPreview" })}
+              onRemove={() => {
+                if (editor.mode === "registered") dispatch({ type: "removeRegistered", recipeId: editor.recipeId });
+              }}
+            />
           </Stack>
         </section>
     </div>
