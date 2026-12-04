@@ -144,3 +144,33 @@ export const BomScrollInteraction: Story = {
     await waitFor(() => expect(viewport.clientHeight).toBe(collapsedHeight));
   },
 };
+
+const requestCandidate = { recipeId: recipe.recipeId, name: recipe.itemName ?? "", job: recipe.job, craftLevel: 42 };
+export const DetailLoading: Story = {
+  tags: ["visual", "vrt"],
+  args: { request: { candidate: requestCandidate, status: "loading" }, product: undefined, recipe: undefined, plan: null },
+};
+export const DetailFetchError: Story = {
+  tags: ["visual", "vrt"],
+  args: { request: { candidate: requestCandidate, status: "fetchError" }, product: undefined, recipe: undefined, plan: null },
+};
+export const DetailCalculationError: Story = {
+  tags: ["visual", "vrt"],
+  args: { request: { candidate: requestCandidate, status: "calculationError" }, product: undefined, recipe: undefined, plan: null },
+};
+export const EditCalculationError: Story = {
+  tags: ["visual", "vrt"],
+  args: { mode: "registered", error: "必要素材の計算に失敗しました。変更は反映されていません。" },
+};
+export const RejectedQuantityInteraction: Story = {
+  tags: ["interaction"],
+  args: { onQuantityChange: fn(() => false) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = canvas.getByLabelText("希望数量");
+    await userEvent.clear(input);
+    await userEvent.type(input, "9");
+    await expect(input).toHaveValue("10");
+    await expect(canvas.getByText("× 8", { exact: true })).toBeVisible();
+  },
+};

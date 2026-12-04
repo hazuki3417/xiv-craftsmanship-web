@@ -103,3 +103,26 @@ export const ExactlyAtLimit: Story = {
     await expect(body.queryByText("検索結果の一部を表示しています")).not.toBeInTheDocument();
   },
 };
+
+export const RegisteredCandidates: Story = {
+  tags: ["visual", "vrt"],
+  args: { registeredRecipeIds: ["1", "3"] },
+  play: async ({ canvasElement }) => {
+    await typeQuery(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(await body.findAllByText("製作リストに追加済み")).toHaveLength(2);
+  },
+};
+export const RegisteredSelectionInteraction: Story = {
+  tags: ["interaction"],
+  args: { registeredRecipeIds: ["1"], onSelect: fn() },
+  play: async ({ canvasElement, args }) => {
+    await typeQuery(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await body.findByText("製作リストに追加済み");
+    const options = body.getAllByRole("option");
+    await expect(options[0]).toHaveAttribute("data-combobox-disabled");
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(args.onSelect).toHaveBeenCalledWith("2", candidates[1]);
+  },
+};
