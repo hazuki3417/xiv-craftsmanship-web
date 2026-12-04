@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import {
-  Badge, Button, Checkbox, Group, Paper, Progress, SegmentedControl, Select,
+  Alert, Button, Checkbox, Divider, Group, Progress, SegmentedControl, Select,
   Stack, Text, TextInput, Title,
 } from "@mantine/core";
 import type { ItemCategory } from "@/domain/bom/model";
@@ -32,32 +32,30 @@ export function RequiredMaterialsScreen({
   };
   if (calculationError?.startsWith("登録済み")) {
     return (
-      <Paper withBorder radius="md" p="xl">
-        <Text c="red">BOMを正しく計算できないため、必要素材の一覧と進捗は表示できません。</Text>
-      </Paper>
+      <Alert color="red">BOMを正しく計算できないため、必要素材の一覧と進捗は表示できません。
+      </Alert>
     );
   }
   if (state.registered.length === 0) {
     return (
-      <Paper withBorder p="xl" radius="md">
+      <Stack align="flex-start">
         <Stack align="flex-start">
           <Title order={2} size="h3">必要素材はまだありません</Title>
           <Text c="dimmed">製作計画に製作品を登録すると、必要な素材と数量がここに表示されます。</Text>
           <Button onClick={onGoToPlanning}>製作計画へ</Button>
         </Stack>
-      </Paper>
+      </Stack>
     );
   }
   return (
     <Stack gap="lg">
-      <Paper withBorder p="lg" radius="md">
+      <Stack gap="sm">
         <Stack gap="md">
           <Group justify="space-between">
             <Title order={2} size="h3">調達の進捗</Title>
-            <Badge variant="light" size="lg">{view.acquiredCount} / {view.totalCount} 品目</Badge>
+            <Text size="sm">{view.acquiredCount} / {view.totalCount} 品目</Text>
           </Group>
           <Progress
-            size="lg"
             value={view.totalCount > 0 ? 100 * view.acquiredCount / view.totalCount : 0}
             aria-label="調達済み品目の割合"
           />
@@ -66,10 +64,9 @@ export function RequiredMaterialsScreen({
           )}
           <Text size="sm" c="dimmed">希望数量や製作レシピを変更すると、調達済みチェックは全解除されます。</Text>
         </Stack>
-      </Paper>
-      <Paper withBorder radius="md" p="lg">
+      </Stack>
+      <Stack gap="sm">
         <Stack gap="md">
-          <Title order={2} size="h4">必要素材を探す</Title>
           <div className={styles.filters}>
             <TextInput
               label="素材名で検索"
@@ -118,15 +115,15 @@ export function RequiredMaterialsScreen({
               ))}
             </Group>
           </div>
-          <Group justify="space-between">
-            <Text size="sm" c="dimmed">表示中 {view.visibleCount} 品目</Text>
+          <Group justify="flex-end">
             <Button variant="subtle" size="xs" onClick={() => setCriteria(defaultMaterialListCriteria())}>
               絞り込みを解除
             </Button>
           </Group>
         </Stack>
-      </Paper>
-      <Paper withBorder p="lg" radius="md">
+      </Stack>
+      <Divider />
+      <Stack gap="sm">
         <Stack gap="xs">
           <Title order={2} size="h4">必要素材一覧</Title>
           {view.rows.map((row) => (
@@ -138,14 +135,13 @@ export function RequiredMaterialsScreen({
                   itemId: row.itemId,
                   availableItemIds: selectMaterialList(plans, [], defaultMaterialListCriteria()).rows.map((item) => item.itemId),
                 })}
-                label={`${row.itemName}を調達済みにする`}
                 aria-label={`${row.itemName}の調達済みチェック`}
               />
               <div className={styles.materialInfo}>
                 <Text fw={500}>{row.itemName}</Text>
                 <Text size="xs" c="dimmed">{categories.find((item) => item.value === row.category)?.label}</Text>
               </div>
-              <Text fw={700} className={styles.materialQuantity}>× {row.quantity.toLocaleString("ja-JP")}</Text>
+              <Text className={styles.materialQuantity}>× {row.quantity.toLocaleString("ja-JP")}</Text>
             </div>
           ))}
           {view.rows.length === 0 && (
@@ -154,7 +150,7 @@ export function RequiredMaterialsScreen({
             </Text>
           )}
         </Stack>
-      </Paper>
+      </Stack>
     </Stack>
   );
 }

@@ -5,12 +5,6 @@ import type { Material, Recipe } from "@/domain/bom/model";
 import type { BomOccurrence, CalculatedPlan } from "@/domain/bom/calculate";
 import styles from "./craftPlanning.module.css";
 
-const categoryLabels = {
-  intermediate: "中間素材",
-  leaf: "末端素材",
-  crystal: "クリスタル",
-};
-
 /**
  * Stable sibling keys use an item's occurrence number among identical IDs.
  * Reordering different items does not reset branch expansion state.
@@ -41,9 +35,8 @@ function Branch({
     <Group justify="space-between" align="flex-start" gap="sm" wrap="nowrap">
       <Box style={{ minWidth: 0 }}>
         <Text fw={500} style={{ overflowWrap: "anywhere" }}>{occurrence.itemName}</Text>
-        <Text size="xs" c="dimmed">{categoryLabels[occurrence.category]}</Text>
       </Box>
-      <Text fw={700} className={styles.quantity}>× {occurrence.requiredQuantity.toLocaleString("ja-JP")}</Text>
+      <Text className={styles.quantity}>× {occurrence.requiredQuantity.toLocaleString("ja-JP")}</Text>
     </Group>
   );
   const body = (
@@ -58,11 +51,6 @@ function Branch({
           data={choices}
           allowDeselect={false}
         />
-      )}
-      {source.recipes.length === 1 && selected && (
-        <Text size="xs" c="dimmed" mt="xs">
-          {selected.job} · {selected.pieces}個/回 · {selected.recipeId}
-        </Text>
       )}
       {selected && occurrence.children.length > 0 && (
         <Stack gap="xs" mt="sm" className={styles.children}>
@@ -90,7 +78,7 @@ function Branch({
       </details>
     );
   }
-  return <Box className={styles.leaf}>{line}</Box>;
+  return <Box>{line}</Box>;
 }
 
 export interface BomTreeProps {

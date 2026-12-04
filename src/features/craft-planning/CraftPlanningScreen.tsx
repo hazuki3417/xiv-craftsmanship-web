@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import {
-  Alert, Badge, Button, Group, Modal, Paper, Stack, Text, TextInput, Title,
+  Alert, Button, Group, Modal, Stack, Text, TextInput, Title,
 } from "@mantine/core";
 import { calculatePlan } from "@/domain/bom/calculate";
 import type { PlannedProduct } from "@/domain/planning/model";
@@ -73,12 +73,9 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
       <div className={styles.panes}>
         <section className={`${styles.listPane} ${showDetailOnCompact ? styles.compactHide : ""}`}>
           <Stack gap="md">
-            <Paper withBorder radius="md" p="lg">
+            <Stack gap="sm">
               <Stack gap="sm">
                 <Title order={2} size="h4">製作品を探す</Title>
-                <Text size="sm" c="dimmed">
-                  製作品名での検索APIは未接続です。レシピIDから直接読み込めます。
-                </Text>
                 <form onSubmit={(event) => {
                   event.preventDefault();
                   if (recipeIdInput.trim()) openRecipe(recipeIdInput.trim());
@@ -95,17 +92,16 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
                   </Group>
                 </form>
                 <Button variant="light" onClick={() => openRecipe(DEMO_RECIPE_ID)}>
-                  サンプル製作品で操作を試す
+                  サンプル製作品
                 </Button>
               </Stack>
-            </Paper>
-            <Paper withBorder radius="md" p="lg">
+            </Stack>
+            <Stack gap="sm">
               <Group justify="space-between" mb="md">
                 <Title order={2} size="h4">製作リスト</Title>
-                <Badge variant="light">{state.registered.length}件</Badge>
               </Group>
               {state.registered.length === 0 ? (
-                <Text size="sm" c="dimmed">製作品はまだ登録されていません。</Text>
+                <Text size="sm" c="dimmed">登録された製作品はありません。</Text>
               ) : (
                 <Stack gap="xs">
                   {state.registered.map((product) => (
@@ -114,7 +110,6 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
                       variant={editor.mode === "registered" && editor.recipeId === product.recipeId ? "light" : "subtle"}
                       justify="space-between"
                       fullWidth
-                      size="md"
                       onClick={() => {
                         dispatch({ type: "selectRegistered", recipeId: product.recipeId });
                         setShowDetailOnCompact(true);
@@ -127,11 +122,11 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
                     </Button>
                   ))}
                   <Button variant="subtle" color="red" onClick={() => setConfirmClear(true)}>
-                    製作リストをすべて削除
+                    すべて削除
                   </Button>
                 </Stack>
               )}
-            </Paper>
+            </Stack>
           </Stack>
         </section>
         <section className={`${styles.detailPane} ${!showDetailOnCompact ? styles.compactHide : ""}`}>
@@ -140,22 +135,19 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
               ← 製作リストへ戻る
             </Button>
             {!current || !recipe || !detailPlan ? (
-              <Paper withBorder radius="md" p="xl">
+              <Stack p="md">
                 <Text c="dimmed">
-                  {current ? "BOMを表示できません。レシピ情報・選択内容を確認してください。" : "製作品を選択すると、ここに詳細とBOMが表示されます。"}
+                  {current ? "BOMを表示できません。レシピ情報・選択内容を確認してください。" : "製作品を選択してください。"}
                 </Text>
-              </Paper>
+              </Stack>
             ) : (
-              <Paper withBorder radius="md" p="lg">
+              <Stack gap="sm">
                 <Stack gap="lg">
                   <Group justify="space-between" align="flex-start">
                     <div>
                       <Title order={2} size="h3">{nameOf(recipe.recipeId, recipe.itemId)}</Title>
-                      <Text size="sm" c="dimmed">{recipe.job} · {recipe.pieces}個/回 · {recipe.recipeId}</Text>
+                      <Text size="sm" c="dimmed">{recipe.job} · {recipe.pieces}個/回</Text>
                     </div>
-                    <Badge color={editor.mode === "preview" ? "gray" : "blue"}>
-                      {editor.mode === "preview" ? "プレビュー" : "登録済み"}
-                    </Badge>
                   </Group>
                   <QuantityEditor
                     key={current.recipeId + editor.mode}
@@ -186,7 +178,7 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
                     )}
                   </Group>
                 </Stack>
-              </Paper>
+              </Stack>
             )}
           </Stack>
         </section>
