@@ -6,14 +6,13 @@ import {
 } from "@mantine/core";
 import { calculatePlan } from "@/domain/bom/calculate";
 import type { PlannedProduct } from "@/domain/planning/model";
-import { DEMO_RECIPE_ID } from "@/infrastructure/api/recipeGateway";
 import type { PlanningWorkspace } from "@/features/workspace/usePlanningWorkspace";
 import { BomTree } from "./BomTree";
 import { QuantityEditor } from "./QuantityEditor";
 import styles from "./craftPlanning.module.css";
 
 const nameOf = (recipeId: string, itemId?: string) =>
-  recipeId === DEMO_RECIPE_ID ? "サンプル製作品" : (itemId || recipeId);
+  itemId || recipeId;
 
 export function CraftPlanningScreen({ workspace }: { readonly workspace: PlanningWorkspace }) {
   const { state, recipes, dispatch, searchRecipe, previewPlan } = workspace;
@@ -91,9 +90,6 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
                     <Button type="submit" disabled={!recipeIdInput.trim()}>読み込む</Button>
                   </Group>
                 </form>
-                <Button variant="light" onClick={() => openRecipe(DEMO_RECIPE_ID)}>
-                  サンプル製作品
-                </Button>
               </Stack>
             </Stack>
             <Stack>
