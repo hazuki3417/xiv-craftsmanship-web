@@ -12,10 +12,11 @@ export function WorkspaceLayout({ children }: { readonly children: ReactNode }) 
     <AppShell header={{ height: 40 }}>
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
-          <Text component="h1" fw={700} size="lg">XIV Craftsmanship</Text>
+          <Text component="h1" fw={750} size="lg">XIV Craftsmanship</Text>
           <ActionIcon
-            variant="default"
-            size="lg"
+            variant="subtle"
+            color="gray"
+            size="md"
             aria-label={colorScheme === "dark" ? "ライトモードに切り替える" : "ダークモードに切り替える"}
             onClick={() => setColorScheme(colorScheme === "dark" ? "light" : "dark")}
           >

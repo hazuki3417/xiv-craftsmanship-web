@@ -73,8 +73,8 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
       <div className={styles.panes}>
         <section className={`${styles.listPane} ${showDetailOnCompact ? styles.compactHide : ""}`}>
           <Stack gap="md">
-            <Stack gap="sm">
-              <Stack gap="sm">
+            <Stack>
+              <Stack>
                 <Title order={2} size="h4">製作品を探す</Title>
                 <form onSubmit={(event) => {
                   event.preventDefault();
@@ -96,12 +96,12 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
                 </Button>
               </Stack>
             </Stack>
-            <Stack gap="sm">
+            <Stack>
               <Group justify="space-between" mb="md">
                 <Title order={2} size="h4">製作リスト</Title>
               </Group>
               {state.registered.length === 0 ? (
-                <Text size="sm" c="dimmed">登録された製作品はありません。</Text>
+                <Text c="dimmed">登録された製作品はありません。</Text>
               ) : (
                 <Stack gap="xs">
                   {state.registered.map((product) => (
@@ -141,12 +141,12 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
                 </Text>
               </Stack>
             ) : (
-              <Stack gap="sm">
+              <Stack>
                 <Stack gap="lg">
                   <Group justify="space-between" align="flex-start">
                     <div>
                       <Title order={2} size="h3">{nameOf(recipe.recipeId, recipe.itemId)}</Title>
-                      <Text size="sm" c="dimmed">{recipe.job} · {recipe.pieces}個/回</Text>
+                      <Text c="dimmed">{recipe.job} · {recipe.pieces}個/回</Text>
                     </div>
                   </Group>
                   <QuantityEditor
@@ -184,7 +184,7 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
         </section>
       </div>
       <Modal opened={confirmClear} onClose={() => setConfirmClear(false)} title="製作リストをすべて削除しますか？" centered>
-        <Text size="sm" mb="lg">
+        <Text mb="lg">
           登録済み製作品をすべて削除します。調達済みチェックもすべて解除されます。
         </Text>
         <Group justify="flex-end">

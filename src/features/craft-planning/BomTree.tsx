@@ -32,7 +32,7 @@ function Branch({
     label: `${candidate.job} · ${candidate.pieces}個/回 · ${candidate.recipeId}`,
   }));
   const line = (
-    <Group justify="space-between" align="flex-start" gap="sm" wrap="nowrap">
+    <Group justify="space-between" align="flex-start" wrap="nowrap">
       <Box style={{ minWidth: 0 }}>
         <Text fw={500} style={{ overflowWrap: "anywhere" }}>{occurrence.itemName}</Text>
       </Box>
@@ -43,7 +43,6 @@ function Branch({
     <>
       {source.recipes.length > 1 && occurrence.selectedRecipeId && (
         <Select
-          size="xs"
           mt="xs"
           label={`${occurrence.itemName}の製作レシピ`}
           value={occurrence.selectedRecipeId}
@@ -92,7 +91,7 @@ export function BomTree({ recipe, plan, onRecipeChange }: BomTreeProps) {
     <Stack gap="xs">
       <Group justify="space-between">
         <Text fw={600}>必要素材の内訳</Text>
-        <Text size="sm" c="dimmed">完成品の製作 {plan.craftingRounds.toLocaleString("ja-JP")} 回</Text>
+        <Text c="dimmed">完成品の製作 {plan.craftingRounds.toLocaleString("ja-JP")} 回</Text>
       </Group>
       {identified(plan.materials).map(({ item: node, key }) => {
         const index = plan.materials.indexOf(node);
@@ -107,7 +106,7 @@ export function BomTree({ recipe, plan, onRecipeChange }: BomTreeProps) {
         );
       })}
       {plan.materials.length === 0 && (
-        <Text c="dimmed" size="sm">このレシピに必要な素材はありません。</Text>
+        <Text c="dimmed">このレシピに必要な素材はありません。</Text>
       )}
     </Stack>
   );

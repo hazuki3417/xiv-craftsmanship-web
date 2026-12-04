@@ -26,9 +26,9 @@ export function WorkspaceView({ workspace }: { readonly workspace: ReturnType<ty
         )}
         {status === "blocked" && (
           <Alert color="red" title="製作計画の復元を停止しました">
-            <Stack align="flex-start" gap="sm">
+            <Stack align="flex-start">
               <Text>{error}</Text>
-              <Text size="sm">保存済みデータは削除・上書きしていません。</Text>
+              <Text>保存済みデータは削除・上書きしていません。</Text>
               <Button variant="light" color="red" onClick={workspace.retryRestore}>復元を再試行</Button>
             </Stack>
           </Alert>
@@ -37,7 +37,6 @@ export function WorkspaceView({ workspace }: { readonly workspace: ReturnType<ty
           <>
             <SegmentedControl
               fullWidth
-              size="md"
               value={screen}
               onChange={setScreen}
               data={[

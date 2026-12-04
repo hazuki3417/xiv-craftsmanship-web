@@ -49,11 +49,11 @@ export function RequiredMaterialsScreen({
   }
   return (
     <Stack gap="lg">
-      <Stack gap="sm">
+      <Stack>
         <Stack gap="md">
           <Group justify="space-between">
             <Title order={2} size="h3">調達の進捗</Title>
-            <Text size="sm">{view.acquiredCount} / {view.totalCount} 品目</Text>
+            <Text>{view.acquiredCount} / {view.totalCount} 品目</Text>
           </Group>
           <Progress
             value={view.totalCount > 0 ? 100 * view.acquiredCount / view.totalCount : 0}
@@ -62,10 +62,10 @@ export function RequiredMaterialsScreen({
           {view.totalCount > 0 && view.acquiredCount === view.totalCount && (
             <Text c="green" fw={500}>すべての必要素材が調達済みです。</Text>
           )}
-          <Text size="sm" c="dimmed">希望数量や製作レシピを変更すると、調達済みチェックは全解除されます。</Text>
+          <Text c="dimmed">希望数量や製作レシピを変更すると、調達済みチェックは全解除されます。</Text>
         </Stack>
       </Stack>
-      <Stack gap="sm">
+      <Stack>
         <Stack gap="md">
           <div className={styles.filters}>
             <TextInput
@@ -90,7 +90,7 @@ export function RequiredMaterialsScreen({
             />
           </div>
           <Stack gap="xs">
-            <Text size="sm" fw={500}>調達状況</Text>
+            <Text fw={500}>調達状況</Text>
             <SegmentedControl
               fullWidth
               value={criteria.progress}
@@ -103,7 +103,7 @@ export function RequiredMaterialsScreen({
             />
           </Stack>
           <div>
-            <Text size="sm" fw={500} mb="xs">素材の種類（未選択ですべて表示）</Text>
+            <Text fw={500} mb="xs">素材の種類（未選択ですべて表示）</Text>
             <Group gap="lg" wrap="wrap">
               {categories.map((category) => (
                 <Checkbox
@@ -116,14 +116,14 @@ export function RequiredMaterialsScreen({
             </Group>
           </div>
           <Group justify="flex-end">
-            <Button variant="subtle" size="xs" onClick={() => setCriteria(defaultMaterialListCriteria())}>
+            <Button variant="subtle" onClick={() => setCriteria(defaultMaterialListCriteria())}>
               絞り込みを解除
             </Button>
           </Group>
         </Stack>
       </Stack>
       <Divider />
-      <Stack gap="sm">
+      <Stack>
         <Stack gap="xs">
           <Title order={2} size="h4">必要素材一覧</Title>
           {view.rows.map((row) => (
