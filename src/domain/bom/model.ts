@@ -16,6 +16,8 @@ export interface Recipe {
   readonly recipeId: string;
   readonly itemId: string;
   readonly job: string;
+  readonly itemName?: string;
+  readonly craftLevel?: number;
   readonly pieces: number;
   readonly materials: readonly Material[];
 }

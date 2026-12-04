@@ -38,8 +38,9 @@ export function WorkspaceView({ workspace }: { readonly workspace: ReturnType<ty
                 value={screen}
                 onChange={setScreen}
                 data={[
-                  { value: "planning", label: "製作計画" },
-                  { value: "materials", label: "必要素材" },
+                  { value: "planning", label: "計画" },
+                  { value: "materials", label: "調達" },
+                  { value: "crafting", label: "製作" },
                 ]}
                 aria-label="画面を選択"
               />
@@ -52,6 +53,9 @@ export function WorkspaceView({ workspace }: { readonly workspace: ReturnType<ty
             </div>
             <div style={{ display: screen === "materials" ? "block" : "none" }}>
               <RequiredMaterialsScreen workspace={workspace} onGoToPlanning={() => setScreen("planning")} />
+            </div>
+            <div hidden={screen !== "crafting"}>
+              <Text c="dimmed">製作画面は設計中です。</Text>
             </div>
           </>
         )}

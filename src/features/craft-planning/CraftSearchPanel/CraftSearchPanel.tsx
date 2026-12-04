@@ -3,7 +3,7 @@
 import { CloseButton, Combobox, Divider, Group, Loader, Paper, ScrollArea, Stack, Text, TextInput, Title, useCombobox } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
-import type { CraftSearch, CraftSearchResult } from "@/infrastructure/api/searchCrafts";
+import type { CraftCandidate, CraftSearch, CraftSearchResult } from "@/infrastructure/api/searchCrafts";
 
 type SearchState =
   | { status: "idle" | "waiting" | "loading" | "error" }
@@ -11,7 +11,7 @@ type SearchState =
 
 export interface CraftSearchPanelProps {
   readonly search: CraftSearch;
-  readonly onSelect: (recipeId: string) => void;
+  readonly onSelect: (recipeId: string, candidate: CraftCandidate) => void;
 }
 
 export function CraftSearchPanel({ search, onSelect }: CraftSearchPanelProps) {
@@ -74,7 +74,9 @@ export function CraftSearchPanel({ search, onSelect }: CraftSearchPanelProps) {
         <Title order={2} size="h4">製作品検索</Title>
         <Combobox store={combobox} onOptionSubmit={(id) => {
           combobox.closeDropdown();
-          onSelect(id);
+          if (result.status !== "success") return;
+          const candidate = result.items.find((item) => item.recipeId === id);
+          if (candidate) onSelect(id, candidate);
         }} middlewares={{ flip: true, shift: true, size: true }}>
           <Combobox.Target>
             <TextInput

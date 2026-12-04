@@ -7,6 +7,7 @@ import { planningReducer, type PlanningAction } from "@/application/planning/red
 import { restorePlanningSession } from "@/application/persistence/restore";
 import { emptyPlanningState, type PlanningState } from "@/domain/planning/model";
 import { PLANNING_STORAGE_KEY, writePlanningSnapshot } from "@/infrastructure/storage/browserPlanningStore";
+import type { CraftCandidate } from "@/infrastructure/api/searchCrafts";
 import { loadRecipe } from "@/infrastructure/api/recipeGateway";
 
 export type WorkspaceStatus = "restoring" | "ready" | "blocked";
@@ -19,7 +20,7 @@ export interface PlanningWorkspace {
   readonly previewPlan: CalculatedPlan | null;
   readonly calculationError: string | null;
   readonly dispatch: (action: PlanningAction) => void;
-  readonly searchRecipe: (recipeId: string) => Promise<void>;
+  readonly searchRecipe: (recipeId: string, candidate?: CraftCandidate) => Promise<void>;
   readonly retryRestore: () => void;
 }
 
@@ -120,12 +121,13 @@ export const usePlanningWorkspace = (): PlanningWorkspace => {
       setError("変更を保存できませんでした。ブラウザの保存設定を確認してください。");
       return;
     }
+    if (action.type === "clearRegistered" || action.type === "removeRegistered" || action.type === "selectRegistered") requestRef.current++;
     stateRef.current = next;
     setState(next);
     setError(null);
   }, []);
 
-  const searchRecipe = useCallback(async (id: string) => {
+  const searchRecipe = useCallback(async (id: string, candidate?: CraftCandidate) => {
     if (statusRef.current !== "ready") return;
     const sequence = ++requestRef.current;
     setError(null);
@@ -138,7 +140,10 @@ export const usePlanningWorkspace = (): PlanningWorkspace => {
       }
       // An incomplete API response cannot become a preview.
       calculatePlan({ recipe: result, requiredQuantity: 1 });
-      installRecipes({ ...recipesRef.current, [result.recipeId]: result });
+      const displayRecipe = candidate?.recipeId === result.recipeId
+        ? { ...result, itemName: result.itemName ?? candidate.name, craftLevel: result.craftLevel ?? candidate.craftLevel }
+        : result;
+      installRecipes({ ...recipesRef.current, [result.recipeId]: displayRecipe });
       dispatch({
         type: "openPreview",
         product: { recipeId: result.recipeId, quantity: 1, selectedRecipeIds: {} },

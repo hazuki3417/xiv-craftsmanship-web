@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import {
-  Alert, Button, Group, Modal, Paper, Stack, Text, Title,
+  Alert, Button, Group, Stack, Text, Title,
 } from "@mantine/core";
 import { calculatePlan } from "@/domain/bom/calculate";
 import type { PlannedProduct } from "@/domain/planning/model";
@@ -10,7 +10,8 @@ import type { PlanningWorkspace } from "@/features/workspace/usePlanningWorkspac
 import { BomTree } from "./BomTree";
 import { QuantityEditor } from "./QuantityEditor";
 import { CraftSearchPanel } from "./CraftSearchPanel/CraftSearchPanel";
-import { searchCrafts } from "@/infrastructure/api/searchCrafts";
+import { CraftListPanel } from "./CraftListPanel/CraftListPanel";
+import { searchCrafts, type CraftCandidate } from "@/infrastructure/api/searchCrafts";
 import styles from "./craftPlanning.module.css";
 
 const nameOf = (recipeId: string, itemId?: string) =>
@@ -19,7 +20,6 @@ const nameOf = (recipeId: string, itemId?: string) =>
 export function CraftPlanningScreen({ workspace }: { readonly workspace: PlanningWorkspace }) {
   const { state, recipes, dispatch, searchRecipe, previewPlan } = workspace;
   const [showDetailOnCompact, setShowDetailOnCompact] = useState(false);
-  const [confirmClear, setConfirmClear] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const editor = state.editor;
   const current: PlannedProduct | undefined = editor.mode === "preview"
@@ -62,10 +62,10 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
     });
   };
 
-  const openRecipe = (id: string) => {
+  const openRecipe = (id: string, candidate: CraftCandidate) => {
     setLocalError(null);
     setShowDetailOnCompact(true);
-    void searchRecipe(id);
+    void searchRecipe(id, candidate);
   };
 
   return (
@@ -74,37 +74,21 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
         <section className={`${styles.listPane} ${showDetailOnCompact ? styles.compactHide : ""}`}>
           <Stack gap="md">
             <CraftSearchPanel search={searchCrafts} onSelect={openRecipe} />
-            <Paper>
-              <Stack>
-                <Title order={2} size="h4">製作リスト</Title>
-                {state.registered.length === 0 ? (
-                  <Text c="dimmed">登録された製作品はありません。</Text>
-                ) : (
-                  <Stack gap="xs">
-                    {state.registered.map((product) => (
-                      <Button
-                        key={product.recipeId}
-                        variant={editor.mode === "registered" && editor.recipeId === product.recipeId ? "light" : "subtle"}
-                        justify="space-between"
-                        fullWidth
-                        onClick={() => {
-                          dispatch({ type: "selectRegistered", recipeId: product.recipeId });
-                          setShowDetailOnCompact(true);
-                        }}
-                      >
-                        <span className={styles.listLabel}>
-                          {nameOf(product.recipeId, recipes[product.recipeId]?.itemId)}
-                          {" · × "}{product.quantity}
-                        </span>
-                      </Button>
-                    ))}
-                    <Button variant="subtle" color="red" onClick={() => setConfirmClear(true)}>
-                      すべて削除
-                    </Button>
-                  </Stack>
-                )}
-              </Stack>
-            </Paper>
+            <CraftListPanel
+              products={state.registered}
+              recipes={recipes}
+              selectedRecipeId={editor.mode === "registered" ? editor.recipeId : undefined}
+              onSelect={(recipeId) => {
+                setLocalError(null);
+                dispatch({ type: "selectRegistered", recipeId });
+                setShowDetailOnCompact(true);
+              }}
+              onClear={() => {
+                dispatch({ type: "clearRegistered" });
+                setLocalError(null);
+                setShowDetailOnCompact(false);
+              }}
+            />
           </Stack>
         </section>
         <section className={`${styles.detailPane} ${!showDetailOnCompact ? styles.compactHide : ""}`}>
@@ -123,7 +107,7 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
                 <Stack gap="lg">
                   <Group justify="space-between" align="flex-start">
                     <div>
-                      <Title order={2} size="h3">{nameOf(recipe.recipeId, recipe.itemId)}</Title>
+                      <Title order={2} size="h3">{recipe.itemName ?? nameOf(recipe.recipeId, recipe.itemId)}</Title>
                       <Text c="dimmed">{recipe.job} · {recipe.pieces}個/回</Text>
                     </div>
                   </Group>
@@ -161,18 +145,6 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
           </Stack>
         </section>
       </div>
-      <Modal opened={confirmClear} onClose={() => setConfirmClear(false)} title="製作リストをすべて削除しますか？" centered>
-        <Text mb="lg">
-          登録済み製作品をすべて削除します。調達済みチェックもすべて解除されます。
-        </Text>
-        <Group justify="flex-end">
-          <Button variant="default" onClick={() => setConfirmClear(false)}>キャンセル</Button>
-          <Button color="red" onClick={() => {
-            dispatch({ type: "clearRegistered" });
-            setConfirmClear(false);
-          }}>すべて削除する</Button>
-        </Group>
-      </Modal>
     </>
   );
 }
