@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import {
-  Alert, Button, Group, Modal, Paper, Stack, Text, TextInput, Title,
+  Alert, Button, Group, Modal, Paper, Stack, Text, Title,
 } from "@mantine/core";
 import { calculatePlan } from "@/domain/bom/calculate";
 import type { PlannedProduct } from "@/domain/planning/model";
 import type { PlanningWorkspace } from "@/features/workspace/usePlanningWorkspace";
 import { BomTree } from "./BomTree";
 import { QuantityEditor } from "./QuantityEditor";
+import { CraftSearchPanel } from "./CraftSearchPanel/CraftSearchPanel";
+import { searchCrafts } from "@/infrastructure/api/searchCrafts";
 import styles from "./craftPlanning.module.css";
 
 const nameOf = (recipeId: string, itemId?: string) =>
@@ -16,7 +18,6 @@ const nameOf = (recipeId: string, itemId?: string) =>
 
 export function CraftPlanningScreen({ workspace }: { readonly workspace: PlanningWorkspace }) {
   const { state, recipes, dispatch, searchRecipe, previewPlan } = workspace;
-  const [recipeIdInput, setRecipeIdInput] = useState("");
   const [showDetailOnCompact, setShowDetailOnCompact] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
@@ -72,26 +73,7 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
       <div className={styles.panes}>
         <section className={`${styles.listPane} ${showDetailOnCompact ? styles.compactHide : ""}`}>
           <Stack gap="md">
-            <Paper>
-              <Stack>
-                <Title order={2} size="h4">製作品検索</Title>
-                <form onSubmit={(event) => {
-                  event.preventDefault();
-                  if (recipeIdInput.trim()) openRecipe(recipeIdInput.trim());
-                }}>
-                  <Group align="end">
-                    <TextInput
-                      aria-label="レシピID"
-                      placeholder="レシピID"
-                      value={recipeIdInput}
-                      onChange={(event) => setRecipeIdInput(event.currentTarget.value)}
-                      style={{ flex: 1 }}
-                    />
-                    <Button type="submit" disabled={!recipeIdInput.trim()}>読み込む</Button>
-                  </Group>
-                </form>
-              </Stack>
-            </Paper>
+            <CraftSearchPanel search={searchCrafts} onSelect={openRecipe} />
             <Paper>
               <Stack>
                 <Title order={2} size="h4">製作リスト</Title>

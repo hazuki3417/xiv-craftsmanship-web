@@ -1,0 +1,124 @@
+"use client";
+
+import { CloseButton, Combobox, Group, Loader, Paper, ScrollArea, Stack, Text, TextInput, Title, useCombobox } from "@mantine/core";
+import { IconSearch } from "@tabler/icons-react";
+import { useEffect, useRef, useState } from "react";
+import type { CraftCandidate, CraftSearch } from "@/infrastructure/api/searchCrafts";
+
+type SearchState =
+  | { status: "idle" | "waiting" | "loading" | "error" }
+  | { status: "success"; items: readonly CraftCandidate[] };
+
+export interface CraftSearchPanelProps {
+  readonly search: CraftSearch;
+  readonly onSelect: (recipeId: string) => void;
+}
+
+export function CraftSearchPanel({ search, onSelect }: CraftSearchPanelProps) {
+  const [query, setQuery] = useState("");
+  const [composing, setComposing] = useState(false);
+  const [result, setResult] = useState<SearchState>({ status: "idle" });
+  const input = useRef<HTMLInputElement>(null);
+  const generation = useRef(0);
+  const active = useRef<AbortController | null>(null);
+  const wantsDropdown = useRef(false);
+  const combobox = useCombobox({ onDropdownClose: () => { wantsDropdown.current = false; combobox.resetSelectedOption(); } });
+
+  const invalidate = () => {
+    generation.current++;
+    active.current?.abort();
+    setResult({ status: query.trim() ? "waiting" : "idle" });
+  };
+
+  useEffect(() => {
+    if (!query.trim() || composing) return;
+    const sequence = ++generation.current;
+    const controller = new AbortController();
+    active.current = controller;
+    const timer = setTimeout(() => {
+      if (sequence !== generation.current) return;
+      setResult({ status: "loading" });
+      if (wantsDropdown.current) combobox.openDropdown();
+      void search(query.trim(), controller.signal).then(
+        (items) => {
+          if (sequence === generation.current && !controller.signal.aborted) setResult({ status: "success", items });
+        },
+        () => {
+          if (sequence === generation.current && !controller.signal.aborted) setResult({ status: "error" });
+        },
+      );
+    }, 300);
+    return () => { clearTimeout(timer); controller.abort(); };
+    // The combobox store changes identity across renders; only input changes start a request.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: request lifetime follows the query and IME state.
+  }, [query, composing, search]);
+
+  const updateQuery = (value: string) => {
+    if (value === query) return;
+    invalidate();
+    setQuery(value);
+    setResult({ status: value.trim() ? "waiting" : "idle" });
+    combobox.closeDropdown();
+    wantsDropdown.current = !!value.trim();
+  };
+
+  const reopen = () => {
+    if (!query.trim() || composing) return;
+    wantsDropdown.current = true;
+    if (result.status === "loading" || result.status === "success" || result.status === "error") combobox.openDropdown();
+  };
+
+  return (
+    <Paper>
+      <Stack>
+        <Title order={2} size="h4">製作品検索</Title>
+        <Combobox store={combobox} onOptionSubmit={(id) => {
+          combobox.closeDropdown();
+          onSelect(id);
+        }} middlewares={{ flip: true, shift: true, size: true }}>
+          <Combobox.Target>
+            <TextInput
+              ref={input}
+              aria-label="アイテム名"
+              placeholder="アイテム名"
+              value={query}
+              leftSection={<IconSearch size={14} aria-hidden />}
+              rightSection={query ? <CloseButton size="xs" aria-label="検索をクリア" onMouseDown={(event) => event.preventDefault()} onClick={() => { updateQuery(""); input.current?.focus(); }} /> : null}
+              onChange={(event) => updateQuery(event.currentTarget.value)}
+              onCompositionStart={() => { invalidate(); setComposing(true); combobox.closeDropdown(); }}
+              onCompositionEnd={(event) => { updateQuery(event.currentTarget.value); setComposing(false); wantsDropdown.current = !!event.currentTarget.value.trim(); }}
+              onFocus={reopen}
+              onClick={reopen}
+              onBlur={() => { wantsDropdown.current = false; combobox.closeDropdown(); }}
+              onKeyDown={(event) => { if (event.key === "Escape") wantsDropdown.current = false; if (event.key === "ArrowDown") reopen(); }}
+            />
+          </Combobox.Target>
+          <Combobox.Dropdown>
+            <Combobox.Options>
+              {result.status === "loading" && (
+                <Combobox.Empty><Group justify="center" gap="xs" role="status"><Loader size="xs" /><Text size="xs">検索中...</Text></Group></Combobox.Empty>
+              )}
+              {result.status === "error" && (
+                <Combobox.Empty><Text size="xs" c="red" ta="center" role="alert">検索に失敗しました</Text></Combobox.Empty>
+              )}
+              {result.status === "success" && (result.items.length === 0 ? (
+                <Combobox.Empty><Text size="xs" c="dimmed" ta="center" role="status">該当する製作品がありません</Text></Combobox.Empty>
+              ) : (
+                <ScrollArea.Autosize mah="min(240px, 40dvh)" type="auto">
+                  {result.items.map((item) => (
+                    <Combobox.Option key={item.recipeId} value={item.recipeId}>
+                      <Stack gap={0}>
+                        <Text style={{ overflowWrap: "anywhere" }}>{item.name}</Text>
+                        <Text size="xs" c="dimmed">{item.job} · Lv. {item.craftLevel}</Text>
+                      </Stack>
+                    </Combobox.Option>
+                  ))}
+                </ScrollArea.Autosize>
+              ))}
+            </Combobox.Options>
+          </Combobox.Dropdown>
+        </Combobox>
+      </Stack>
+    </Paper>
+  );
+}
