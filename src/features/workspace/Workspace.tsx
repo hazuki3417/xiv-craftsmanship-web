@@ -5,7 +5,8 @@ import { Alert, Button, Group, Loader, SegmentedControl, Stack, Text } from "@ma
 import { CraftPlanningScreen } from "@/features/craft-planning/CraftPlanningScreen";
 import { RequiredMaterialsScreen } from "@/features/required-materials/RequiredMaterialsScreen";
 import { DEMO_RECIPE_ID } from "@/infrastructure/api/recipeGateway";
-import { WorkspaceLayout } from "./WorkspaceLayout";
+import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader";
+import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell";
 import { usePlanningWorkspace } from "./usePlanningWorkspace";
 
 export function Workspace() {
@@ -19,7 +20,7 @@ export function WorkspaceView({ workspace }: { readonly workspace: ReturnType<ty
   const demoActive = state.registered.some((product) => product.recipeId === DEMO_RECIPE_ID)
     || (state.editor.mode === "preview" && state.editor.product.recipeId === DEMO_RECIPE_ID);
   return (
-    <WorkspaceLayout>
+    <ApplicationShell header={<ApplicationHeader />}>
       <Stack gap="xl">
         {status === "restoring" && (
           <Group role="status"><Loader size="sm" /><Text>製作計画を復元しています…</Text></Group>
@@ -62,6 +63,6 @@ export function WorkspaceView({ workspace }: { readonly workspace: ReturnType<ty
           </>
         )}
       </Stack>
-    </WorkspaceLayout>
+    </ApplicationShell>
   );
 }

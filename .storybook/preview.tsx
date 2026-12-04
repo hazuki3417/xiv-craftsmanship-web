@@ -19,8 +19,12 @@ const preview: Preview = {
     },
     a11y: { test: "todo" },
   },
-  decorators: [(Story) => (
-    <MantineProvider theme={theme} defaultColorScheme="light">
+  decorators: [(Story, context) => (
+    <MantineProvider
+      theme={theme}
+      defaultColorScheme="light"
+      forceColorScheme={context.parameters.colorScheme === "dark" ? "dark" : context.parameters.colorScheme === "light" ? "light" : undefined}
+    >
       <Story />
     </MantineProvider>
   )],
