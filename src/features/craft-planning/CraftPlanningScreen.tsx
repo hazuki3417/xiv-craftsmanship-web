@@ -74,15 +74,15 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
           <Stack gap="md">
             <Paper>
               <Stack>
-                <Title order={2} size="h4">製作品を探す</Title>
+                <Title order={2} size="h4">製作品検索</Title>
                 <form onSubmit={(event) => {
                   event.preventDefault();
                   if (recipeIdInput.trim()) openRecipe(recipeIdInput.trim());
                 }}>
                   <Group align="end">
                     <TextInput
-                      label="レシピID"
-                      placeholder="レシピIDを入力"
+                      aria-label="レシピID"
+                      placeholder="レシピID"
                       value={recipeIdInput}
                       onChange={(event) => setRecipeIdInput(event.currentTarget.value)}
                       style={{ flex: 1 }}
