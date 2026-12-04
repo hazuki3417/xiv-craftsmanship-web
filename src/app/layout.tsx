@@ -1,7 +1,7 @@
 import "@mantine/core/styles.css";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { MantineProvider, ColorSchemeScript } from "@mantine/core";
+import { MantineProvider, ColorSchemeScript, mantineHtmlProps } from "@mantine/core";
 
 export const metadata: Metadata = {
   title: "XIV Craftsmanship",
@@ -10,12 +10,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ja">
+    <html lang="ja" {...mantineHtmlProps}>
       <head>
-        <ColorSchemeScript defaultColorScheme="light" />
+        <ColorSchemeScript defaultColorScheme="auto" />
       </head>
       <body>
-        <MantineProvider defaultColorScheme="light">
+        <MantineProvider defaultColorScheme="auto">
           {children}
         </MantineProvider>
       </body>
