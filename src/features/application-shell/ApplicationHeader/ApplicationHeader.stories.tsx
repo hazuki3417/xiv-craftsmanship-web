@@ -9,7 +9,7 @@ const meta = {
   parameters: { layout: "fullscreen" },
   decorators: [
     (Story) => (
-      <AppShell header={{ height: 40 }}>
+      <AppShell header={{ height: 40 }} mih={40}>
         <Story />
       </AppShell>
     ),
