@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { Box } from "@mantine/core";
+import { useState, type ComponentType } from "react";
+import { Stack } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { calculatePlan } from "@/domain/bom/calculate";
 import type { Recipe } from "@/domain/bom/model";
 import { CraftDetailPanel, type CraftDetailPanelProps } from "./CraftDetailPanel";
@@ -25,7 +25,7 @@ function InteractivePanel(args: CraftDetailPanelProps) {
 const meta = {
   title: "Features/CraftPlanning/CraftDetailPanel",
   component: CraftDetailPanel,
-  decorators: [(Story) => <Box maw={560}><Story /></Box>],
+  decorators: [(Story) => <Stack maw={560} style={{ flex: 1, minHeight: 0 }}><Story /></Stack>],
   args: { mode: "preview", product, recipe, plan, onQuantityChange: fn(), onRecipeChange: fn(), onAdd: fn(), onRemove: fn() },
 } satisfies Meta<typeof CraftDetailPanel>;
 export default meta;
@@ -83,5 +83,64 @@ export const RemoveInteraction: Story = {
   play: async ({ canvasElement, args }) => {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "製作リストから削除" }));
     await expect(args.onRemove).toHaveBeenCalledTimes(1);
+  },
+};
+
+const longBomRecipe: Recipe = {
+  ...recipe,
+  materials: Array.from({ length: 40 }, (_, index) => ({
+    ...recipe.materials[0],
+    itemId: `material-${index}`,
+    itemName: `素材 ${index + 1}`,
+  })),
+};
+const longBomArgs = {
+  recipe: longBomRecipe,
+  plan: calculatePlan({ recipe: longBomRecipe, requiredQuantity: product.quantity }),
+};
+const BoundedPanel = (Story: ComponentType) => <Stack h={440} maw={560}><Story /></Stack>;
+
+export const LongBom: Story = {
+  tags: ["visual", "vrt"],
+  args: longBomArgs,
+  decorators: [BoundedPanel],
+};
+export const LongBomExpanded: Story = {
+  ...LongBom,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "計算内訳" }));
+    await expect(canvas.getByText("余剰数量")).toBeVisible();
+  },
+};
+export const BomScrollInteraction: Story = {
+  tags: ["interaction"],
+  args: longBomArgs,
+  decorators: [BoundedPanel],
+  render: (args) => <InteractivePanel {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const viewport = canvas.getByRole("region", { name: "必要素材の内訳" });
+    const input = canvas.getByLabelText("希望数量");
+    const trigger = canvas.getByRole("button", { name: "計算内訳" });
+    // Compact and short windows deliberately use document scrolling.
+    if (!canvasElement.ownerDocument.defaultView?.matchMedia("(min-width: 48em) and (min-height: 30em)").matches) return;
+    await expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+    const inputTop = input.getBoundingClientRect().top;
+    const triggerTop = trigger.getBoundingClientRect().top;
+    viewport.scrollTop = 120;
+    await waitFor(() => expect(viewport.scrollTop).toBeGreaterThan(0));
+    await expect(input.getBoundingClientRect().top).toBe(inputTop);
+    await expect(trigger.getBoundingClientRect().top).toBe(triggerTop);
+    const collapsedHeight = viewport.clientHeight;
+    await userEvent.click(trigger);
+    await waitFor(() => expect(viewport.clientHeight).toBeLessThan(collapsedHeight));
+    await expect(viewport.scrollTop).toBeGreaterThan(0);
+    await userEvent.clear(input);
+    await userEvent.type(input, "12");
+    await expect(canvas.getByText("0個", { exact: true })).toBeVisible();
+    await expect(viewport.scrollTop).toBeGreaterThan(0);
+    await userEvent.click(trigger);
+    await waitFor(() => expect(viewport.clientHeight).toBe(collapsedHeight));
   },
 };

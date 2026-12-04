@@ -17,6 +17,7 @@ export function usePlanningScroll({ state, visible }: Options) {
   const listPane = useRef<HTMLElement>(null);
   const detailPane = useRef<HTMLElement>(null);
   const listViewport = useRef<HTMLDivElement>(null);
+  const bomViewport = useRef<HTMLDivElement>(null);
   const listPosition = useRef(0);
   const pendingAdded = useRef<string | null>(null);
   const pendingNavigation = useRef<"list" | "detail" | null>(null);
@@ -29,7 +30,10 @@ export function usePlanningScroll({ state, visible }: Options) {
     pendingNavigation.current = "detail";
     setShowDetail(true);
     if (showDetail && visible) {
-      if (bounded) detailPane.current?.scrollTo({ top: 0 });
+      if (bounded) {
+        detailPane.current?.scrollTo({ top: 0 });
+        bomViewport.current?.scrollTo({ top: 0 });
+      }
       else if (compact) window.scrollTo({ top: 0 });
       pendingNavigation.current = null;
     }
@@ -58,6 +62,7 @@ export function usePlanningScroll({ state, visible }: Options) {
       listViewport.current?.scrollTo({ top: 0 });
     }
     if (state.editor.mode === "none" && oldEditor.mode !== "none") {
+      bomViewport.current?.scrollTo({ top: 0 });
       pendingNavigation.current = "list";
       setShowDetail(false);
     } else if (compact && !old.compact) {
@@ -71,8 +76,10 @@ export function usePlanningScroll({ state, visible }: Options) {
     // Only act once the relevant pane is visible after React commits navigation.
     if (!visible) return;
     if (pendingNavigation.current === "detail" && (!compact || showDetail)) {
-      if (bounded) detailPane.current?.scrollTo({ top: 0 });
-      else if (compact) window.scrollTo({ top: 0 });
+      if (bounded) {
+        detailPane.current?.scrollTo({ top: 0 });
+        bomViewport.current?.scrollTo({ top: 0 });
+      } else if (compact) window.scrollTo({ top: 0 });
       pendingNavigation.current = null;
     } else if (pendingNavigation.current === "list" && (!compact || !showDetail)) {
       if (compact) window.scrollTo({ top: listPosition.current });
@@ -96,5 +103,5 @@ export function usePlanningScroll({ state, visible }: Options) {
     }
   }, [state, selectedId, compact, bounded, visible, showDetail]);
 
-  return { showDetail, openDetail, returnToList, listPane, detailPane, listViewport };
+  return { showDetail, openDetail, returnToList, listPane, detailPane, listViewport, bomViewport };
 }

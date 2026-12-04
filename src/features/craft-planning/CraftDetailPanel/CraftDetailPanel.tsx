@@ -1,18 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Accordion, Alert, Button, Divider, Group, Paper, Stack, Text, Title } from "@mantine/core";
+import { useEffect, useState, type Ref } from "react";
+import { Accordion, Alert, Button, Divider, Group, Paper, ScrollArea, Stack, Text, Title } from "@mantine/core";
 import type { CalculatedPlan } from "@/domain/bom/calculate";
 import type { Recipe } from "@/domain/bom/model";
 import type { EditorSelection, PlannedProduct } from "@/domain/planning/model";
 import { BomTree } from "../BomTree";
 import { QuantityEditor } from "../QuantityEditor";
+import styles from "./craftDetailPanel.module.css";
 
 export interface CraftDetailPanelProps {
   readonly mode: EditorSelection["mode"];
   readonly product?: PlannedProduct;
   readonly recipe?: Recipe;
   readonly plan: CalculatedPlan | null;
+  readonly bomViewportRef?: Ref<HTMLDivElement>;
   readonly duplicate?: boolean;
   readonly error?: string | null;
   readonly onQuantityChange: (quantity: number) => void;
@@ -22,7 +24,7 @@ export interface CraftDetailPanelProps {
 }
 
 export function CraftDetailPanel({
-  mode, product, recipe, plan, duplicate = false, error, onQuantityChange,
+  mode, product, recipe, plan, bomViewportRef, duplicate = false, error, onQuantityChange,
   onRecipeChange, onAdd, onRemove,
 }: CraftDetailPanelProps) {
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -41,8 +43,9 @@ export function CraftDetailPanel({
   ] as const : [];
 
   return (
-    <Paper style={{ flex: 1 }}>
-      <Stack>
+    <Paper className={styles.panel}>
+      <Stack className={styles.content}>
+        <Stack className={styles.fixed}>
         <Group justify="space-between" align="flex-start" wrap="nowrap">
           <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
             <Title order={2} size="h4" style={{ overflowWrap: "anywhere" }}>
@@ -89,9 +92,19 @@ export function CraftDetailPanel({
                 </Accordion.Panel>
               </Accordion.Item>
             </Accordion>
+
+          </>
+        )}
+        </Stack>
+        {ready && recipe && plan && (
+          <>
             <Divider />
-            {error && <Alert color="red" title="レシピ選択エラー">{error}</Alert>}
-            <BomTree recipe={recipe} plan={plan} onRecipeChange={onRecipeChange} />
+            <ScrollArea className={styles.bom} viewportRef={bomViewportRef} type="auto" scrollbars="y" viewportProps={{ "aria-label": "必要素材の内訳", role: "region", tabIndex: 0 }}>
+              <Stack>
+                {error && <Alert color="red" title="レシピ選択エラー">{error}</Alert>}
+                <BomTree recipe={recipe} plan={plan} onRecipeChange={onRecipeChange} />
+              </Stack>
+            </ScrollArea>
           </>
         )}
       </Stack>

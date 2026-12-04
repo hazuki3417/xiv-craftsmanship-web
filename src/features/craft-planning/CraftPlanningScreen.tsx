@@ -19,7 +19,7 @@ export function CraftPlanningScreen({ workspace, visible = true }: { readonly wo
   const [localError, setLocalError] = useState<string | null>(null);
   const editor = state.editor;
   const scroll = usePlanningScroll({ state, visible });
-  const { showDetail, openDetail, returnToList, listPane, detailPane, listViewport } = scroll;
+  const { showDetail, openDetail, returnToList, listPane, detailPane, listViewport, bomViewport } = scroll;
   const current: PlannedProduct | undefined = editor.mode === "preview"
     ? editor.product
     : editor.mode === "registered"
@@ -77,7 +77,7 @@ export function CraftPlanningScreen({ workspace, visible = true }: { readonly wo
               onSelect={(recipeId) => {
                 setLocalError(null);
                 dispatch({ type: "selectRegistered", recipeId });
-                openDetail();
+                if (editor.mode !== "registered" || editor.recipeId !== recipeId || !showDetail) openDetail();
               }}
               onClear={() => {
                 dispatch({ type: "clearRegistered" });
@@ -92,6 +92,7 @@ export function CraftPlanningScreen({ workspace, visible = true }: { readonly wo
               ← 製作リストへ戻る
             </Button>
             <CraftDetailPanel
+              bomViewportRef={bomViewport}
               mode={editor.mode}
               product={current}
               recipe={recipe}
