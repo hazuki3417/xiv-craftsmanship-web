@@ -36,16 +36,17 @@ export function WorkspaceView({ workspace }: { readonly workspace: ReturnType<ty
         )}
         {status === "ready" && (
           <>
-            <SegmentedControl
-              fullWidth
-              value={screen}
-              onChange={setScreen}
-              data={[
-                { value: "planning", label: "製作計画" },
-                { value: "materials", label: "必要素材" },
-              ]}
-              aria-label="画面を選択"
-            />
+            <Group>
+              <SegmentedControl
+                value={screen}
+                onChange={setScreen}
+                data={[
+                  { value: "planning", label: "製作計画" },
+                  { value: "materials", label: "必要素材" },
+                ]}
+                aria-label="画面を選択"
+              />
+            </Group>
             {demoActive && (
               <Alert color="yellow" title="サンプルデータを使用中">
                 この計画には操作確認用のサンプルが含まれています。実際のFFXIVのレシピ・素材データではありません。
