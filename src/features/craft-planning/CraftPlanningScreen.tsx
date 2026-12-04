@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import {
-  Alert, Button, Group, Modal, Stack, Text, TextInput, Title,
+  Alert, Button, Group, Modal, Paper, Stack, Text, TextInput, Title,
 } from "@mantine/core";
 import { calculatePlan } from "@/domain/bom/calculate";
 import type { PlannedProduct } from "@/domain/planning/model";
@@ -72,7 +72,7 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
       <div className={styles.panes}>
         <section className={`${styles.listPane} ${showDetailOnCompact ? styles.compactHide : ""}`}>
           <Stack gap="md">
-            <Stack>
+            <Paper>
               <Stack>
                 <Title order={2} size="h4">製作品を探す</Title>
                 <form onSubmit={(event) => {
@@ -91,38 +91,38 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
                   </Group>
                 </form>
               </Stack>
-            </Stack>
-            <Stack>
-              <Group justify="space-between" mb="md">
+            </Paper>
+            <Paper>
+              <Stack>
                 <Title order={2} size="h4">製作リスト</Title>
-              </Group>
-              {state.registered.length === 0 ? (
-                <Text c="dimmed">登録された製作品はありません。</Text>
-              ) : (
-                <Stack gap="xs">
-                  {state.registered.map((product) => (
-                    <Button
-                      key={product.recipeId}
-                      variant={editor.mode === "registered" && editor.recipeId === product.recipeId ? "light" : "subtle"}
-                      justify="space-between"
-                      fullWidth
-                      onClick={() => {
-                        dispatch({ type: "selectRegistered", recipeId: product.recipeId });
-                        setShowDetailOnCompact(true);
-                      }}
-                    >
-                      <span className={styles.listLabel}>
-                        {nameOf(product.recipeId, recipes[product.recipeId]?.itemId)}
-                        {" · × "}{product.quantity}
-                      </span>
+                {state.registered.length === 0 ? (
+                  <Text c="dimmed">登録された製作品はありません。</Text>
+                ) : (
+                  <Stack gap="xs">
+                    {state.registered.map((product) => (
+                      <Button
+                        key={product.recipeId}
+                        variant={editor.mode === "registered" && editor.recipeId === product.recipeId ? "light" : "subtle"}
+                        justify="space-between"
+                        fullWidth
+                        onClick={() => {
+                          dispatch({ type: "selectRegistered", recipeId: product.recipeId });
+                          setShowDetailOnCompact(true);
+                        }}
+                      >
+                        <span className={styles.listLabel}>
+                          {nameOf(product.recipeId, recipes[product.recipeId]?.itemId)}
+                          {" · × "}{product.quantity}
+                        </span>
+                      </Button>
+                    ))}
+                    <Button variant="subtle" color="red" onClick={() => setConfirmClear(true)}>
+                      すべて削除
                     </Button>
-                  ))}
-                  <Button variant="subtle" color="red" onClick={() => setConfirmClear(true)}>
-                    すべて削除
-                  </Button>
-                </Stack>
-              )}
-            </Stack>
+                  </Stack>
+                )}
+              </Stack>
+            </Paper>
           </Stack>
         </section>
         <section className={`${styles.detailPane} ${!showDetailOnCompact ? styles.compactHide : ""}`}>
