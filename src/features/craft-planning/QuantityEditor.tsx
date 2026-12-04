@@ -6,7 +6,7 @@ import { validFinishedQuantity } from "@/domain/planning/model";
 
 export interface QuantityEditorProps {
   readonly quantity: number;
-  readonly onCommit: (quantity: number) => void;
+  readonly onCommit: (quantity: number) => boolean | void;
 }
 
 /** Commit valid values immediately; invalid drafts never affect calculations or persistence. */
@@ -26,7 +26,7 @@ export function QuantityEditor({ quantity, onCommit }: QuantityEditorProps) {
           value={draft}
           onChange={(value) => {
             setDraft(value);
-            if (typeof value === "number" && validFinishedQuantity(value)) onCommit(value);
+            if (typeof value === "number" && validFinishedQuantity(value) && onCommit(value) === false) setDraft(quantity);
           }}
           min={1}
           max={999}

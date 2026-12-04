@@ -11,7 +11,9 @@ import type { CraftCandidate } from "@/infrastructure/api/searchCrafts";
 import { loadRecipe } from "@/infrastructure/api/recipeGateway";
 
 export type WorkspaceStatus = "restoring" | "ready" | "blocked";
+export type DetailRequest = { readonly candidate: CraftCandidate; readonly status: "loading" | "fetchError" | "calculationError" };
 export interface PlanningWorkspace {
+  readonly detailRequest?: DetailRequest | null;
   readonly state: PlanningState;
   readonly status: WorkspaceStatus;
   readonly error: string | null;
@@ -19,7 +21,7 @@ export interface PlanningWorkspace {
   readonly plans: readonly CalculatedPlan[];
   readonly previewPlan: CalculatedPlan | null;
   readonly calculationError: string | null;
-  readonly dispatch: (action: PlanningAction) => void;
+  readonly dispatch: (action: PlanningAction) => boolean;
   readonly searchRecipe: (recipeId: string, candidate?: CraftCandidate) => Promise<void>;
   readonly retryRestore: () => void;
 }
@@ -34,6 +36,7 @@ export const usePlanningWorkspace = (): PlanningWorkspace => {
   const [error, setError] = useState<string | null>(null);
   const [recipes, setRecipes] = useState<Readonly<Record<string, Recipe>>>({});
   const [retryKey, setRetryKey] = useState(0);
+  const [detailRequest, setDetailRequest] = useState<DetailRequest | null>(null);
   const stateRef = useRef(state);
   const recipesRef = useRef<Readonly<Record<string, Recipe>>>({});
   const statusRef = useRef<WorkspaceStatus>("restoring");
@@ -110,49 +113,59 @@ export const usePlanningWorkspace = (): PlanningWorkspace => {
   }, [retryKey, installRecipes]);
 
   const dispatch = useCallback((action: PlanningAction) => {
-    if (statusRef.current !== "ready") return;
+    if (statusRef.current !== "ready") return false;
     const current = stateRef.current;
     const next = planningReducer(current, action);
-    if (current === next) return;
+    if (action.type === "clearRegistered" || action.type === "removeRegistered" || action.type === "selectRegistered") {
+      requestRef.current++;
+      setDetailRequest(null);
+    }
+    if (current === next) return true;
     // Persist before publishing; avoid showing a saved state that failed to save.
     try {
       writePlanningSnapshot(window.localStorage, next);
     } catch {
       setError("変更を保存できませんでした。ブラウザの保存設定を確認してください。");
-      return;
+      return false;
     }
-    if (action.type === "clearRegistered" || action.type === "removeRegistered" || action.type === "selectRegistered") requestRef.current++;
     stateRef.current = next;
     setState(next);
     setError(null);
+    return true;
   }, []);
 
   const searchRecipe = useCallback(async (id: string, candidate?: CraftCandidate) => {
-    if (statusRef.current !== "ready") return;
+    if (statusRef.current !== "ready" || stateRef.current.registered.some((product) => product.recipeId === id)) return;
     const sequence = ++requestRef.current;
+    const target = candidate ?? { recipeId: id, name: "アイテム名未取得", job: "ジョブ未取得", craftLevel: 0 };
+    setDetailRequest({ candidate: target, status: "loading" });
     setError(null);
+    let result: Recipe | null;
     try {
-      const result = await loadRecipe(id);
-      if (sequence !== requestRef.current || statusRef.current !== "ready") return;
-      if (!result) {
-        setError("該当するレシピがありません。");
-        return;
-      }
-      // An incomplete API response cannot become a preview.
-      calculatePlan({ recipe: result, requiredQuantity: 1 });
-      const displayRecipe = candidate?.recipeId === result.recipeId
-        ? { ...result, itemName: result.itemName ?? candidate.name, craftLevel: result.craftLevel ?? candidate.craftLevel }
-        : result;
-      installRecipes({ ...recipesRef.current, [result.recipeId]: displayRecipe });
-      dispatch({
-        type: "openPreview",
-        product: { recipeId: result.recipeId, quantity: 1, selectedRecipeIds: {} },
-      });
+      result = await loadRecipe(id);
     } catch {
-      if (sequence === requestRef.current) {
-        setError("レシピの取得・検証に失敗しました。API接続と素材属性を確認してください。");
-      }
+      if (sequence === requestRef.current) setDetailRequest({ candidate: target, status: "fetchError" });
+      return;
     }
+    if (sequence !== requestRef.current || statusRef.current !== "ready") return;
+    if (!result || result.recipeId !== id) {
+      setDetailRequest({ candidate: target, status: "fetchError" });
+      return;
+    }
+    try {
+      calculatePlan({ recipe: result, requiredQuantity: 1 });
+    } catch {
+      setDetailRequest({ candidate: target, status: "calculationError" });
+      return;
+    }
+    if (stateRef.current.registered.some((product) => product.recipeId === id)) {
+      setDetailRequest(null);
+      return;
+    }
+    const displayRecipe = { ...result, itemName: result.itemName ?? candidate?.name, craftLevel: result.craftLevel ?? candidate?.craftLevel };
+    installRecipes({ ...recipesRef.current, [id]: displayRecipe });
+    const committed = dispatch({ type: "openPreview", product: { recipeId: id, quantity: 1, selectedRecipeIds: {} } });
+    setDetailRequest(committed ? null : { candidate: target, status: "fetchError" });
   }, [dispatch, installRecipes]);
 
   const plans: CalculatedPlan[] = [];
@@ -186,6 +199,7 @@ export const usePlanningWorkspace = (): PlanningWorkspace => {
   }
   return {
     state,
+    detailRequest,
     status,
     error: error ?? calculationError,
     recipes,

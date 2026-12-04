@@ -15,3 +15,5 @@
     min-height: 6rem;
   }
 }
+
+.status { flex: 1; min-height: 6rem; }

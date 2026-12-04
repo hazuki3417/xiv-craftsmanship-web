@@ -7,10 +7,11 @@ import type { PlanningState } from "@/domain/planning/model";
 interface Options {
   readonly state: PlanningState;
   readonly visible: boolean;
+  readonly requestId?: string;
 }
 
 /** Scroll positions are transient view state, never part of the saved plan. */
-export function usePlanningScroll({ state, visible }: Options) {
+export function usePlanningScroll({ state, visible, requestId }: Options) {
   const compact = useMediaQuery("(width < 48em)");
   const bounded = useMediaQuery("(min-width: 48em) and (min-height: 30em)");
   const [showDetail, setShowDetail] = useState(state.editor.mode !== "none");
@@ -21,7 +22,7 @@ export function usePlanningScroll({ state, visible }: Options) {
   const listPosition = useRef(0);
   const pendingAdded = useRef<string | null>(null);
   const pendingNavigation = useRef<"list" | "detail" | null>(null);
-  const previous = useRef({ state, compact });
+  const previous = useRef({ state, compact, requestId });
   const selectedId = state.editor.mode === "registered" ? state.editor.recipeId
     : state.editor.mode === "preview" ? state.editor.product.recipeId : undefined;
 
@@ -45,7 +46,7 @@ export function usePlanningScroll({ state, visible }: Options) {
 
   useLayoutEffect(() => {
     const old = previous.current;
-    previous.current = { state, compact };
+    previous.current = { state, compact, requestId };
     const oldEditor = old.state.editor;
     const oldId = oldEditor.mode === "registered" ? oldEditor.recipeId
       : oldEditor.mode === "preview" ? oldEditor.product.recipeId : undefined;
@@ -61,14 +62,14 @@ export function usePlanningScroll({ state, visible }: Options) {
       listPosition.current = 0;
       listViewport.current?.scrollTo({ top: 0 });
     }
-    if (state.editor.mode === "none" && oldEditor.mode !== "none") {
+    if (!requestId && state.editor.mode === "none" && (oldEditor.mode !== "none" || old.requestId)) {
       bomViewport.current?.scrollTo({ top: 0 });
       pendingNavigation.current = "list";
       setShowDetail(false);
     } else if (compact && !old.compact) {
-      setShowDetail(state.editor.mode !== "none");
-      pendingNavigation.current = state.editor.mode === "none" ? "list" : "detail";
-    } else if (state.editor.mode !== "none" && (selectedId !== oldId || (state.editor.mode === "preview" && oldEditor.mode !== "preview"))) {
+      setShowDetail(!!requestId || state.editor.mode !== "none");
+      pendingNavigation.current = !requestId && state.editor.mode === "none" ? "list" : "detail";
+    } else if (!requestId && !old.requestId && state.editor.mode !== "none" && (selectedId !== oldId || (state.editor.mode === "preview" && oldEditor.mode !== "preview"))) {
       if (compact && !showDetail) listPosition.current = window.scrollY;
       pendingNavigation.current = "detail";
       setShowDetail(true);
@@ -101,7 +102,7 @@ export function usePlanningScroll({ state, visible }: Options) {
         pendingAdded.current = null;
       }
     }
-  }, [state, selectedId, compact, bounded, visible, showDetail]);
+  }, [state, selectedId, compact, bounded, visible, showDetail, requestId]);
 
   return { showDetail, openDetail, returnToList, listPane, detailPane, listViewport, bomViewport };
 }

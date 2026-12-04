@@ -3,6 +3,7 @@
 import { CloseButton, Combobox, Divider, Group, Loader, Paper, ScrollArea, Stack, Text, TextInput, Title, useCombobox } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
+import styles from "./craftSearchPanel.module.css";
 import type { CraftCandidate, CraftSearch, CraftSearchResult } from "@/infrastructure/api/searchCrafts";
 
 type SearchState =
@@ -11,10 +12,12 @@ type SearchState =
 
 export interface CraftSearchPanelProps {
   readonly search: CraftSearch;
+  readonly registeredRecipeIds?: readonly string[];
   readonly onSelect: (recipeId: string, candidate: CraftCandidate) => void;
 }
 
-export function CraftSearchPanel({ search, onSelect }: CraftSearchPanelProps) {
+export function CraftSearchPanel({ search, onSelect, registeredRecipeIds = [] }: CraftSearchPanelProps) {
+  const registered = new Set(registeredRecipeIds);
   const [query, setQuery] = useState("");
   const [composing, setComposing] = useState(false);
   const [result, setResult] = useState<SearchState>({ status: "idle" });
@@ -73,8 +76,8 @@ export function CraftSearchPanel({ search, onSelect }: CraftSearchPanelProps) {
       <Stack>
         <Title order={2} size="h4">製作品検索</Title>
         <Combobox store={combobox} onOptionSubmit={(id) => {
+          if (registered.has(id) || result.status !== "success") return;
           combobox.closeDropdown();
-          if (result.status !== "success") return;
           const candidate = result.items.find((item) => item.recipeId === id);
           if (candidate) onSelect(id, candidate);
         }} middlewares={{ flip: true, shift: true, size: true }}>
@@ -108,10 +111,13 @@ export function CraftSearchPanel({ search, onSelect }: CraftSearchPanelProps) {
               ) : (
                 <ScrollArea.Autosize mah="min(240px, 40dvh)" type="auto">
                   {result.items.map((item) => (
-                    <Combobox.Option key={item.recipeId} value={item.recipeId}>
+                    <Combobox.Option key={item.recipeId} value={item.recipeId} disabled={registered.has(item.recipeId)} className={styles.option}>
                       <Stack gap={0}>
                         <Text style={{ overflowWrap: "anywhere" }}>{item.name}</Text>
-                        <Text size="xs" c="dimmed">{item.job} · Lv. {item.craftLevel}</Text>
+                        <Group justify="space-between" gap="xs">
+                          <Text size="xs" c="dimmed">{item.job} · Lv. {item.craftLevel}</Text>
+                          {registered.has(item.recipeId) && <Text size="xs" c="dimmed" ml="auto">製作リストに追加済み</Text>}
+                        </Group>
                       </Stack>
                     </Combobox.Option>
                   ))}

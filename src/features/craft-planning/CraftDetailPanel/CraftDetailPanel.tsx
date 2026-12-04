@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState, type Ref } from "react";
-import { Accordion, Alert, Button, Divider, Group, Paper, ScrollArea, Stack, Text, Title } from "@mantine/core";
+import { Accordion, Button, Loader, Divider, Group, Paper, ScrollArea, Stack, Text, Title } from "@mantine/core";
 import type { CalculatedPlan } from "@/domain/bom/calculate";
 import type { Recipe } from "@/domain/bom/model";
 import type { EditorSelection, PlannedProduct } from "@/domain/planning/model";
+import type { DetailRequest } from "@/features/workspace/usePlanningWorkspace";
 import { BomTree } from "../BomTree";
 import { QuantityEditor } from "../QuantityEditor";
 import styles from "./craftDetailPanel.module.css";
@@ -15,16 +16,16 @@ export interface CraftDetailPanelProps {
   readonly recipe?: Recipe;
   readonly plan: CalculatedPlan | null;
   readonly bomViewportRef?: Ref<HTMLDivElement>;
-  readonly duplicate?: boolean;
+  readonly request?: DetailRequest | null;
   readonly error?: string | null;
-  readonly onQuantityChange: (quantity: number) => void;
+  readonly onQuantityChange: (quantity: number) => boolean | void;
   readonly onRecipeChange: (itemId: string, recipeId: string) => void;
   readonly onAdd: () => void;
   readonly onRemove: () => void;
 }
 
 export function CraftDetailPanel({
-  mode, product, recipe, plan, bomViewportRef, duplicate = false, error, onQuantityChange,
+  mode, product, recipe, plan, bomViewportRef, request, error, onQuantityChange,
   onRecipeChange, onAdd, onRemove,
 }: CraftDetailPanelProps) {
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -33,7 +34,7 @@ export function CraftDetailPanel({
   }, [mode]);
   const registered = mode === "registered";
   const selected = mode !== "none";
-  const ready = selected && !!product && !!recipe && !!plan;
+  const ready = !request && selected && !!product && !!recipe && !!plan;
   const output = plan && recipe ? plan.craftingRounds * recipe.pieces : 0;
   const breakdown = ready && recipe && plan && product ? [
     ["1回あたりの完成個数", recipe.pieces, "個"],
@@ -49,16 +50,16 @@ export function CraftDetailPanel({
         <Group justify="space-between" align="flex-start" wrap="nowrap">
           <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
             <Title order={2} size="h4" style={{ overflowWrap: "anywhere" }}>
-              {selected ? recipe?.itemName ?? "アイテム名未取得" : "-"}
+              {selected ? request?.candidate.name ?? recipe?.itemName ?? "アイテム名未取得" : "-"}
             </Title>
             <Text size="xs" c="dimmed">
-              {selected ? recipe?.job ?? "ジョブ未取得" : "-"} · Lv. {selected ? recipe?.craftLevel ?? "-" : "-"}
+              {selected ? request?.candidate.job ?? recipe?.job ?? "ジョブ未取得" : "-"} · Lv. {selected ? request?.candidate.craftLevel ?? recipe?.craftLevel ?? "-" : "-"}
             </Text>
           </Stack>
           <Button
             variant={registered ? "subtle" : "filled"}
             color={registered ? "red" : undefined}
-            disabled={registered ? !product : !ready || duplicate}
+            disabled={registered ? !product : !ready}
             aria-label={registered ? "製作リストから削除" : "製作リストに追加"}
             style={{ flexShrink: 0 }}
             onClick={registered ? onRemove : onAdd}
@@ -69,11 +70,8 @@ export function CraftDetailPanel({
         <Divider />
         {!selected ? (
           <Text c="dimmed">製作品を選択してください</Text>
-        ) : !product || !recipe || !plan ? (
-          <Text c="dimmed">BOMを表示できません。レシピ情報・選択内容を確認してください。</Text>
-        ) : (
+        ) : !ready || !product || !recipe || !plan ? null : (
           <>
-            {duplicate && !registered && <Text c="dimmed" size="xs">同じレシピは登録済みです</Text>}
             <QuantityEditor key={product.recipeId} quantity={product.quantity} onCommit={onQuantityChange} />
             <Accordion variant="unstyled" value={expanded} onChange={setExpanded}>
               <Accordion.Item value="breakdown">
@@ -96,12 +94,21 @@ export function CraftDetailPanel({
           </>
         )}
         </Stack>
+        {selected && !ready && (
+          <Stack className={styles.status} align="center" justify="center" gap="xs">
+            {request?.status === "loading" ? (
+              <Stack align="center" gap="xs" role="status"><Loader size="xs" /><Text size="xs" c="dimmed">取得中...</Text></Stack>
+            ) : (
+              <Text c="red" ta="center" role="alert">{request?.status === "fetchError" ? "製作品の詳細取得に失敗しました" : "必要素材の計算に失敗しました"}</Text>
+            )}
+          </Stack>
+        )}
         {ready && recipe && plan && (
           <>
             <Divider />
             <ScrollArea className={styles.bom} viewportRef={bomViewportRef} type="auto" scrollbars="y" viewportProps={{ "aria-label": "必要素材の内訳", role: "region", tabIndex: 0 }}>
               <Stack>
-                {error && <Alert color="red" title="レシピ選択エラー">{error}</Alert>}
+                {error && <Text c="red" size="xs" role="alert">{error}</Text>}
                 <BomTree recipe={recipe} plan={plan} onRecipeChange={onRecipeChange} />
               </Stack>
             </ScrollArea>
