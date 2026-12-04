@@ -9,7 +9,7 @@ export function WorkspaceLayout({ children }: { readonly children: ReactNode }) 
   const colorScheme = useComputedColorScheme("light", { getInitialValueInEffect: true });
 
   return (
-    <AppShell header={{ height: 60 }}>
+    <AppShell header={{ height: 40 }}>
       <AppShell.Header>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Text component="h1" fw={700} size="lg">XIV Craftsmanship</Text>
