@@ -6,11 +6,6 @@
   min-width: 0;
 }
 .listPane, .detailPane { min-width: 0; }
-.branchSummary { cursor: pointer; padding-left: 4px; }
-.branchSummary > div { display: inline-flex; width: calc(100% - 20px); vertical-align: top; }
-.branchBody { padding-top: 8px; }
-.children { padding-left: min(2vw, 22px);  }
-.quantity { white-space: nowrap; font-variant-numeric: tabular-nums; }
 
 .compactBack { display: none; }
 @media (max-width: 1099px) {
@@ -20,7 +15,6 @@
   .panes { display: block; }
   .compactHide { display: none; }
   .compactBack { display: inline-flex; align-self: flex-start; }
-  .children { padding-left: 8px; }
 }
 
 @media (min-width: 48em) and (min-height: 30em) {

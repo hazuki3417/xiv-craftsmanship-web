@@ -174,3 +174,65 @@ export const RejectedQuantityInteraction: Story = {
     await expect(canvas.getByText("× 8", { exact: true })).toBeVisible();
   },
 };
+
+const leaf = (itemId: string, itemName: string, quantity = 1): Recipe["materials"][number] => ({
+  itemId, itemName, quantity, usage: "material", isCraftable: false, isCrystal: false, recipes: [],
+});
+const intermediate = (itemId: string, itemName: string, recipes: Recipe[], quantity = 1): Recipe["materials"][number] => ({
+  ...leaf(itemId, itemName, quantity), isCraftable: true, recipes,
+});
+const partRecipes: Recipe[] = [
+  { recipeId: "part-a", itemId: "part", job: "鍛冶師", craftLevel: 42, pieces: 2, materials: [leaf("ore", "コバルト鉱", 3)] },
+  { recipeId: "part-b", itemId: "part", job: "甲冑師", craftLevel: 42, pieces: 1, materials: [leaf("iron", "鉄鉱", 4)] },
+];
+const part = intermediate("part", "コバルトインゴット", partRecipes);
+const plateRecipe: Recipe = { recipeId: "plate", itemId: "plate", job: "甲冑師", craftLevel: 43, pieces: 1, materials: [part] };
+const nestedRecipe: Recipe = {
+  ...recipe, materials: [part, intermediate("plate", "コバルトプレート", [plateRecipe]), leaf("long", "非常に長い名称を持つ製作用の素材アイテム", 12345)],
+};
+const nestedArgs = { recipe: nestedRecipe, plan: calculatePlan({ recipe: nestedRecipe, requiredQuantity: product.quantity }) };
+
+function InteractiveBom(args: CraftDetailPanelProps) {
+  const [current, setCurrent] = useState(args.product!);
+  return <CraftDetailPanel {...args} product={current}
+    plan={calculatePlan({ recipe: args.recipe!, requiredQuantity: current.quantity, selectedRecipeIds: current.selectedRecipeIds })}
+    onQuantityChange={quantity => setCurrent(previous => ({ ...previous, quantity }))}
+    onRecipeChange={(itemId, recipeId) => setCurrent(previous => ({ ...previous, selectedRecipeIds: { ...previous.selectedRecipeIds, [itemId]: recipeId } }))}
+  />;
+}
+export const NestedBom: Story = { tags: ["visual", "vrt"], args: nestedArgs };
+export const CollapsedBom: Story = {
+  ...NestedBom,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getAllByText("コバルトインゴット", { exact: true })[1]);
+    await expect(canvas.getAllByText("コバルト鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1);
+  },
+};
+export const RecipeMenuOpen: Story = {
+  ...NestedBom,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getAllByRole("button", { name: /コバルトインゴットの製作レシピ/ })[0]);
+    await expect(within(canvasElement.ownerDocument.body).getByRole("menuitem", { name: "甲冑師 · Lv. 42" })).toBeVisible();
+  },
+};
+export const SharedRecipeInteraction: Story = {
+  tags: ["interaction"], args: nestedArgs, render: args => <InteractiveBom {...args} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getAllByText("コバルトインゴット", { exact: true })[1]);
+    await expect(canvas.getAllByText("コバルト鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1);
+    await userEvent.click(canvas.getAllByRole("button", { name: /コバルトインゴットの製作レシピ/ })[0]);
+    await userEvent.click(body.getByRole("menuitem", { name: "甲冑師 · Lv. 42" }));
+    await expect(canvas.getAllByRole("button", { name: /コバルトインゴットの製作レシピ: 甲冑師/ })).toHaveLength(2);
+    await expect(canvas.getAllByText("鉄鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1);
+    const input = canvas.getByLabelText("希望数量");
+    await userEvent.clear(input);
+    await userEvent.type(input, "12");
+    await expect(canvas.getAllByText("鉄鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1);
+    await userEvent.click(canvas.getAllByText("コバルトインゴット", { exact: true })[1]);
+    await expect(canvas.getAllByText("鉄鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(2);
+  },
+};
