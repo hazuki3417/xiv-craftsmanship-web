@@ -18,7 +18,7 @@ function InteractivePanel(args: CraftDetailPanelProps) {
   return <CraftDetailPanel {...args}
     product={args.product ? { ...args.product, quantity } : undefined}
     plan={args.recipe && args.product ? calculatePlan({ recipe: args.recipe, requiredQuantity: quantity }) : null}
-    onQuantityChange={(value) => { setQuantity(value); args.onQuantityChange(value); }}
+    onQuantityChange={(value) => { if (args.onQuantityChange(value) === false) return false; setQuantity(value); return true; }}
   />;
 }
 
@@ -26,7 +26,7 @@ const meta = {
   title: "Features/CraftPlanning/CraftDetailPanel",
   component: CraftDetailPanel,
   decorators: [(Story) => <Stack maw={560} style={{ flex: 1, minHeight: 0 }}><Story /></Stack>],
-  args: { mode: "preview", product, recipe, plan, onQuantityChange: fn(), onRecipeChange: fn(), onAdd: fn(), onRemove: fn() },
+  args: { mode: "preview", product, recipe, plan, onQuantityChange: fn(() => true), onRecipeChange: fn(), onAdd: fn(), onRemove: fn() },
 } satisfies Meta<typeof CraftDetailPanel>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -193,10 +193,10 @@ const nestedRecipe: Recipe = {
 const nestedArgs = { recipe: nestedRecipe, plan: calculatePlan({ recipe: nestedRecipe, requiredQuantity: product.quantity }) };
 
 function InteractiveBom(args: CraftDetailPanelProps) {
-  const [current, setCurrent] = useState(args.product!);
+  const [current, setCurrent] = useState(args.product ?? product);
   return <CraftDetailPanel {...args} product={current}
-    plan={calculatePlan({ recipe: args.recipe!, requiredQuantity: current.quantity, selectedRecipeIds: current.selectedRecipeIds })}
-    onQuantityChange={quantity => setCurrent(previous => ({ ...previous, quantity }))}
+    plan={calculatePlan({ recipe: args.recipe ?? nestedRecipe, requiredQuantity: current.quantity, selectedRecipeIds: current.selectedRecipeIds })}
+    onQuantityChange={quantity => { setCurrent(previous => ({ ...previous, quantity })); return true; }}
     onRecipeChange={(itemId, recipeId) => setCurrent(previous => ({ ...previous, selectedRecipeIds: { ...previous.selectedRecipeIds, [itemId]: recipeId } }))}
   />;
 }

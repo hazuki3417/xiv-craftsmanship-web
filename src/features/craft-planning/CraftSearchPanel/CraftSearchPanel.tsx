@@ -33,6 +33,8 @@ export function CraftSearchPanel({ search, onSelect, registeredRecipeIds = [] }:
     setResult({ status: query.trim() ? "waiting" : "idle" });
   };
 
+  // The combobox store changes identity across renders; request lifetime follows input and IME state.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: dropdown state must not restart the request.
   useEffect(() => {
     if (!query.trim() || composing) return;
     const sequence = ++generation.current;
@@ -52,8 +54,6 @@ export function CraftSearchPanel({ search, onSelect, registeredRecipeIds = [] }:
       );
     }, 300);
     return () => { clearTimeout(timer); controller.abort(); };
-    // The combobox store changes identity across renders; only input changes start a request.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: request lifetime follows the query and IME state.
   }, [query, composing, search]);
 
   const updateQuery = (value: string) => {

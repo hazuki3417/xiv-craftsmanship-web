@@ -90,7 +90,7 @@ export function usePlanningScroll({ state, visible, requestId }: Options) {
       const viewport = listViewport.current;
       const row = Array.from(viewport?.querySelectorAll<HTMLElement>("[data-recipe-id]") ?? [])
         .find((element) => element.dataset.recipeId === pendingAdded.current);
-      if (row && row.getClientRects().length) {
+      if (row?.getClientRects().length) {
         const rect = row.getBoundingClientRect();
         if (bounded && viewport) {
           const bounds = viewport.getBoundingClientRect();

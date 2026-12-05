@@ -18,7 +18,7 @@ export interface CraftDetailPanelProps {
   readonly bomViewportRef?: Ref<HTMLDivElement>;
   readonly request?: DetailRequest | null;
   readonly error?: string | null;
-  readonly onQuantityChange: (quantity: number) => boolean | void;
+  readonly onQuantityChange: (quantity: number) => boolean;
   readonly onRecipeChange: (itemId: string, recipeId: string) => void;
   readonly onAdd: () => void;
   readonly onRemove: () => void;

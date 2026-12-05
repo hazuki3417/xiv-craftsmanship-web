@@ -28,7 +28,7 @@ const recipe: Recipe = {
 };
 const recipes = { [recipe.recipeId]: recipe };
 const product = { recipeId: recipe.recipeId, quantity: 5, selectedRecipeIds: {} };
-const candidate = { recipeId: recipe.recipeId, name: recipe.itemName!, job: recipe.job, craftLevel: recipe.craftLevel! };
+const candidate = { recipeId: recipe.recipeId, name: recipe.itemName ?? "アイテム名未取得", job: recipe.job, craftLevel: recipe.craftLevel ?? 0 };
 const search: CraftSearch = async name => ({ items: candidate.name.includes(name) ? [candidate] : [], hasMore: false });
 const initial = emptyPlanningState();
 const registered: PlanningState = {

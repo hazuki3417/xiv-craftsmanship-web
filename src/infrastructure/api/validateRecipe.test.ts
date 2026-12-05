@@ -3,7 +3,23 @@ import { classifyMaterial } from "@/domain/bom/classify";
 import { sampleRecipe } from "./fixtures/sampleRecipe.fixture";
 import { RecipeContractError, validateRecipe } from "./validateRecipe";
 
-const clone = (): any => structuredClone(sampleRecipe);
+interface MutableRecipe {
+  recipeId: string;
+  itemId: string;
+  job: string;
+  pieces: number;
+  materials: MutableMaterial[];
+}
+interface MutableMaterial {
+  itemId: string;
+  itemName: string;
+  quantity: number;
+  type: string;
+  isCraftable?: boolean;
+  isCrystal?: boolean;
+  recipes: MutableRecipe[];
+}
+const clone = (): MutableRecipe => structuredClone(sampleRecipe) as unknown as MutableRecipe;
 
 describe("future recipe contract boundary", () => {
   it("accepts nested intermediate, terminal, and crystal materials", () => {

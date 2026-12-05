@@ -6,7 +6,7 @@ import { validFinishedQuantity } from "@/domain/planning/model";
 
 export interface QuantityEditorProps {
   readonly quantity: number;
-  readonly onCommit: (quantity: number) => boolean | void;
+  readonly onCommit: (quantity: number) => boolean;
 }
 
 /** Commit valid values immediately; invalid drafts never affect calculations or persistence. */

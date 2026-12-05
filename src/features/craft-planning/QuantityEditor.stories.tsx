@@ -5,7 +5,7 @@ import { QuantityEditor } from "./QuantityEditor";
 const meta = {
   title: "Features/CraftPlanning/QuantityEditor",
   component: QuantityEditor,
-  args: { quantity: 3, onCommit: fn() },
+  args: { quantity: 3, onCommit: fn(() => true) },
   parameters: { layout: "padded" },
 } satisfies Meta<typeof QuantityEditor>;
 
