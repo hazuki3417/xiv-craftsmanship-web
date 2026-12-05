@@ -1,6 +1,7 @@
 import "@mantine/core/styles.css";
 import type { Preview } from "@storybook/nextjs-vite";
 import { MantineProvider } from "@mantine/core";
+import { theme } from "../src/providers/theme";
 
 const preview: Preview = {
   parameters: {
@@ -18,8 +19,12 @@ const preview: Preview = {
     },
     a11y: { test: "todo" },
   },
-  decorators: [(Story) => (
-    <MantineProvider defaultColorScheme="light">
+  decorators: [(Story, context) => (
+    <MantineProvider
+      theme={theme}
+      defaultColorScheme="light"
+      forceColorScheme={context.parameters.colorScheme === "dark" ? "dark" : context.parameters.colorScheme === "light" ? "light" : undefined}
+    >
       <Story />
     </MantineProvider>
   )],

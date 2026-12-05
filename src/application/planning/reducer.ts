@@ -89,13 +89,10 @@ export const planningReducer = (
       return changedPlan(state, state.registered.filter((p) => p.recipeId !== action.recipeId), editor);
     }
     case "clearRegistered": {
-      if (state.registered.length === 0) return state;
-      const selectedRecipeId = state.editor.mode === "registered" ? state.editor.recipeId : null;
-      const selected = selectedRecipeId === null
-        ? undefined
-        : state.registered.find((p) => p.recipeId === selectedRecipeId);
-      const editor = selected ? { mode: "preview", product: selected } as const : state.editor;
-      return changedPlan(state, [], editor);
+      if (state.registered.length === 0) {
+        return state.editor.mode === "none" ? state : { ...state, editor: { mode: "none" } };
+      }
+      return changedPlan(state, [], { mode: "none" });
     }
     case "setRegisteredQuantity":
       return validFinishedQuantity(action.quantity)

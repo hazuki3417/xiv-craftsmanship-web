@@ -1,58 +1,47 @@
-# プロジェクト構造（新規フロントエンド）
-
-> **2026-12-03** 旧UIと旧配置を廃止し、新アーキテクチャに移行。UI未接続の段階では、将来の空ディレクトリは作成しない。
+# プロジェクト構造（2026-12-05更新）
 
 ## 正本と設計原則
 
-実装上の依存方向・状態所有権・保存復元の判断は[新規フロントエンドアーキテクチャ](./ui-design/frontend-architecture-proposal.md)を参照する。旧`hooks/`・`reducers/`・`functions/`などの技術分類別ディレクトリを復活させる必要はない。
+依存方向・状態所有権・保存復元の判断は[フロントエンドアーキテクチャ](./ui-design/frontend-architecture-proposal.md)を参照する。旧 hooks/reducers/functions 等の技術分類別ディレクトリを復活させない。
 
-- `domain`：React・HTTP・ブラウザに依存しない型と純粋関数。BOMの計算・分類・合算や製作計画の基本モデルを所有。
-- `application`：計画と進捗の状態遷移、復元、セッションの調停。ブラウザ保存の具体実装への依存は注入で分離。
-- `infrastructure`：API DTOの検証・変換、fixture、ブラウザ保存アダプター。
-- `features`：製作計画と必要素材などユースケース固有のUI・画面selector。
-- `ui`：製作品やBOMのドメインを知らない汎用UI。必要になってから追加する。
-- `app`：Next.jsのrouteとcomposition root。ドメイン計算の正本を持たない。
+- domain：React・HTTP・ブラウザに依存しない型と純粋関数。BOM計算・分類・合算と製作計画モデル。
+- application：状態遷移、復元、保存との調停。保存アダプターは注入。
+- infrastructure：API通信と検証、ブラウザ永続化。fixture はテスト専用。
+- features：ユースケース固有の画面・コンポーネント・hook・表示用変換。
+- providers：アプリ共通テーマとProvider。
+- ui：ドメインを知らない汎用UI。必要になってから追加する。
+- app：Next.js routeとcomposition root。
 
-## 現在のディレクトリ構成
+## 現行構成
 
 ```text
 src/
   app/
-    layout.tsx                     # Next.jsとUIライブラリの最小構成
-    page.tsx                       # 新画面実装前の最小表示
+    layout.tsx
+    page.tsx
+    api/                           # 同一オリジンのAPIアダプター
   domain/
-    bom/                           # 分類・経路別BOM計算・集計・テスト
-    planning/                      # 計画のドメインモデル
+    bom/                           # 分類・経路別計算・集計
+    planning/                      # 計画モデル
   application/
-    planning/                      # 計画と調達チェックの単一状態遷移
+    planning/                      # reducer・保存トランザクション
     persistence/                   # スナップショット検証・復元
   infrastructure/
-    api/                           # 新API契約の検証とfixture
-    storage/                       # ブラウザ永続化アダプター
+    api/                           # 検索・詳細取得・契約検証
+      fixtures/                    # テスト専用データ
+    storage/                       # ブラウザ保存
   features/
-    required-materials/            # 必要素材一覧selectorとテスト
-  openapi/                         # 既存REST API生成クライアント
+    application-shell/             # ヘッダー・共通レイアウト
+    craft-planning/                # 検索・一覧・詳細・BOM・数量・スクロール
+    workspace/                     # Segment切替・計画の状態所有
+  providers/                       # Mantineテーマ
+  openapi/                         # 生成RESTクライアント
 ```
 
-実際に`features/craft-planning`、`ui`などが必要になれば、新画面実装に合わせて追加する。旧UIの模倣・移植を目的にフォルダを増やさない。
-
-## 依存規約
-
-```text
-app ──> features ──> application ──> domain
- │           └─────────────────────> domain
- ├───────────────────────────────> infrastructure
- └───────────────────────────────> ui
-infrastructure ──────────────────> domain
-```
-
-- `domain`からReact/Mantine/Next.js/HTTP/ブラウザ/描画ノードへ依存させない。
-- `application`から`infrastructure`の具体実装を直接importせず、必要な入出力を渡す。
-- `features`間の内部UIを直接共有しない。共通の状態はapplication側から参照する。
-- `ui`にドメイン知識を持たせない。
-- 生成されたREST APIクライアントは手編集しない。新分類属性が実APIへ導入されるまではfixtureと実APIを混同しない。
-- UIやアプリ状態のテストは責務のあるソースと近くに配置する。
-
-## 旧構造の取り扱い
-
-旧`src/hooks/`・`src/reducers/`・`src/functions/`・`src/providers/`・`src/graphql/`・旧UI群は削除対象。以前の構成や挙動を保つことを新実装の要件にしない。意思決定の経緯を含むドキュメントは保持し、**この文書と新アーキテクチャを今後の配置の正本**とする。
+- 調達・製作はSegmentのみ表示し、専用画面は設計後に実装する。旧調達UIとUI専用selectorは削除したが、素材集計・調達チェックのドメイン仕様は維持する。
+- Storybookとテストは対象ソースの近くに置く。本番API経路にデモデータを置かない。
+- domainからReact/Mantine/Next.js/HTTP/ブラウザへ依存させない。
+- applicationからinfrastructureの具体実装を直接importしない。
+- features間の接続は画面構成・共有状態の受け渡しに限定し、汎用UIは必要に応じてuiへ移す。
+- 生成RESTクライアントは手編集しない。API契約の見直し時に再生成する。
+- 意思決定・旧実装の調査履歴は保持する。現行構成は本書を参照する。

@@ -59,15 +59,15 @@ describe("planningReducer", () => {
     expect(planningReducer(state, { ...change, recipeId: "missing" })).toBe(state);
   });
 
-  it("clear retains the current registered detail as a preview, or leaves existing preview intact", () => {
+  it("clear resets registered detail and unregistered preview to none", () => {
     const original = withAcquired();
     const cleared = planningReducer(original, { type: "clearRegistered" });
     expect(cleared.registered).toEqual([]);
     expect(cleared.acquiredItemIds).toEqual([]);
-    expect(cleared.editor).toEqual({ mode: "preview", product: product("recipe-a", 2) });
+    expect(cleared.editor).toEqual({ mode: "none" });
     expect(planningReducer(cleared, { type: "clearRegistered" })).toBe(cleared);
     const otherPreview = planningReducer(original, { type: "openPreview", product: product("recipe-b") });
-    expect(planningReducer(otherPreview, { type: "clearRegistered" }).editor).toEqual(otherPreview.editor);
+    expect(planningReducer(otherPreview, { type: "clearRegistered" }).editor).toEqual({ mode: "none" });
   });
 
   it("unregisters only the chosen recipe and clears progress", () => {
