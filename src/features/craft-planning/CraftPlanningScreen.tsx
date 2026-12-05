@@ -12,10 +12,10 @@ import type { PlanningWorkspace } from "@/features/workspace/usePlanningWorkspac
 import { CraftDetailPanel } from "./CraftDetailPanel/CraftDetailPanel";
 import { CraftSearchPanel } from "./CraftSearchPanel/CraftSearchPanel";
 import { CraftListPanel } from "./CraftListPanel/CraftListPanel";
-import { searchCrafts, type CraftCandidate } from "@/infrastructure/api/searchCrafts";
+import { searchCrafts, type CraftCandidate, type CraftSearch } from "@/infrastructure/api/searchCrafts";
 import styles from "./craftPlanning.module.css";
 
-export function CraftPlanningScreen({ workspace, visible = true }: { readonly workspace: PlanningWorkspace; readonly visible?: boolean }) {
+export function CraftPlanningScreen({ workspace, visible = true, search = searchCrafts }: { readonly workspace: PlanningWorkspace; readonly visible?: boolean; readonly search?: CraftSearch }) {
   const { state, recipes, dispatch, searchRecipe, previewPlan, detailRequest } = workspace;
   const [localError, setLocalError] = useState<string | null>(null);
   const editor = state.editor;
@@ -71,7 +71,7 @@ export function CraftPlanningScreen({ workspace, visible = true }: { readonly wo
     <div className={styles.panes}>
         <section ref={listPane} className={`${styles.listPane} ${showDetail ? styles.compactHide : ""}`}>
           <Stack gap="md" className={styles.listStack}>
-            <CraftSearchPanel search={searchCrafts} onSelect={openRecipe} registeredRecipeIds={state.registered.map((product) => product.recipeId)} />
+            <CraftSearchPanel search={search} onSelect={openRecipe} registeredRecipeIds={state.registered.map((product) => product.recipeId)} />
             <CraftListPanel
               viewportRef={listViewport}
               products={state.registered}

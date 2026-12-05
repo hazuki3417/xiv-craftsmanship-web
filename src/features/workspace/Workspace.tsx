@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { Alert, Button, Group, Loader, SegmentedControl, Stack, Text } from "@mantine/core";
 import { CraftPlanningScreen } from "@/features/craft-planning/CraftPlanningScreen";
-import { RequiredMaterialsScreen } from "@/features/required-materials/RequiredMaterialsScreen";
 import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader";
 import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell";
+import type { CraftSearch } from "@/infrastructure/api/searchCrafts";
 import styles from "./workspace.module.css";
 import { usePlanningWorkspace } from "./usePlanningWorkspace";
 
@@ -14,7 +14,7 @@ export function Workspace() {
   return <WorkspaceView workspace={workspace} />;
 }
 
-export function WorkspaceView({ workspace }: { readonly workspace: ReturnType<typeof usePlanningWorkspace> }) {
+export function WorkspaceView({ workspace, search }: { readonly workspace: ReturnType<typeof usePlanningWorkspace>; readonly search?: CraftSearch }) {
   const [screen, setScreen] = useState("planning");
   const { status, error } = workspace;
   return (
@@ -50,13 +50,7 @@ export function WorkspaceView({ workspace }: { readonly workspace: ReturnType<ty
               <Alert color="red" title="処理を完了できませんでした" role="alert">{error}</Alert>
             )}
             <div hidden={screen !== "planning"} className={styles.planningContent}>
-              <CraftPlanningScreen workspace={workspace} visible={screen === "planning"} />
-            </div>
-            <div style={{ display: screen === "materials" ? "block" : "none" }}>
-              <RequiredMaterialsScreen workspace={workspace} onGoToPlanning={() => setScreen("planning")} />
-            </div>
-            <div hidden={screen !== "crafting"}>
-              <Text c="dimmed">製作画面は設計中です。</Text>
+              <CraftPlanningScreen workspace={workspace} visible={screen === "planning"} search={search} />
             </div>
           </>
         )}
