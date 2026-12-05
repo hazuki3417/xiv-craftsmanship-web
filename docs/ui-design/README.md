@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | [screen-structure.md](./screen-structure.md) | 画面分割、切替、レスポンシブ、全体レイアウト | 基本方針合意済み。詳細は継続検討 |
 | [craft-planning.md](./craft-planning.md) | 製作計画：検索・製作リスト・プレビュー・BOM・レシピ選択 | 基本方針とレシピ選択UI詳細に合意済み。実APIとの最終照合は未完了 |
-| [required-materials.md](./required-materials.md) | 必要素材：調達対象の確認 | 統合一覧、チェック・保存、検索・複数フィルター・4種ソート、レスポンシブ、空状態まで基本設計合意済み |
+| [required-materials.md](./required-materials.md) | 必要素材：調達対象の確認 | 旧調達案の記録。現行Segmentは空であり、詳細UIは再検討する |
 | [procurement-use-cases.md](./procurement-use-cases.md) | 調達ドメインを起点としたユースケース一覧・対応状況 | 初期12件を保持し、対応・対象外の判断理由を継続管理 |
 | [required-materials-proposal.md](./required-materials-proposal.md) | 必要素材画面の一括設計の決定履歴 | レビュー済みの選択肢と採用理由・保留事項を記録 |
 | [frontend-implementation-plan.md](./frontend-implementation-plan.md) | フロント新規実装の基本方針 | 旧実装の流用を前提にしない再実装方針と移行の大枠 |
@@ -105,3 +105,9 @@
 - 派生可能な状態を重複管理しない。
 - 通常操作で復旧可能な失敗に専用の復旧UIを原則設けない。
 - 固定領域は重要度だけでなく関連操作へのアクセス性・責務を考慮して決める。
+
+### 2026-12-05 計画画面の確定
+
+- Mantine Treeの標準インデント・開閉アイコンで階層を表現する。ガイド線は不採用。
+- 業務上の関係に基づきデータ構造を設計し、UIライブラリ固有形式への変換は表示側に閉じる。
+- 調達・製作は空Segmentとし、旧調達画面のUIは撤去する。ドメイン処理は保持する。

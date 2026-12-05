@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { classifyMaterial } from "@/domain/bom/classify";
-import { sampleRecipe } from "./fixtures/sampleRecipe";
+import { sampleRecipe } from "./fixtures/sampleRecipe.fixture";
 import { RecipeContractError, validateRecipe } from "./validateRecipe";
 
 const clone = (): any => structuredClone(sampleRecipe);

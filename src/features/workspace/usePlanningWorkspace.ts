@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Recipe } from "@/domain/bom/model";
 import { calculatePlan, type CalculatedPlan } from "@/domain/bom/calculate";
-import { planningReducer, type PlanningAction } from "@/application/planning/reducer";
+import type { PlanningAction } from "@/application/planning/reducer";
+import { dispatchAndPersist } from "@/application/planning/session";
 import { restorePlanningSession } from "@/application/persistence/restore";
 import { emptyPlanningState, type PlanningState } from "@/domain/planning/model";
 import { PLANNING_STORAGE_KEY, writePlanningSnapshot } from "@/infrastructure/storage/browserPlanningStore";
@@ -115,19 +116,18 @@ export const usePlanningWorkspace = (): PlanningWorkspace => {
   const dispatch = useCallback((action: PlanningAction) => {
     if (statusRef.current !== "ready") return false;
     const current = stateRef.current;
-    const next = planningReducer(current, action);
+    let next: PlanningState;
+    try {
+      next = dispatchAndPersist(current, action, value => writePlanningSnapshot(window.localStorage, value));
+    } catch {
+      setError("変更を保存できませんでした。ブラウザの保存設定を確認してください。");
+      return false;
+    }
     if (action.type === "clearRegistered" || action.type === "removeRegistered" || action.type === "selectRegistered") {
       requestRef.current++;
       setDetailRequest(null);
     }
     if (current === next) return true;
-    // Persist before publishing; avoid showing a saved state that failed to save.
-    try {
-      writePlanningSnapshot(window.localStorage, next);
-    } catch {
-      setError("変更を保存できませんでした。ブラウザの保存設定を確認してください。");
-      return false;
-    }
     stateRef.current = next;
     setState(next);
     setError(null);

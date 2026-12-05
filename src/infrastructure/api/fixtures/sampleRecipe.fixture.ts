@@ -1,6 +1,5 @@
 /**
- * Explicitly future-contract-compliant fixture. Never use as a silent
- * fallback for an incomplete real API response.
+ * Test-only fixture for the future API contract. Never imported by production code.
  */
 export const sampleRecipe = {
   recipeId: "recipe-root",

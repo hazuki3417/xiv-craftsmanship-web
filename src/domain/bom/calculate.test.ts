@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sampleRecipe } from "@/infrastructure/api/fixtures/sampleRecipe";
+import { sampleRecipe } from "@/infrastructure/api/fixtures/sampleRecipe.fixture";
 import { validateRecipe } from "@/infrastructure/api/validateRecipe";
 import { aggregateMaterials } from "./aggregate";
 import { BomCalculationError, calculatePlan } from "./calculate";
