@@ -57,45 +57,33 @@ export const FiltersAndCheck: Story = {
   tags: ["interaction"],
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const body = within(canvasElement.ownerDocument.body);
     const search = canvas.getByRole("textbox", { name: "素材名検索" });
-    const categoryButton = canvas.getByRole("button", { name: "カテゴリのフィルター" });
-    const progressButton = canvas.getByRole("button", { name: "調達状態のフィルター" });
+    const categories = within(canvas.getByRole("group", { name: "カテゴリの絞り込み" }));
+    const progress = within(canvas.getByRole("group", { name: "調達状態の絞り込み" }));
     const toggleFilter = async (group: ReturnType<typeof within>, label: string) => {
-      const checkbox = await group.findByRole("checkbox", { name: label });
-      await waitFor(() => expect(checkbox).toBeVisible());
-      await userEvent.click(checkbox);
+      await userEvent.click(group.getByRole("checkbox", { name: label, exact: true }));
     };
+    for (const checkbox of [...categories.getAllByRole("checkbox"), ...progress.getAllByRole("checkbox")]) {
+      await expect(checkbox).toBeChecked();
+    }
     await userEvent.type(search, "コバルト");
     await waitFor(() => expect(canvas.getAllByRole("row")).toHaveLength(3));
-    await userEvent.click(categoryButton);
-    const categories = within(await body.findByRole("group", { name: "カテゴリの絞り込み" }));
     await toggleFilter(categories, "中間素材");
     await toggleFilter(categories, "クリスタル");
-    await expect(categoryButton).toHaveAttribute("aria-pressed", "true");
-    await userEvent.click(search);
     await waitFor(() => expect(canvas.getAllByRole("row")).toHaveLength(2));
+    await toggleFilter(progress, "調達済み");
     await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
     await expect(args.onToggle).toHaveBeenCalledWith("ore");
     await waitFor(() => expect(canvas.getByText("調達済み 3 / 9 品目")).toBeVisible());
-    await userEvent.click(progressButton);
-    const progress = within(await body.findByRole("group", { name: "調達状態の絞り込み" }));
-    await toggleFilter(progress, "調達済み");
-    await toggleFilter(progress, "未調達");
-    await userEvent.click(search);
     await waitFor(() => expect(within(canvas.getByRole("table")).getByText("条件に一致する素材がありません")).toBeVisible());
+    await toggleFilter(progress, "未調達");
     await expect(search).toBeEnabled();
     await expect(canvas.getByRole("button", { name: "必要数量" })).toBeEnabled();
-    await userEvent.click(progressButton);
-    const restoredProgress = within(await body.findByRole("group", { name: "調達状態の絞り込み" }));
-    await toggleFilter(restoredProgress, "未調達");
-    await toggleFilter(restoredProgress, "調達済み");
-    await userEvent.click(search);
-    await userEvent.click(categoryButton);
-    const restoredCategories = within(await body.findByRole("group", { name: "カテゴリの絞り込み" }));
-    await toggleFilter(restoredCategories, "中間素材");
-    await toggleFilter(restoredCategories, "クリスタル");
-    await userEvent.click(search);
+    await expect(within(canvas.getByRole("table")).getByText("条件に一致する素材がありません")).toBeVisible();
+    await toggleFilter(progress, "未調達");
+    await toggleFilter(progress, "調達済み");
+    await toggleFilter(categories, "中間素材");
+    await toggleFilter(categories, "クリスタル");
     await userEvent.click(canvas.getByRole("button", { name: "検索をクリア" }));
     await waitFor(() => expect(canvas.getAllByRole("row")).toHaveLength(10));
     await expect(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })).toBeChecked();
@@ -142,10 +130,10 @@ export const EmptyPlanInteraction: Story = {
     await expect(canvas.getByRole("textbox", { name: "素材名検索" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "アイテム名" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "必要数量" })).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "カテゴリのフィルター" })).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "調達状態のフィルター" })).toBeDisabled();
+    await expect(within(canvas.getByRole("group", { name: "カテゴリの絞り込み" })).getByRole("checkbox", { name: "中間素材" })).toBeDisabled();
+    await expect(within(canvas.getByRole("group", { name: "調達状態の絞り込み" })).getByRole("checkbox", { name: "未調達" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "カテゴリ", exact: true })).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "調達済み", exact: true })).toBeDisabled();
+    await expect(canvas.queryByRole("button", { name: "調達済み", exact: true })).not.toBeInTheDocument();
     await expect(canvas.getByRole("table")).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "計画へ戻る" })).not.toBeInTheDocument();
   },
@@ -163,10 +151,10 @@ export const ErrorInteraction: Story = {
     await expect(canvas.getByRole("textbox", { name: "素材名検索" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "アイテム名" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "必要数量" })).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "カテゴリのフィルター" })).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "調達状態のフィルター" })).toBeDisabled();
+    await expect(within(canvas.getByRole("group", { name: "カテゴリの絞り込み" })).getByRole("checkbox", { name: "中間素材" })).toBeDisabled();
+    await expect(within(canvas.getByRole("group", { name: "調達状態の絞り込み" })).getByRole("checkbox", { name: "未調達" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "カテゴリ", exact: true })).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "調達済み", exact: true })).toBeDisabled();
+    await expect(canvas.queryByRole("button", { name: "調達済み", exact: true })).not.toBeInTheDocument();
     await expect(canvas.getByRole("table")).toBeVisible();
     const table = within(canvas.getByRole("table"));
     await expect(table.getByRole("alert")).toBeVisible();
@@ -232,23 +220,19 @@ export const CopyMaterialValues: Story = {
   },
 };
 
-export const SortProgressAndCategory: Story = {
+export const SortByCategory: Story = {
   tags: ["interaction"],
   play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    const table = within(canvas.getByRole("table"));
-    const progress = table.getByRole("button", { name: "調達済み", exact: true });
+    const table = within(within(canvasElement).getByRole("table"));
     const category = table.getByRole("button", { name: "カテゴリ", exact: true });
-    const checkedOrder = () => table.getAllByRole("row").slice(1).map(row => (within(row).getByRole("checkbox") as HTMLInputElement).checked);
     const categories = () => table.getAllByRole("row").slice(1).map(row => within(row).getAllByRole("cell")[2].textContent);
-    await userEvent.click(progress);
-    await expect(checkedOrder()).toEqual([false, false, false, false, false, false, false, true, true]);
-    await userEvent.click(table.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
-    await expect(checkedOrder()).toEqual([false, false, false, false, false, false, true, true, true]);
-    await userEvent.click(progress);
-    await expect(checkedOrder()).toEqual([true, true, true, false, false, false, false, false, false]);
+    const names = () => table.getAllByRole("row").slice(1).map(row => within(row).getAllByRole("cell")[1].textContent);
+    await expect(table.queryByRole("button", { name: "調達済み", exact: true })).not.toBeInTheDocument();
     await userEvent.click(category);
     await expect(categories()).toEqual(["中間素材", "中間素材", "末端素材", "末端素材", "末端素材", "末端素材", "クリスタル", "クリスタル", "クリスタル"]);
+    const before = names();
+    await userEvent.click(table.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
+    await expect(names()).toEqual(before);
     await userEvent.click(category);
     await expect(categories()).toEqual(["クリスタル", "クリスタル", "クリスタル", "末端素材", "末端素材", "末端素材", "末端素材", "中間素材", "中間素材"]);
   },

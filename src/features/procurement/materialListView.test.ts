@@ -42,13 +42,11 @@ describe("selectMaterials", () => {
     expect(selectMaterials(rows, acquired, { ...initialMaterialListView, progress: ["pending", "done"] })).toHaveLength(4);
     expect(selectMaterials(rows, acquired, { ...initialMaterialListView, categories: ["intermediate", "crystal"] }).map(row => row.itemId).sort()).toEqual(["a", "c"]);
   });
-  it("sorts progress both ways and moves a row only for explicit progress sort", () => {
-    const asc = { ...initialMaterialListView, sort: "progressAsc" } as const;
-    const desc = { ...initialMaterialListView, sort: "progressDesc" } as const;
-    expect(selectMaterials(rows, acquired, asc).at(-1)?.itemId).toBe("a");
-    expect(selectMaterials(rows, acquired, desc)[0].itemId).toBe("a");
-    expect(selectMaterials(rows, new Set(["c"]), asc).at(-1)?.itemId).toBe("c");
-    expect(selectMaterials(rows, new Set(["c"]), initialMaterialListView)).toEqual(selectMaterials(rows, acquired, initialMaterialListView));
+  it("keeps sort order unchanged when acquired status changes", () => {
+    for (const sort of ["nameAsc", "nameDesc", "quantityAsc", "quantityDesc", "categoryAsc", "categoryDesc"] as const) {
+      const view = { ...initialMaterialListView, sort };
+      expect(selectMaterials(rows, new Set(["c"]), view)).toEqual(selectMaterials(rows, acquired, view));
+    }
   });
   it("sorts categories in agreed order both ways with stable ties", () => {
     expect(selectMaterials(rows, acquired, { ...initialMaterialListView, sort: "categoryAsc" }).map(row => row.itemId)).toEqual(["a", "b", "d", "c"]);

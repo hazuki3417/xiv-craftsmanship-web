@@ -2,7 +2,7 @@ import type { RequiredMaterial } from "@/domain/bom/aggregate";
 import type { ItemCategory } from "@/domain/bom/model";
 
 export type ProgressFilter = "pending" | "done";
-export type MaterialSortField = "progress" | "name" | "category" | "quantity";
+export type MaterialSortField = "name" | "category" | "quantity";
 export type MaterialSort = `${MaterialSortField}${"Asc" | "Desc"}`;
 export interface MaterialListView {
   readonly query: string;
@@ -36,8 +36,7 @@ export function selectMaterials(rows: readonly RequiredMaterial[], acquired: Rea
   ).sort((a, b) => {
     const primary = view.sort.startsWith("name") ? compareName(a, b)
       : view.sort.startsWith("quantity") ? a.quantity - b.quantity
-      : view.sort.startsWith("category") ? categoryOptions.indexOf(a.category) - categoryOptions.indexOf(b.category)
-      : Number(acquired.has(a.itemId)) - Number(acquired.has(b.itemId));
+      : categoryOptions.indexOf(a.category) - categoryOptions.indexOf(b.category);
     return (view.sort.endsWith("Asc") ? primary : -primary) || compareName(a, b) || (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0);
   });
 }
