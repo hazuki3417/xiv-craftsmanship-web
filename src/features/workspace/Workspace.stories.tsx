@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { planningReducer } from "@/application/planning/reducer";
 import { calculatePlan } from "@/domain/bom/calculate";
 import type { Recipe } from "@/domain/bom/model";
@@ -92,29 +92,34 @@ export const PlanningInteraction: Story = {
     const body = within(canvasElement.ownerDocument.body);
     const searchInput = canvas.getByRole("textbox", { name: "アイテム名" });
     await userEvent.type(searchInput, "コバルト");
-    await userEvent.click(await body.findByRole("option", { name: /コバルトキュイラス/ }));
+    await waitFor(() => expect(body.getByRole("option", { name: /コバルトキュイラス/ })).toBeVisible());
+    await userEvent.click(body.getByRole("option", { name: /コバルトキュイラス/ }));
     const quantity = canvas.getByLabelText("希望数量");
     await userEvent.clear(quantity);
     await userEvent.type(quantity, "5");
     await userEvent.click(canvas.getByRole("button", { name: "製作リストに追加" }));
-    await expect(canvas.getByRole("button", { name: "製作リストから削除" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("button", { name: "製作リストから削除" })).toBeVisible());
     await userEvent.click(canvas.getByText("コバルトインゴット", { exact: true }));
-    const collapsedOre = canvas.queryByText("コバルト鉱", { exact: true });
-    if (collapsedOre) await expect(collapsedOre).not.toBeVisible();
+    await waitFor(() => {
+      const collapsedOre = canvas.queryByText("コバルト鉱", { exact: true });
+      if (collapsedOre) expect(collapsedOre).not.toBeVisible();
+    });
     for (const segment of ["調達", "製作"]) {
       await userEvent.click(canvas.getByText(segment, { exact: true }));
       await expect(canvas.queryByRole("heading", { name: "製作リスト" })).not.toBeInTheDocument();
       await expect(canvas.queryByRole("region", { name: "必要素材の内訳" })).not.toBeInTheDocument();
     }
     await userEvent.click(canvas.getByText("計画", { exact: true }));
-    await expect(quantity).toBeVisible();
+    await waitFor(() => expect(canvas.getByLabelText("希望数量")).toBeVisible());
     await expect(quantity).toHaveValue("5");
     await expect(searchInput).toHaveValue("コバルト");
-    const ore = canvas.queryByText("コバルト鉱", { exact: true });
-    if (ore) await expect(ore).not.toBeVisible();
+    await waitFor(() => {
+      const ore = canvas.queryByText("コバルト鉱", { exact: true });
+      if (ore) expect(ore).not.toBeVisible();
+    });
     await userEvent.click(canvas.getByText("コバルトインゴット", { exact: true }));
-    await expect(canvas.getByText("コバルト鉱", { exact: true })).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("コバルト鉱", { exact: true })).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "製作リストから削除" }));
-    await expect(canvas.getByText("製作品が登録されていません")).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("製作品が登録されていません")).toBeVisible());
   },
 };

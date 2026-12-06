@@ -1,6 +1,6 @@
 import { Box } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { CraftSearch } from "@/infrastructure/api/searchCrafts";
 import { CraftSearchPanel } from "./CraftSearchPanel";
 
@@ -29,7 +29,7 @@ export const Results: Story = {
   tags: ["visual", "vrt"],
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
-    await expect(await within(canvasElement.ownerDocument.body).findByText("鍛冶師 · Lv. 42")).toBeVisible();
+    await waitFor(() => expect(within(canvasElement.ownerDocument.body).getByText("鍛冶師 · Lv. 42")).toBeVisible());
   },
 };
 export const Loading: Story = {
@@ -37,7 +37,7 @@ export const Loading: Story = {
   args: { search: () => new Promise(() => {}) },
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
-    await expect(await within(canvasElement.ownerDocument.body).findByText("検索中...")).toBeVisible();
+    await waitFor(() => expect(within(canvasElement.ownerDocument.body).getByText("検索中...")).toBeVisible());
   },
 };
 export const Empty: Story = {
@@ -45,7 +45,7 @@ export const Empty: Story = {
   args: { search: async () => ({ items: [], hasMore: false }) },
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
-    await expect(await within(canvasElement.ownerDocument.body).findByText("該当する製作品がありません")).toBeVisible();
+    await waitFor(() => expect(within(canvasElement.ownerDocument.body).getByText("該当する製作品がありません")).toBeVisible());
   },
 };
 export const SearchError: Story = {
@@ -53,7 +53,7 @@ export const SearchError: Story = {
   args: { search: async () => { throw new Error("request failed"); } },
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
-    await expect(await within(canvasElement.ownerDocument.body).findByText("検索に失敗しました")).toBeVisible();
+    await waitFor(() => expect(within(canvasElement.ownerDocument.body).getByText("検索に失敗しました")).toBeVisible());
   },
 };
 export const SelectionAndReopen: Story = {
@@ -63,16 +63,17 @@ export const SelectionAndReopen: Story = {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     await typeQuery(canvasElement);
-    await userEvent.click(await body.findByText("鍛冶師 · Lv. 42"));
+    await waitFor(() => expect(body.getByText("鍛冶師 · Lv. 42")).toBeVisible());
+    await userEvent.click(body.getByText("鍛冶師 · Lv. 42"));
     await expect(args.onSelect).toHaveBeenCalledWith("1", candidates[0]);
     const input = canvas.getByRole("textbox", { name: "アイテム名" });
     await expect(input).toHaveValue("コバルト");
     await userEvent.click(input);
-    await expect(await body.findByText("鍛冶師 · Lv. 42")).toBeVisible();
+    await waitFor(() => expect(body.getByText("鍛冶師 · Lv. 42")).toBeVisible());
     await expect(args.search).toHaveBeenCalledTimes(1);
     await userEvent.click(canvas.getByRole("button", { name: "検索をクリア" }));
     await expect(input).toHaveValue("");
-    await expect(body.queryByText("鍛冶師 · Lv. 42")).not.toBeInTheDocument();
+    await waitFor(() => expect(body.queryByText("鍛冶師 · Lv. 42")).not.toBeInTheDocument());
   },
 };
 
@@ -89,7 +90,7 @@ export const TruncatedResults: Story = {
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
-    await expect(await body.findByText("検索結果の一部を表示しています")).toBeVisible();
+    await waitFor(() => expect(body.getByText("検索結果の一部を表示しています")).toBeVisible());
     await expect(body.getAllByRole("option")).toHaveLength(50);
   },
 };
@@ -100,7 +101,7 @@ export const ExactlyAtLimit: Story = {
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
-    await expect(await body.findByText("コバルト装備 01")).toBeVisible();
+    await waitFor(() => expect(body.getByText("コバルト装備 01")).toBeVisible());
     await expect(body.getAllByRole("option")).toHaveLength(50);
     await expect(body.queryByText("検索結果の一部を表示しています")).not.toBeInTheDocument();
   },
@@ -112,7 +113,11 @@ export const RegisteredCandidates: Story = {
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
-    await expect(await body.findAllByText("製作リストに追加済み")).toHaveLength(2);
+    await waitFor(() => {
+      const registered = body.getAllByText("製作リストに追加済み");
+      expect(registered).toHaveLength(2);
+      for (const element of registered) expect(element).toBeVisible();
+    });
   },
 };
 export const RegisteredSelectionInteraction: Story = {
@@ -121,7 +126,7 @@ export const RegisteredSelectionInteraction: Story = {
   play: async ({ canvasElement, args }) => {
     await typeQuery(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
-    await body.findByText("製作リストに追加済み");
+    await waitFor(() => expect(body.getByText("製作リストに追加済み")).toBeVisible());
     const options = body.getAllByRole("option");
     await expect(options[0]).toHaveAttribute("data-combobox-disabled");
     await userEvent.keyboard("{ArrowDown}{Enter}");

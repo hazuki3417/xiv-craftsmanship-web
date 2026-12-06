@@ -40,7 +40,7 @@ export const BreakdownExpanded: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "計算内訳" }));
-    await expect(canvas.getByText("余剰数量")).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("余剰数量")).toBeVisible());
   },
 };
 export const QuantityInteraction: Story = {
@@ -51,11 +51,11 @@ export const QuantityInteraction: Story = {
     const input = canvas.getByLabelText("希望数量");
     await expect(canvas.getByRole("button", { name: "計算内訳" })).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(canvas.getByRole("button", { name: "計算内訳" }));
-    await expect(canvas.getByText("2個", { exact: true })).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("2個", { exact: true })).toBeVisible());
     await userEvent.clear(input);
     await userEvent.type(input, "12");
-    await expect(canvas.getByText("0個", { exact: true })).toBeVisible();
-    await expect(canvas.getByText("× 8", { exact: true })).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("0個", { exact: true })).toBeVisible());
+    await waitFor(() => expect(canvas.getByText("× 8", { exact: true })).toBeVisible());
     await userEvent.clear(input);
     await userEvent.tab();
     await expect(input).toHaveValue("12");
@@ -111,7 +111,7 @@ export const LongBomExpanded: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "計算内訳" }));
-    await expect(canvas.getByText("余剰数量")).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("余剰数量")).toBeVisible());
   },
 };
 export const BomScrollInteraction: Story = {
@@ -139,7 +139,7 @@ export const BomScrollInteraction: Story = {
     await expect(viewport.scrollTop).toBeGreaterThan(0);
     await userEvent.clear(input);
     await userEvent.type(input, "12");
-    await expect(canvas.getByText("0個", { exact: true })).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("0個", { exact: true })).toBeVisible());
     await expect(viewport.scrollTop).toBeGreaterThan(0);
     await userEvent.click(trigger);
     await waitFor(() => expect(viewport.clientHeight).toBe(collapsedHeight));
@@ -172,7 +172,7 @@ export const RejectedQuantityInteraction: Story = {
     await userEvent.clear(input);
     await userEvent.type(input, "9");
     await expect(input).toHaveValue("10");
-    await expect(canvas.getByText("× 8", { exact: true })).toBeVisible();
+    await waitFor(() => expect(canvas.getByText("× 8", { exact: true })).toBeVisible());
   },
 };
 
@@ -208,7 +208,7 @@ export const CollapsedBom: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getAllByText("コバルトインゴット", { exact: true })[1]);
-    await expect(canvas.getAllByText("コバルト鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1);
+    await waitFor(() => expect(canvas.getAllByText("コバルト鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1));
   },
 };
 export const RecipeMenuOpen: Story = {
@@ -227,17 +227,17 @@ export const SharedRecipeInteraction: Story = {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(canvas.getAllByText("コバルトインゴット", { exact: true })[1]);
-    await expect(canvas.getAllByText("コバルト鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1);
+    await waitFor(() => expect(canvas.getAllByText("コバルト鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1));
     await userEvent.click(canvas.getAllByRole("button", { name: /コバルトインゴットの製作レシピ/ })[0]);
     await waitFor(() => expect(body.getByRole("menuitem", { name: "甲冑師 · Lv. 42" })).toBeVisible());
     await userEvent.click(body.getByRole("menuitem", { name: "甲冑師 · Lv. 42" }));
     await expect(canvas.getAllByRole("button", { name: /コバルトインゴットの製作レシピ: 甲冑師/ })).toHaveLength(2);
-    await expect(canvas.getAllByText("鉄鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1);
+    await waitFor(() => expect(canvas.getAllByText("鉄鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1));
     const input = canvas.getByLabelText("希望数量");
     await userEvent.clear(input);
     await userEvent.type(input, "12");
-    await expect(canvas.getAllByText("鉄鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1);
+    await waitFor(() => expect(canvas.getAllByText("鉄鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1));
     await userEvent.click(canvas.getAllByText("コバルトインゴット", { exact: true })[1]);
-    await expect(canvas.getAllByText("鉄鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(2);
+    await waitFor(() => expect(canvas.getAllByText("鉄鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(2));
   },
 };
