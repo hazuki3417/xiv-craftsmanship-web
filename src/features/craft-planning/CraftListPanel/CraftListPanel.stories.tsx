@@ -76,3 +76,19 @@ export const ManyProductsInteraction: Story = {
     await expect(canvas.getByRole("button", { name: "すべて削除" })).toBeInTheDocument();
   },
 };
+
+export const ItemRadiusInteraction: Story = {
+  tags: ["interaction"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const selected = canvas.getByRole("button", { current: true });
+    const unselected = canvas.getByRole("button", { name: /甲冑師.*999/ });
+    const win = canvasElement.ownerDocument.defaultView;
+    if (!win) throw new Error("Missing story window");
+    const radius = win.getComputedStyle(selected).borderTopLeftRadius;
+    await expect(Number.parseFloat(radius)).toBeGreaterThan(0);
+    await userEvent.hover(unselected);
+    await expect(win.getComputedStyle(unselected).borderTopLeftRadius).toBe(radius);
+    await expect(win.getComputedStyle(selected).borderBottomRightRadius).toBe(radius);
+  },
+};
