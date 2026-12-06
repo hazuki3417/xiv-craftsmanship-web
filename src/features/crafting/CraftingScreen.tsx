@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ActionIcon, Checkbox, CloseButton, Group, MultiSelect, Paper, Progress, ScrollArea, Stack, Text, TextInput, Title, Tooltip, UnstyledButton } from "@mantine/core";
+import { ActionIcon, Checkbox, CloseButton, Group, MultiSelect, Paper, Progress, ScrollArea, Stack, Text, TextInput, Title, UnstyledButton } from "@mantine/core";
 import { IconArrowDown, IconArrowUp, IconArrowsSort, IconCircleCheck, IconInfoCircle, IconRotate, IconSearch } from "@tabler/icons-react";
 import { CopyIconButton } from "@/ui/CopyIconButton/CopyIconButton";
 import { type CraftingRow, type CraftingSortField, initialCraftingListView, nextCraftingSort, progressLabels, progressOptions, roleLabels, roleOptions, selectCraftingRows } from "./craftingListView";
@@ -58,11 +58,9 @@ export function CraftingScreen({ rows, completedRecipeIds, hasRegisteredProducts
           <div role="row" tabIndex={-1} className={styles.header}>
             {/* biome-ignore lint/a11y/useSemanticElements: Responsive grid column header contains the sort reset action. */}
             <div role="columnheader" aria-label="製作済み" className={styles.check}>
-              <Tooltip label="ソート順をリセット" events={{ hover: true, focus: true, touch: false }}>
-                <ActionIcon variant="subtle" color="gray" size={24} type="button" aria-label="ソート順をリセット" disabled={disabled || isInitialSort} onClick={() => setView(previous => ({ ...previous, sorts: initialCraftingListView.sorts }))}>
-                  <IconRotate size={16} aria-hidden />
-                </ActionIcon>
-              </Tooltip>
+              <ActionIcon variant="subtle" color="gray" size={24} type="button" aria-label="ソート順をリセット" disabled={disabled || isInitialSort} onClick={() => setView(previous => ({ ...previous, sorts: initialCraftingListView.sorts }))}>
+                <IconRotate size={16} aria-hidden />
+              </ActionIcon>
             </div>
             {columns.map(column => {
               const index = view.sorts.findIndex(sort => sort.field === column.field);
