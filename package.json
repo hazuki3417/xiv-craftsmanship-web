@@ -16,7 +16,7 @@
     "check:lint": "biome lint src",
     "test:unit": "vitest run",
     "typecheck": "npm run check:type",
-    "check:format": "biome check --changed --since=${BIOME_BASE_REF:-origin/main} --no-errors-on-unmatched",
+    "check:format": "biome check --changed --since=${BIOME_BASE_REF:-origin/develop} --no-errors-on-unmatched",
     "dev:next": "next dev",
     "build:next": "next build",
     "dev:storybook": "storybook dev -p 6006",

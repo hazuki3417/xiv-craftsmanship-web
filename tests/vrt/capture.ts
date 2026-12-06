@@ -11,10 +11,6 @@ export async function captureStory(page: Page, story: Story, viewport: Viewport,
   await page.emulateMedia({ colorScheme });
   await page.goto(`/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story&globals=colorScheme:${colorScheme}`);
   await expect(page.locator("#storybook-root")).toBeAttached();
-  // Stories with asynchronous play interactions must finish before their visual state is captured.
-  if (story.tags?.includes("vrt-async")) {
-    await expect(page.locator("html")).toHaveAttribute("data-vrt-ready", story.id);
-  }
   await expect(page.locator("html")).toHaveAttribute("data-mantine-color-scheme", colorScheme);
   if (story.tags?.includes("vrt-modal") || story.tags?.includes("vrt-drawer")) {
     await expect(page.getByRole("dialog")).toBeVisible();
@@ -33,7 +29,13 @@ export async function captureStory(page: Page, story: Story, viewport: Viewport,
       });
     }));
   });
+  if (story.tags?.includes("vrt-search-open")) {
+    await expect(page.getByRole("listbox")).toBeVisible();
+  }
   await expect(page).toHaveScreenshot(`${story.id}--${viewport.name}--${colorScheme}.png`, {
     animations: "disabled", caret: "hide", fullPage: true,
   });
+  if (story.tags?.includes("vrt-search-open")) {
+    await expect(page.getByRole("listbox")).toBeVisible();
+  }
 }

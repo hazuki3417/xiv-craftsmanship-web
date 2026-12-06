@@ -60,5 +60,5 @@ docker run -p 3000:3000 xiv-craftsmanship-web
 
 ## CI/CD
 
-GitHub Actionsを使用した自動デプロイを想定しています。
+GitHub ActionsのECRデプロイはリリース用 `main` のpush（既存の対象パス変更時）または `main` を選択した手動実行に限定します。デフォルトブランチ `develop` のpushや手動実行ではデプロイジョブを実行しません。Dockerディレクトリ名・デプロイ環境名の `develop` はGitブランチとは別の設定であり、変更しません。
 詳細な設定は `.github/workflows/` ディレクトリ内のワークフローファイルを参照してください。

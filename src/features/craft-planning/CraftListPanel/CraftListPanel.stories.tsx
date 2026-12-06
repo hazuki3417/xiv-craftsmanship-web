@@ -23,8 +23,8 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Selected: Story = { tags: ["visual", "vrt"] };
-export const Unselected: Story = { tags: ["vrt"], args: { selectedRecipeId: undefined } };
-export const Empty: Story = { tags: ["vrt"], args: { products: [], selectedRecipeId: undefined } };
+export const Unselected: Story = { tags: ["visual", "vrt"], args: { selectedRecipeId: undefined } };
+export const Empty: Story = { tags: ["visual", "vrt"], args: { products: [], selectedRecipeId: undefined } };
 export const InteractionSelect: Story = {
   tags: ["interaction"],
   play: async ({ canvasElement, args }) => {

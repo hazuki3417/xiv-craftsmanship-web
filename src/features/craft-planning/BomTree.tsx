@@ -34,7 +34,7 @@ export function toBomNodes(materials: readonly Material[], occurrences: readonly
 const expandableValues = (nodes: readonly BomNode[]): string[] =>
   nodes.flatMap(node => node.children.length ? [node.value, ...expandableValues(node.children)] : []);
 
-function RecipeMenu({ node, onRecipeChange }: { node: BomNode; onRecipeChange: BomTreeProps["onRecipeChange"] }) {
+function RecipeMenu({ node, onRecipeChange, initiallyOpened }: { node: BomNode; onRecipeChange: BomTreeProps["onRecipeChange"]; initiallyOpened: boolean }) {
   if (!node.selected) return null;
   const selected = node.selected;
   if (node.choices.length <= 1) return <Text size="xs" c="dimmed">{recipeLabel(selected)}</Text>;
@@ -45,7 +45,7 @@ function RecipeMenu({ node, onRecipeChange }: { node: BomNode; onRecipeChange: B
     return same.filter(choice => choice.pieces === candidate.pieces).length > 1 ? `${pieces} · ${candidate.recipeId}` : pieces;
   };
   return (
-    <Menu position="bottom-start" withinPortal>
+    <Menu position="bottom-start" withinPortal defaultOpened={initiallyOpened}>
       <Menu.Target>
         <UnstyledButton aria-label={`${node.occurrence.itemName}の製作レシピ: ${label(selected)}`}
           onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
@@ -69,12 +69,14 @@ function RecipeMenu({ node, onRecipeChange }: { node: BomNode; onRecipeChange: B
 }
 
 export interface BomTreeProps {
+  readonly initiallyCollapsedPaths?: readonly string[];
+  readonly initiallyOpenRecipeMenuPath?: string;
   readonly recipe: Recipe;
   readonly plan: CalculatedPlan;
   readonly onRecipeChange: (itemId: string, recipeId: string) => void;
 }
 
-function MaterialTree({ recipe, plan, onRecipeChange }: BomTreeProps) {
+function MaterialTree({ recipe, plan, onRecipeChange, initiallyCollapsedPaths, initiallyOpenRecipeMenuPath }: BomTreeProps) {
   // Mantine Tree initializes its controller when data changes. Keep the data
   // reference stable across controller-only renders to avoid reinitialization loops.
   const nodes = useMemo(
@@ -84,8 +86,8 @@ function MaterialTree({ recipe, plan, onRecipeChange }: BomTreeProps) {
   const values = useMemo(() => expandableValues(nodes), [nodes]);
   const signature = JSON.stringify(values);
   const initialExpandedState = useMemo(
-    () => Object.fromEntries(values.map(value => [value, true])),
-    [values],
+    () => Object.fromEntries(values.map(value => [value, !initiallyCollapsedPaths?.includes(value)])),
+    [values, initiallyCollapsedPaths],
   );
   const tree = useTree({ initialExpandedState });
   const { setExpandedState } = tree;
@@ -109,7 +111,7 @@ function MaterialTree({ recipe, plan, onRecipeChange }: BomTreeProps) {
         </span>
         <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
           <Text style={{ overflowWrap: "anywhere" }}>{material.occurrence.itemName}</Text>
-          <RecipeMenu node={material} onRecipeChange={onRecipeChange} />
+          <RecipeMenu node={material} onRecipeChange={onRecipeChange} initiallyOpened={material.value === initiallyOpenRecipeMenuPath} />
         </Stack>
         <Text style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>
           × {material.occurrence.requiredQuantity.toLocaleString("ja-JP")}

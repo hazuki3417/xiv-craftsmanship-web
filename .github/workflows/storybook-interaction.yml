@@ -2,13 +2,14 @@ name: CI / Storybook Interaction
 
 on:
   pull_request:
-    branches: [main]
+    branches: [develop, main]
     paths:
       - "src/**"
       - ".storybook/**"
       - "vitest.storybook.config.ts"
       - "package.json"
       - "package-lock.json"
+      - ".github/workflows/storybook-interaction.yml"
   workflow_dispatch:
 
 permissions:
