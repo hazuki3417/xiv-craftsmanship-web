@@ -18,11 +18,11 @@ export function MaterialListControls({ view, disabled, onChange }: Props) {
       value={view.query} onChange={event => onChange({ ...view, query: event.currentTarget.value })} />
     <div className={styles.filterControls}>
       <Group role="group" aria-label="調達状態の絞り込み" gap="sm" className={styles.filterGroup}>
-        {progressOptions.map(option => <Checkbox key={option} label={progressLabels[option]} checked={view.progress.includes(option)} disabled={disabled}
+        {progressOptions.map(option => <Checkbox styles={{ label: { paddingInlineStart: "var(--mantine-spacing-xs)" } }} key={option} label={progressLabels[option]} checked={view.progress.includes(option)} disabled={disabled}
           onChange={event => onChange({ ...view, progress: event.currentTarget.checked ? [...view.progress, option] : view.progress.filter(value => value !== option) })} />)}
       </Group>
       <Group role="group" aria-label="カテゴリの絞り込み" gap="sm" className={styles.filterGroup}>
-        {categoryOptions.map(option => <Checkbox key={option} label={categoryLabels[option]} checked={view.categories.includes(option)} disabled={disabled}
+        {categoryOptions.map(option => <Checkbox styles={{ label: { paddingInlineStart: "var(--mantine-spacing-xs)" } }} key={option} label={categoryLabels[option]} checked={view.categories.includes(option)} disabled={disabled}
           onChange={event => onChange({ ...view, categories: event.currentTarget.checked ? [...view.categories, option] : view.categories.filter(value => value !== option) })} />)}
       </Group>
     </div>
