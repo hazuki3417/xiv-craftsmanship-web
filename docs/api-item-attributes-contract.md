@@ -21,6 +21,8 @@ type Recipe = {
   recipeId: string;
   itemId: string;
   job: string;
+  itemName: string; // 完成品・中間素材の表示と保存復元に必須
+  craftLevel: number; // 製作レベル
   pieces: number;
   materials: Material[];
 };
@@ -32,7 +34,7 @@ type Recipe = {
 - `category: 'intermediate' | 'leaf' | 'crystal'` のような表示分類値はAPIに追加しない（A案採用）。
 - `isCraftable`・`isCrystal` は **optional / nullable にしない**。欠落や型不正は判定不能であり、フロントエンドは旧形式のレスポンスを補完して正常扱いしない。
 - ネストした中間素材の `materials[]` にも同一契約を再帰的に適用する。
-- 検索用 `GET /craft` やルート `Recipe` に属性を追加することは、現時点では要求しない。ルートは選択された製作レシピで識別できる。
+- 検索用 `GET /craft` やルート `Recipe` に分類フラグは追加しない。製作画面と保存復元で必要なため、`Recipe.itemName` と `Recipe.craftLevel` はルート・ネストとも必須とする（2026-12-06 I/F具体化）。
 
 ## 整合性条件
 
@@ -52,7 +54,7 @@ type Recipe = {
 
 - UI設計・BOMのテスト・将来の実装用fixtureでは、**このI/Fに準拠したテストデータ**を使える。
 - 本番APIの欠落項目を `recipes.length` や既存 `type` から埋める移行用の推測ロジックは設けない。モックと実データの接続境界を分離する。
-- DB・APIのスキーマ／実装／移行は**後回し**とする。OpenAPIと生成クライアントを実際に更新するのはサーバー側を合わせる段階で行う。
+- DB・APIの実装／移行は**後回し**とする。2026-12-06より先行して[OpenAPI契約](../schemas/openapi.json)をリポジトリに保持し、OrvalでクライアントとMSWモックを生成できる構成にする。バックエンドはこの契約に合わせる。
 - フロントエンドを実装する場合も、現行APIがI/Fに未対応の間は実データでの新分類BOMを完成済みとは判定しない。
 
 ## 関連
