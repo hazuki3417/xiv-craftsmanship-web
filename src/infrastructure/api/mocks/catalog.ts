@@ -43,7 +43,28 @@ const armor = recipe(5, 20, "コバルトキュイラス", "甲冑師", 45, 1, [
 const gloves = recipe(6, 21, "コバルトガントレット", "甲冑師", 44, 1, [intermediate(2, ingotA, ingotB), intermediate(1, leather), fire]);
 const tool = recipe(7, 22, "コバルトハンマー", "鍛冶師", 46, 1, [intermediate(3, ingotA, ingotB), intermediate(1, leather), fire]);
 const many = Array.from({ length: 55 }, (_, i) => recipe(100 + i, 100 + i, `検証用製作品 ${String(i + 1).padStart(2, "0")}`, i % 2 ? "甲冑師" : "鍛冶師", 40 + i % 5, 1, [intermediate(1, ingotA, ingotB), fire]));
-export const mockCatalog: readonly MockRecipe[] = [ingotA, ingotB, leather, plate, armor, gloves, tool, ...many];
+// Deliberately independent boundary catalog: all material coefficients remain within the API contract.
+const boundaryJobs = ["木工師", "鍛冶師", "甲冑師", "彫金師", "革細工師", "裁縫師", "錬金術師", "調理師"];
+const longLeaf = raw(500, "境界素材・非常に長い名称を持つ高品質な強化用複合合金の原料アイテム", 999);
+const longPart = recipe(500, 501, "境界中間素材・非常に長い名称を持つ高品質な強化用複合合金インゴット", "鍛冶師", 90, 3, [longLeaf, fire]);
+const longProduct = recipe(501, 502, "境界長名称・ディープゴールド・ディフェンダー用強化型チェストピース特別仕様", "甲冑師", 100, 1, [intermediate(999, longPart), earth]);
+const bulkParts = Array.from({ length: 80 }, (_, index) => recipe(
+  600 + index, 600 + index, `境界大量中間素材 ${String(index + 1).padStart(2, "0")}`,
+  boundaryJobs[index % boundaryJobs.length], 40 + index % 61, 3,
+  [raw(800 + index, `境界大量末端素材 ${String(index + 1).padStart(2, "0")}`, 999), fire],
+));
+const bulkProduct = recipe(700, 700, "境界大量素材・複合製作品", "甲冑師", 100, 1, bulkParts.map(part => intermediate(999, part)));
+const deepParts: MockRecipe[] = [];
+let previous = recipe(900, 900, "境界深層中間素材 01", "錬金術師", 50, 1, [longLeaf]);
+deepParts.push(previous);
+for (let depth = 2; depth <= 10; depth++) {
+  previous = recipe(899 + depth, 899 + depth, `境界深層中間素材 ${String(depth).padStart(2, "0")}`, boundaryJobs[depth % boundaryJobs.length], 50 + depth, 1, [intermediate(1, previous)]);
+  deepParts.push(previous);
+}
+const deepProduct = recipe(910, 910, "境界深層BOM・製作品", "彫金師", 100, 1, [intermediate(1, previous)]);
+export const boundaryProducts = [longProduct, bulkProduct, deepProduct] as const;
+export const boundaryBulkParts = bulkParts;
+export const mockCatalog: readonly MockRecipe[] = [ingotA, ingotB, leather, plate, armor, gloves, tool, ...many, longPart, ...boundaryProducts, ...bulkParts, ...deepParts];
 export function findMockRecipe(id: string): MockRecipe | undefined {
   return mockCatalog.find(row => row.recipeId === id);
 }

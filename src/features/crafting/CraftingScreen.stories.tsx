@@ -94,3 +94,31 @@ export const FilterAndCheckInteraction: Story = {
     await expect(table.getAllByRole("row")).toHaveLength(2);
   },
 };
+
+const allJobs = ["木工師", "鍛冶師", "甲冑師", "彫金師", "革細工師", "裁縫師", "錬金術師", "調理師"];
+const boundaryRows: CraftingRow[] = allJobs.map((job, index) => ({
+  recipeId: `boundary-${index}`,
+  itemName: index === 0 ? "非常に長い名称を持つ高品質な強化型ディフェンダーチェストピース特別仕様" : `境界製作品 ${index + 1}`,
+  job, craftLevel: 100, roles: index === 0 ? ["product", "intermediate"] : ["intermediate"],
+  stage: index + 1, rounds: 332667 + index, output: 998001 + index * 3,
+}));
+export const LongNamesAndLargeQuantities: Story = {
+  tags: ["visual", "vrt"], args: { rows: boundaryRows, completedRecipeIds: [] },
+};
+export const AllSortPrioritiesInteraction: Story = {
+  tags: ["interaction"], args: LongNamesAndLargeQuantities.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = within(canvas.getByRole("table", { name: "製作対象一覧" }));
+    const header = table.getAllByRole("row")[0];
+    const height = header.getBoundingClientRect().height;
+    for (const [index, label] of ["アイテム名", "ジョブ", "Lv.", "製作回数", "完成数量"].entries()) {
+      const button = table.getByRole("button", { name: label });
+      await userEvent.click(button);
+      await expect(button).toHaveAttribute("aria-description", `優先順位 ${index + 2}、昇順`);
+    }
+    await expect(header.getBoundingClientRect().height).toBeLessThanOrEqual(height + 1);
+    await userEvent.click(table.getByRole("button", { name: "ソート順をリセット" }));
+    await expect(table.getByRole("button", { name: "ソート順をリセット" })).toBeDisabled();
+  },
+};

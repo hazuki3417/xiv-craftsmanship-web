@@ -1,6 +1,10 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { boundaryBulkParts, boundaryProducts, searchMockCatalog } from "@/infrastructure/api/mocks/catalog";
+import { validateRecipe } from "@/infrastructure/api/validateRecipe";
+import { aggregateCrafting } from "@/domain/bom/aggregateCrafting";
+import { aggregateMaterials } from "@/domain/bom/aggregate";
 import { planningReducer } from "@/application/planning/reducer";
 import { calculatePlan } from "@/domain/bom/calculate";
 import type { Recipe } from "@/domain/bom/model";
@@ -268,5 +272,75 @@ export const CraftingCalculationError: Story = {
     await expect(within(canvas.getByRole("table", { name: "製作対象一覧" })).getByRole("alert")).toHaveTextContent("登録済み製作計画のBOMを計算できません");
     await expect(canvas.getByText("製作済み - / - 品目")).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "製作対象検索" })).toBeDisabled();
+  },
+};
+
+// Boundary stories share the same contract-valid catalog as dev:mock.
+const boundaryRecipes = [...boundaryProducts, ...boundaryBulkParts].map(validateRecipe);
+const boundaryRecipeMap = Object.fromEntries(boundaryRecipes.map(value => [value.recipeId, value]));
+const boundaryRegistered = boundaryProducts.map(value => ({ recipeId: value.recipeId, quantity: 999, selectedRecipeIds: {} }));
+const boundarySearch: CraftSearch = async name => searchMockCatalog(name);
+
+function createBoundaryWorkspace(includeManyProducts = false, selected = 0): PlanningWorkspace {
+  const products = includeManyProducts
+    ? [...boundaryRegistered, ...boundaryBulkParts.map(value => ({ recipeId: value.recipeId, quantity: 999, selectedRecipeIds: {} }))]
+    : boundaryRegistered;
+  const state: PlanningState = {
+    ...emptyPlanningState(),
+    registered: products,
+    editor: { mode: "registered", recipeId: boundaryRegistered[selected].recipeId },
+  };
+  return {
+    ...createWorkspace(emptyPlanningState()),
+    state,
+    recipes: boundaryRecipeMap,
+    plans: products.map(value => calculatePlan({
+      recipe: boundaryRecipeMap[value.recipeId], requiredQuantity: value.quantity, selectedRecipeIds: value.selectedRecipeIds,
+    })),
+  };
+}
+
+const boundaryWorkspace = createBoundaryWorkspace();
+const boundaryArgs = { workspace: boundaryWorkspace, search: boundarySearch };
+export const BoundaryPlanningLongName: Story = {
+  tags: ["visual", "vrt"], args: boundaryArgs,
+};
+export const BoundaryPlanningManyProducts: Story = {
+  tags: ["visual", "vrt"], args: { ...boundaryArgs, workspace: createBoundaryWorkspace(true, 1) },
+};
+export const BoundaryPlanningDeepBom: Story = {
+  tags: ["visual", "vrt"], args: { ...boundaryArgs, workspace: createBoundaryWorkspace(false, 2) },
+};
+export const BoundaryProcurement: Story = {
+  tags: ["visual", "vrt"], args: { ...boundaryArgs, initialScreen: "materials" },
+};
+export const BoundaryCrafting: Story = {
+  tags: ["visual", "vrt"], args: { ...boundaryArgs, initialScreen: "crafting" },
+};
+
+export const BoundaryListsInteraction: Story = {
+  tags: ["interaction"], args: { ...boundaryArgs, initialScreen: "materials" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const materials = aggregateMaterials(boundaryWorkspace.plans);
+    const crafting = aggregateCrafting(boundaryWorkspace.plans, boundaryWorkspace.recipes);
+    const materialTable = within(canvas.getByRole("table", { name: "必要素材一覧" }));
+    await expect(materialTable.getAllByRole("row")).toHaveLength(materials.length + 1);
+    await userEvent.type(canvas.getByRole("textbox", { name: "素材名検索" }), "境界大量末端素材 80");
+    await expect(materialTable.getAllByRole("row")).toHaveLength(2);
+    await expect(materialTable.getByText("332,667,333")).toBeVisible();
+    await userEvent.click(canvas.getByText("製作", { exact: true }));
+    const craftTable = within(canvas.getByRole("table", { name: "製作対象一覧" }));
+    await expect(craftTable.getAllByRole("row")).toHaveLength(crafting.length + 1);
+    for (const [index, label] of ["アイテム名", "ジョブ", "Lv.", "製作回数", "完成数量"].entries()) {
+      const button = craftTable.getByRole("button", { name: label });
+      await userEvent.click(button);
+      await expect(button).toHaveAttribute("aria-description", `優先順位 ${index + 2}、昇順`);
+    }
+    await userEvent.type(canvas.getByRole("textbox", { name: "製作対象検索" }), "境界深層BOM");
+    await expect(craftTable.getAllByRole("row")).toHaveLength(2);
+    await expect(craftTable.getByText("11", { exact: true })).toBeVisible();
+    await userEvent.click(canvas.getByText("調達", { exact: true }));
+    await expect(canvas.getByRole("textbox", { name: "素材名検索" })).toHaveValue("境界大量末端素材 80");
   },
 };

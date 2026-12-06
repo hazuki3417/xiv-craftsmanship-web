@@ -4,7 +4,7 @@ import { aggregateMaterials } from "@/domain/bom/aggregate";
 import { aggregateCrafting } from "@/domain/bom/aggregateCrafting";
 import { planningStorageKey } from "@/infrastructure/storage/browserPlanningStore";
 import { validateRecipe } from "../validateRecipe";
-import { findMockRecipe, mockCatalog, searchMockCatalog } from "./catalog";
+import { boundaryProducts, findMockRecipe, mockCatalog, searchMockCatalog } from "./catalog";
 
 describe("mock API contract", () => {
   it("keeps all searchable recipes valid and restorable", () => {
@@ -30,6 +30,19 @@ describe("mock API contract", () => {
     expect(searchMockCatalog("検証用").hasMore).toBe(true);
     expect(searchMockCatalog("存在しない名称")).toEqual({ items: [], hasMore: false });
     expect(findMockRecipe("missing")).toBeUndefined();
+  });
+  it("provides long names, 80 distinct intermediates, deep dependencies and safe large quantities", () => {
+    const recipes = boundaryProducts.map(validateRecipe);
+    const plans = recipes.map(recipe => calculatePlan({ recipe, requiredQuantity: 999 }));
+    const rows = aggregateCrafting(plans, Object.fromEntries(recipes.map(recipe => [recipe.recipeId, recipe])));
+    const materials = aggregateMaterials(plans);
+    expect(new Set(mockCatalog.map(recipe => recipe.recipeId)).size).toBe(mockCatalog.length);
+    expect(rows).toHaveLength(94);
+    expect(materials.length).toBeGreaterThan(160);
+    expect(Math.max(...rows.map(row => row.stage))).toBe(11);
+    expect(Math.max(...materials.map(row => row.quantity))).toBeGreaterThan(1000000);
+    expect(rows.some(row => row.itemName.length > 35)).toBe(true);
+    expect(searchMockCatalog("境界大量素材").items).toHaveLength(1);
   });
   it("does not reuse real browser planning storage", () => {
     expect(planningStorageKey(false)).toBe("xiv-craftsmanship:planning:v1");
