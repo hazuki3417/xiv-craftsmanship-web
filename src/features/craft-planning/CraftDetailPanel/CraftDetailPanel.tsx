@@ -86,7 +86,7 @@ export function CraftDetailPanel({
                 </UnstyledButton>
               }
             />
-            <Collapse expanded={expanded} id={breakdownId}>
+            <Collapse in={expanded} id={breakdownId}>
               <Stack gap="xs" pt="xs">
                 {breakdown.map(([label, value, unit]) => (
                   <Group key={label} justify="space-between" wrap="nowrap">
