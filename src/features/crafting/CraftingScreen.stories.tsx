@@ -123,3 +123,28 @@ export const AllSortPrioritiesInteraction: Story = {
     await expect(table.getByRole("button", { name: "ソート順をリセット" })).toBeDisabled();
   },
 };
+
+export const CompactHeaderLayoutInteraction: Story = {
+  tags: ["interaction"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = within(canvas.getByRole("table", { name: "製作対象一覧" }));
+    const header = table.getAllByRole("row")[0];
+    const labels = ["工程","アイテム名","ジョブ","Lv.","製作回数","完成数量"];
+    const height = header.getBoundingClientRect().height;
+    for (const label of labels) {
+      if (label !== "工程") await userEvent.click(table.getByRole("button", { name: label }));
+    }
+    await expect(Math.abs(header.getBoundingClientRect().height - height)).toBeLessThanOrEqual(1);
+    for (const label of labels) {
+      const button = table.getByRole("button", { name: label });
+      const cell = button.closest('[role="columnheader"]');
+      if (!cell) throw new Error("Missing column header");
+      const bounds = cell.getBoundingClientRect();
+      const rect = button.getBoundingClientRect();
+      await expect(rect.left).toBeGreaterThanOrEqual(bounds.left - 1);
+      await expect(rect.right).toBeLessThanOrEqual(bounds.right + 1);
+      await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth + 1);
+    }
+  },
+};

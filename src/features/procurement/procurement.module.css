@@ -128,3 +128,17 @@
   .tableHeader { flex-shrink: 0; }
   .listBody { flex: 1; min-height: 0; }
 }
+
+/* Compact: give the name a full line and share the second line with quantity. */
+@media (width < 48em) {
+  .tableHeader, .materialRow {
+    grid-template-columns: 1.5rem minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "check name name" "check category quantity";
+    column-gap: 4px;
+    row-gap: 4px;
+  }
+  .quantityHeader { padding-inline-end: 0; justify-self: stretch; justify-content: flex-end; }
+  .sortHeader { gap: 2px; }
+  .sortHeader svg { width: 12px; height: 12px; }
+  .categoryHeader .sortHeader, .nameHeader .sortHeader { white-space: nowrap; }
+}

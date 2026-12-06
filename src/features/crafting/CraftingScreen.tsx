@@ -73,7 +73,7 @@ export function CraftingScreen({ rows, completedRecipeIds, hasRegisteredProducts
                 <div key={column.field} role="columnheader" tabIndex={-1} className={styles[column.field]} aria-sort={index === 0 ? direction === "asc" ? "ascending" : "descending" : "none"}>
                   <UnstyledButton className={styles.sortHeader} disabled={disabled} aria-label={column.label} aria-description={index >= 0 ? `優先順位 ${index + 1}、${direction === "asc" ? "昇順" : "降順"}` : "指定なし"} onClick={() => setView(previous => ({ ...previous, sorts: nextCraftingSort(previous.sorts, column.field) }))}>
                     <Text component="span" size="xs">{column.label}</Text><Icon size={14} aria-hidden />
-                    {index >= 0 && <Text component="span" size="xs" c="dimmed" aria-hidden>{index + 1}</Text>}
+                    <Text component="span" size="xs" c="dimmed" aria-hidden style={{ visibility: index >= 0 ? "visible" : "hidden", flexShrink: 0 }}>{index >= 0 ? index + 1 : 0}</Text>
                   </UnstyledButton>
                 </div>
               );

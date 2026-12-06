@@ -36,7 +36,7 @@ function SortHeader({ label, field, sorts, disabled, onSortChange }: {
   return <Box role="columnheader" aria-label={label} aria-sort={index === 0 ? ascending ? "ascending" : "descending" : "none"} className={headerClass}>
     <UnstyledButton type="button" disabled={disabled} className={styles.sortHeader} aria-label={label} aria-description={index >= 0 ? `優先順位 ${index + 1}、${ascending ? "昇順" : "降順"}` : "指定なし"} onClick={() => onSortChange(nextMaterialSort(sorts, field))}>
       <Text component="span" size="xs">{label}</Text><Icon size={14} aria-hidden="true" />
-      {index >= 0 && <Text component="span" size="xs" c="dimmed" aria-hidden>{index + 1}</Text>}
+      <Text component="span" size="xs" c="dimmed" aria-hidden style={{ visibility: index >= 0 ? "visible" : "hidden", flexShrink: 0 }}>{index >= 0 ? index + 1 : 0}</Text>
     </UnstyledButton>
   </Box>;
 }
