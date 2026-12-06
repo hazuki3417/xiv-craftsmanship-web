@@ -11,6 +11,9 @@ import { QuantityEditor } from "../QuantityEditor";
 import styles from "./craftDetailPanel.module.css";
 
 export interface CraftDetailPanelProps {
+  readonly initialBreakdownExpanded?: boolean;
+  readonly initiallyCollapsedBomPaths?: readonly string[];
+  readonly initiallyOpenRecipeMenuPath?: string;
   readonly mode: EditorSelection["mode"];
   readonly product?: PlannedProduct;
   readonly recipe?: Recipe;
@@ -26,9 +29,9 @@ export interface CraftDetailPanelProps {
 
 export function CraftDetailPanel({
   mode, product, recipe, plan, bomViewportRef, request, error, onQuantityChange,
-  onRecipeChange, onAdd, onRemove,
+  onRecipeChange, onAdd, onRemove, initialBreakdownExpanded = false, initiallyCollapsedBomPaths, initiallyOpenRecipeMenuPath,
 }: CraftDetailPanelProps) {
-  const [expanded, setExpanded] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(initialBreakdownExpanded ? "breakdown" : null);
   useEffect(() => {
     if (mode === "none") setExpanded(null);
   }, [mode]);
@@ -109,7 +112,7 @@ export function CraftDetailPanel({
             <ScrollArea className={styles.bom} viewportRef={bomViewportRef} type="auto" scrollbars="y" viewportProps={{ "aria-label": "必要素材の内訳", role: "region", tabIndex: 0 }}>
               <Stack>
                 {error && <Text c="red" size="xs" role="alert">{error}</Text>}
-                <BomTree recipe={recipe} plan={plan} onRecipeChange={onRecipeChange} />
+                <BomTree recipe={recipe} plan={plan} onRecipeChange={onRecipeChange} initiallyCollapsedPaths={initiallyCollapsedBomPaths} initiallyOpenRecipeMenuPath={initiallyOpenRecipeMenuPath} />
               </Stack>
             </ScrollArea>
           </>

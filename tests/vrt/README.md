@@ -25,7 +25,7 @@ docker compose --profile vrt run --rm -e VRT_UPDATE=1 vrt
 docker compose --profile vrt run --rm vrt
 ```
 
-VRT is opt-in with Story-level `tags: ["vrt"]`. Interaction Storybook `play` tests remain separate. For portal displays, the auxiliary `vrt-modal` or `vrt-menu` tag changes the visibility check.
+Visual stories use `tags: ["visual", "vrt"]` and render their intended state directly through args or render; they must not define or inherit `play`. Interaction stories use `tags: ["interaction"]` and `play` to verify behavior; the Vitest addon includes only that tag. The two categories are mutually exclusive. Name interaction exports with the `Interaction` prefix or suffix; retain existing visual export names to preserve snapshot IDs. For portal displays, auxiliary `vrt-modal`, `vrt-menu`, or `vrt-search-open` tags identify visibility checks. A source-level story contract test checks the categories before unit tests pass.
 
 No baseline is accepted automatically. Request candidates using `/vrt baseline <target-branch>` in issue #32, or run the VRT baseline request workflow manually. Review the generated candidate PR and merge only approved PNGs under `tests/vrt/baselines/`. PR CI generates unapproved candidates if no approved PNG exists; success in that mode is not a successful baseline comparison. When approved PNGs exist, CI compares against them. With no opt-in VRT stories, the runner records one skipped placeholder test.
 

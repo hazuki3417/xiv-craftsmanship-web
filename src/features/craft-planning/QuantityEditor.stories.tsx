@@ -13,9 +13,10 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Visual states are static and separate from interaction tests. */
-export const VisualDefault: Story = {};
+export const VisualDefault: Story = { tags: ["visual", "vrt"] };
 
 export const InteractionValidQuantity: Story = {
+  tags: ["interaction"],
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByRole("textbox", { name: "希望数量" });
@@ -27,6 +28,7 @@ export const InteractionValidQuantity: Story = {
 };
 
 export const InteractionInvalidQuantity: Story = {
+  tags: ["interaction"],
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByRole("textbox", { name: "希望数量" });

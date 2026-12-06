@@ -14,8 +14,8 @@ export function Workspace() {
   return <WorkspaceView workspace={workspace} />;
 }
 
-export function WorkspaceView({ workspace, search }: { readonly workspace: ReturnType<typeof usePlanningWorkspace>; readonly search?: CraftSearch }) {
-  const [screen, setScreen] = useState("planning");
+export function WorkspaceView({ workspace, search, initialScreen = "planning" }: { readonly workspace: ReturnType<typeof usePlanningWorkspace>; readonly search?: CraftSearch; readonly initialScreen?: "planning" | "materials" | "crafting" }) {
+  const [screen, setScreen] = useState<string>(initialScreen);
   const { status, error } = workspace;
   return (
     <ApplicationShell header={<ApplicationHeader />} fitViewport={status === "ready" && screen === "planning"}>

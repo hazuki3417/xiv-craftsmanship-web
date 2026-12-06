@@ -5,6 +5,7 @@ import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 
 export default defineConfig({
   plugins: [storybookTest({
+    tags: { include: ["interaction"] },
     configDir: fileURLToPath(new URL("./.storybook", import.meta.url)),
   })],
   test: {

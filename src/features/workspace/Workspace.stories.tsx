@@ -74,15 +74,11 @@ export const PreviewPlanning: Story = { tags: ["visual", "vrt"], args: { workspa
 export const RegisteredPlanning: Story = { tags: ["visual", "vrt"], args: { workspace: createWorkspace(registered) } };
 export const Procurement: Story = {
   tags: ["visual", "vrt"],
-  play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByText("調達", { exact: true }));
-  },
+  args: { initialScreen: "materials" },
 };
 export const Crafting: Story = {
   tags: ["visual", "vrt"],
-  play: async ({ canvasElement }) => {
-    await userEvent.click(within(canvasElement).getByText("製作", { exact: true }));
-  },
+  args: { initialScreen: "crafting" },
 };
 export const PlanningInteraction: Story = {
   tags: ["interaction"],

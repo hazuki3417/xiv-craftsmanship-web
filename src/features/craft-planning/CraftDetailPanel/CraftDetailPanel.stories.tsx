@@ -37,11 +37,7 @@ export const Registered: Story = { tags: ["visual", "vrt"], args: { mode: "regis
 export const LongName: Story = { tags: ["visual", "vrt"], args: { recipe: { ...recipe, itemName: "ディープゴールド・ディフェンダーチェストピース" } } };
 export const BreakdownExpanded: Story = {
   tags: ["visual", "vrt"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "計算内訳" }));
-    await waitFor(() => expect(canvas.getByText("余剰数量")).toBeVisible());
-  },
+  args: { initialBreakdownExpanded: true },
 };
 export const QuantityInteraction: Story = {
   tags: ["interaction"],
@@ -108,11 +104,7 @@ export const LongBom: Story = {
 export const LongBomExpanded: Story = {
   ...LongBom,
   tags: ["visual", "vrt"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getByRole("button", { name: "計算内訳" }));
-    await waitFor(() => expect(canvas.getByText("余剰数量")).toBeVisible());
-  },
+  args: { ...longBomArgs, initialBreakdownExpanded: true },
 };
 export const BomScrollInteraction: Story = {
   tags: ["interaction"],
@@ -205,21 +197,12 @@ export const NestedBom: Story = { tags: ["visual", "vrt"], args: nestedArgs };
 export const CollapsedBom: Story = {
   ...NestedBom,
   tags: ["visual", "vrt"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getAllByText("コバルトインゴット", { exact: true })[1]);
-    await waitFor(() => expect(canvas.getAllByText("コバルト鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1));
-  },
+  args: { ...nestedArgs, initiallyCollapsedBomPaths: ["/part:0"] },
 };
 export const RecipeMenuOpen: Story = {
   ...NestedBom,
   tags: ["visual", "vrt", "vrt-menu"],
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-    await userEvent.click(canvas.getAllByRole("button", { name: /コバルトインゴットの製作レシピ/ })[0]);
-    const body = within(canvasElement.ownerDocument.body);
-    await waitFor(() => expect(body.getByRole("menuitem", { name: "甲冑師 · Lv. 42" })).toBeVisible());
-  },
+  args: { ...nestedArgs, initiallyOpenRecipeMenuPath: "/part:0" },
 };
 export const SharedRecipeInteraction: Story = {
   tags: ["interaction"], args: nestedArgs, render: args => <InteractiveBom {...args} />,
