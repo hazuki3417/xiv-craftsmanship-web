@@ -1,7 +1,5 @@
 .panel {
   width: 100%;
-  max-width: 60rem;
-  margin-inline: auto;
   --copy-button-space: calc(1.5rem + var(--mantine-spacing-xs));
 }
 .content { min-width: 0; }

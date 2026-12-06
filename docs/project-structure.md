@@ -41,6 +41,7 @@ src/
 ```
 
 - 調達はWorkspaceの登録済み計画・永続化済みチェック状態に接続する。製作はSegmentのみ表示し、専用画面は設計後に実装する。素材集計・調達チェックのドメイン仕様は維持する。
+- 計画・調達・製作の外側のコンテンツ幅・左右余白はApplicationShellの共通Container（size="xl"）で管理し、各画面では独自の最大幅を設けず内部レイアウトを管理する。
 - Storybookとテストは対象ソースの近くに置く。本番API経路にデモデータを置かない。
 - domainからReact/Mantine/Next.js/HTTP/ブラウザへ依存させない。
 - applicationからinfrastructureの具体実装を直接importしない。
