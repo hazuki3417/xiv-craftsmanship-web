@@ -64,6 +64,13 @@ export const ManyProductsInteraction: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getAllByRole("button")).toHaveLength(81);
     await expect(canvas.getByRole("button", { name: "すべて削除" })).toBeEnabled();
+    const viewport = canvas.getByRole("region", { name: "製作リストのスクロール領域" });
+    const heading = canvas.getByRole("heading", { name: "製作リスト" });
+    const headingTop = heading.getBoundingClientRect().top;
+    await expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+    viewport.scrollTop = viewport.scrollHeight;
+    await expect(viewport.scrollTop).toBeGreaterThan(0);
+    await expect(heading.getBoundingClientRect().top).toBe(headingTop);
     const last = canvas.getByRole("button", { name: /製作品 80.*80/ });
     await userEvent.click(last);
     await expect(canvas.getByRole("button", { name: "すべて削除" })).toBeInTheDocument();

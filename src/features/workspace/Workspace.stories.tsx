@@ -344,3 +344,31 @@ export const BoundaryListsInteraction: Story = {
     await expect(canvas.getByRole("textbox", { name: "素材名検索" })).toHaveValue("境界大量末端素材 80");
   },
 };
+
+export const BoundaryPlanningScrollInteraction: Story = {
+  tags: ["interaction"], args: BoundaryPlanningManyProducts.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const win = canvasElement.ownerDocument.defaultView;
+    if (!win?.matchMedia("(min-height: 30em)").matches) return;
+    const compact = win.matchMedia("(width < 48em)").matches;
+    const bom = canvas.getByRole("region", { name: "必要素材の内訳" });
+    const input = canvas.getByLabelText("希望数量");
+    const top = input.getBoundingClientRect().top;
+    const page = canvasElement.ownerDocument.documentElement;
+    await expect(bom.scrollHeight).toBeGreaterThan(bom.clientHeight);
+    bom.scrollTop = 120;
+    await expect(bom.scrollTop).toBeGreaterThan(0);
+    await expect(input.getBoundingClientRect().top).toBe(top);
+    await expect(page.scrollHeight).toBeLessThanOrEqual(page.clientHeight + 1);
+    if (compact) await userEvent.click(canvas.getByRole("button", { name: "製作リストへ戻る" }));
+    const list = canvas.getByRole("region", { name: "製作リストのスクロール領域" });
+    const title = canvas.getByRole("heading", { name: "製作リスト" });
+    const titleTop = title.getBoundingClientRect().top;
+    await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    list.scrollTop = 120;
+    await expect(list.scrollTop).toBeGreaterThan(0);
+    await expect(title.getBoundingClientRect().top).toBe(titleTop);
+    await expect(page.scrollHeight).toBeLessThanOrEqual(page.clientHeight + 1);
+  },
+};

@@ -23,7 +23,7 @@ export function CraftListPanel({ products, recipes, selectedRecipeId, viewportRe
           <Title order={2} size="h4">製作リスト</Title>
           <Button variant="subtle" color="red" disabled={products.length === 0} onClick={onClear}>すべて削除</Button>
         </Group>
-        <ScrollArea viewportRef={viewportRef} type="auto" scrollbars="y" className={styles.list}>
+        <ScrollArea viewportRef={viewportRef} type="auto" scrollbars="y" className={styles.list} viewportProps={{ role: "region", "aria-label": "製作リストのスクロール領域", tabIndex: 0 }}>
           {products.length === 0 ? (
             <Text c="dimmed">製作品が登録されていません</Text>
           ) : (

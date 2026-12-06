@@ -8,14 +8,15 @@ export interface ApplicationShellProps {
   readonly children: ReactNode;
   readonly header: ReactNode;
   readonly fitViewport?: boolean;
+  readonly fitCompactViewport?: boolean;
 }
 
-export function ApplicationShell({ children, header, fitViewport = false }: ApplicationShellProps) {
+export function ApplicationShell({ children, header, fitViewport = false, fitCompactViewport = false }: ApplicationShellProps) {
   return (
     <AppShell header={{ height: 40 }}>
       {header}
-      <AppShell.Main className={fitViewport ? styles.viewportMain : undefined}>
-        <Container size="xl" py="xl" className={fitViewport ? styles.viewportContent : undefined}>{children}</Container>
+      <AppShell.Main className={fitViewport ? `${styles.viewportMain} ${fitCompactViewport ? styles.compactMain : ""}` : undefined}>
+        <Container size="xl" py="xl" className={fitViewport ? `${styles.viewportContent} ${fitCompactViewport ? styles.compactContent : ""}` : undefined}>{children}</Container>
       </AppShell.Main>
     </AppShell>
   );
