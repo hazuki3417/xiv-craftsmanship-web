@@ -1,40 +1,84 @@
 "use client";
 
-import { Box, Checkbox, Text, UnstyledButton } from "@mantine/core";
-import { IconArrowDown, IconArrowUp, IconArrowsSort } from "@tabler/icons-react";
+import { ActionIcon, Box, Checkbox, Popover, Stack, Text, UnstyledButton } from "@mantine/core";
+import { IconArrowDown, IconArrowUp, IconArrowsSort, IconFilter } from "@tabler/icons-react";
+import type { ReactNode } from "react";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
 import { CopyIconButton } from "@/ui/CopyIconButton/CopyIconButton";
-import { categoryLabels, type MaterialSort } from "../materialListView";
+import { categoryLabels, categoryOptions, progressLabels, progressOptions, type MaterialListView, type MaterialSort, type MaterialSortField } from "../materialListView";
 import styles from "../procurement.module.css";
 
 interface Props {
   readonly rows: readonly RequiredMaterial[];
   readonly acquired: ReadonlySet<string>;
-  readonly sort: MaterialSort;
+  readonly view: MaterialListView;
   readonly disabled: boolean;
   readonly emptyState: { readonly kind: "error" | "empty"; readonly message: string };
-  readonly onSortChange: (sort: MaterialSort) => void;
+  readonly onViewChange: (view: MaterialListView) => void;
   readonly onToggle: (itemId: string) => void;
 }
 
-function SortHeader({ label, field, sort, disabled, onSortChange }: { readonly label: string; readonly field: "name" | "quantity"; readonly sort: MaterialSort; readonly disabled: boolean; readonly onSortChange: (sort: MaterialSort) => void }) {
+function ColumnFilter<T extends string>({ label, options, labels, selected, disabled, onChange }: {
+  readonly label: string;
+  readonly options: readonly T[];
+  readonly labels: Record<T, string>;
+  readonly selected: readonly T[];
+  readonly disabled: boolean;
+  readonly onChange: (values: readonly T[]) => void;
+}) {
+  const active = selected.length !== options.length;
+  return (
+    <Popover position="bottom-start" shadow="md" trapFocus returnFocus withinPortal>
+      <Popover.Target>
+        <ActionIcon type="button" size={24} variant={active ? "light" : "subtle"} color={active ? "blue" : "gray"} disabled={disabled} aria-label={label + "のフィルター"} aria-pressed={active}>
+          <IconFilter size={14} aria-hidden="true" />
+        </ActionIcon>
+      </Popover.Target>
+      <Popover.Dropdown>
+        <Stack gap="xs" role="group" aria-label={label + "の絞り込み"}>
+          <Text size="xs" fw={500}>{label}</Text>
+          {options.map(option => (
+            <Checkbox key={option} label={labels[option]} checked={selected.includes(option)} disabled={disabled}
+              onChange={event => onChange(event.currentTarget.checked ? [...selected, option] : selected.filter(value => value !== option))} />
+          ))}
+        </Stack>
+      </Popover.Dropdown>
+    </Popover>
+  );
+}
+
+function SortHeader({ label, field, sort, disabled, onSortChange, filter }: {
+  readonly label: string;
+  readonly field: MaterialSortField;
+  readonly sort: MaterialSort;
+  readonly disabled: boolean;
+  readonly onSortChange: (sort: MaterialSort) => void;
+  readonly filter?: ReactNode;
+}) {
   const ascending = sort === `${field}Asc`;
   const descending = sort === `${field}Desc`;
   const Icon = ascending ? IconArrowUp : descending ? IconArrowDown : IconArrowsSort;
-  return <Box role="columnheader" aria-sort={ascending ? "ascending" : descending ? "descending" : "none"} className={field === "quantity" ? styles.quantityHeader : undefined}>
+  const headerClass = field === "quantity" ? styles.quantityHeader : field === "progress" ? styles.checkHeader : field === "category" ? styles.categoryHeader : styles.nameHeader;
+  return <Box role="columnheader" aria-sort={ascending ? "ascending" : descending ? "descending" : "none"} className={headerClass}>
     <UnstyledButton type="button" disabled={disabled} className={styles.sortHeader} onClick={() => onSortChange(ascending ? `${field}Desc` : `${field}Asc`)}>
       <Text component="span" size="xs">{label}</Text><Icon size={14} aria-hidden="true" />
     </UnstyledButton>
+    {filter}
   </Box>;
 }
 
-export function MaterialList({ rows, acquired, sort, disabled, emptyState, onSortChange, onToggle }: Props) {
+export function MaterialList({ rows, acquired, view, disabled, emptyState, onViewChange, onToggle }: Props) {
+  const sortProps = { sort: view.sort, disabled, onSortChange: (sort: MaterialSort) => onViewChange({ ...view, sort }) };
   return <div role="table" aria-label="必要素材一覧">
     <div role="row" className={styles.tableHeader}>
-      <Text role="columnheader" size="xs" c="dimmed" className={styles.checkHeader}><span className={styles.checkHeaderLabel}>調達済み</span></Text>
-      <SortHeader label="アイテム名" field="name" sort={sort} disabled={disabled} onSortChange={onSortChange} />
-      <Text role="columnheader" size="xs" c="dimmed" className={styles.categoryHeader}>カテゴリ</Text>
-      <SortHeader label="必要数量" field="quantity" sort={sort} disabled={disabled} onSortChange={onSortChange} />
+      <SortHeader label="調達済み" field="progress" {...sortProps} filter={
+        <ColumnFilter label="調達状態" options={progressOptions} labels={progressLabels} selected={view.progress} disabled={disabled} onChange={progress => onViewChange({ ...view, progress })} />
+      } />
+      <SortHeader label="アイテム名" field="name" {...sortProps} />
+      <SortHeader label="カテゴリ" field="category" {...sortProps} filter={
+        <ColumnFilter label="カテゴリ" options={categoryOptions} labels={categoryLabels} selected={view.categories} disabled={disabled} onChange={categories => onViewChange({ ...view, categories })} />
+      } />
+      <SortHeader label="必要数量" field="quantity" {...sortProps} />
     </div>
     <div role="rowgroup">
       {rows.length === 0 && (

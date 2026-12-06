@@ -25,30 +25,31 @@
   .progressNotice { grid-column: 2; grid-row: 1; }
   .progressCount { grid-column: 3; }
 }
-.searchControls {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--mantine-spacing-xs);
-}
-.tableHeader, .materialRow {
+.materialRow {
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr) 7rem;
   align-items: center;
   column-gap: var(--mantine-spacing-xs);
 }
 .tableHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "name quantity" "check category";
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
   padding-block: var(--mantine-spacing-xs);
   border-bottom: 1px solid var(--mantine-color-default-border);
 }
-.categoryHeader { display: none; }
-.checkHeaderLabel {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+.checkHeader { grid-area: check; }
+.nameHeader { grid-area: name; }
+.categoryHeader { grid-area: category; }
+.checkHeader, .categoryHeader {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
 }
+.sortHeader span { overflow-wrap: anywhere; }
 .sortHeader {
   display: inline-flex;
   align-items: center;
@@ -60,7 +61,7 @@
 .sortHeader:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 2px; }
 .sortHeader:disabled { color: var(--mantine-color-dimmed); cursor: default; }
 .sortHeader svg { flex-shrink: 0; }
-.quantityHeader { justify-self: end; padding-inline-end: var(--copy-button-space); }
+.quantityHeader { grid-area: quantity; justify-self: end; padding-inline-end: var(--copy-button-space); }
 .materialRow {
   grid-template-areas: "check name quantity" "check category quantity";
   padding-block: var(--mantine-spacing-xs);
@@ -86,12 +87,11 @@
 .category { grid-area: category; overflow-wrap: anywhere; }
 .quantity { grid-area: quantity; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 @media (min-width: 48em) {
-  .searchControls { grid-template-columns: minmax(0, 1fr) auto; }
   .tableHeader, .materialRow {
     grid-template-columns: 4.5rem minmax(0, 1fr) 7rem 9rem;
   }
   .tableHeader {
-    display: grid;
+    grid-template-areas: "check name category quantity";
     padding-block: var(--mantine-spacing-xs);
     border-bottom: 1px solid var(--mantine-color-default-border);
     position: sticky;
@@ -99,8 +99,6 @@
     background: var(--mantine-color-body);
     z-index: 1;
   }
-  .categoryHeader { display: block; }
-  .checkHeaderLabel { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .materialRow { grid-template-areas: "check name category quantity"; }
 }
 @media (min-width: 48em) and (min-height: 30em) {

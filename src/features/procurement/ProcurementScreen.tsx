@@ -52,9 +52,9 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
         <MaterialList
           rows={visible}
           acquired={acquired}
-          sort={view.sort}
+          view={view}
           disabled={unavailable}
-          onSortChange={sort => setView(previous => ({ ...previous, sort }))}
+          onViewChange={setView}
           onToggle={onToggle}
           emptyState={error ? { kind: "error", message: error } : {
             kind: "empty",

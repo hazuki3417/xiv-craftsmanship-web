@@ -17,11 +17,11 @@ describe("selectMaterials", () => {
     expect(result.map(row => row.itemId)).toEqual(selectMaterials(rows, new Set(), initialMaterialListView).map(row => row.itemId));
   });
   it("combines category OR with query and progress AND", () => {
-    const result = selectMaterials(rows, acquired, { ...initialMaterialListView, query: " コバルト ", categories: ["leaf", "crystal"], progress: "pending" });
+    const result = selectMaterials(rows, acquired, { ...initialMaterialListView, query: " コバルト ", categories: ["leaf", "crystal"], progress: ["pending"] });
     expect(result.map(row => row.itemId)).toEqual(["b", "d"]);
   });
   it("filters completed items", () => {
-    expect(selectMaterials(rows, acquired, { ...initialMaterialListView, progress: "done" }).map(row => row.itemId)).toEqual(["a"]);
+    expect(selectMaterials(rows, acquired, { ...initialMaterialListView, progress: ["done"] }).map(row => row.itemId)).toEqual(["a"]);
   });
   it("sorts quantities both ways and stabilizes equal names by item ID", () => {
     const asc = selectMaterials(rows, acquired, { ...initialMaterialListView, sort: "quantityAsc" });
@@ -35,5 +35,23 @@ describe("selectMaterials", () => {
     const desc = selectMaterials(rows, acquired, { ...initialMaterialListView, sort: "nameDesc" });
     expect(asc[0].itemName).toBe(desc[desc.length - 1].itemName);
     expect(desc[0].itemName).toBe(asc[asc.length - 1].itemName);
+  });
+  it("treats zero checked options as zero results, and all checked as all results", () => {
+    expect(selectMaterials(rows, acquired, { ...initialMaterialListView, progress: [] })).toEqual([]);
+    expect(selectMaterials(rows, acquired, { ...initialMaterialListView, categories: [] })).toEqual([]);
+    expect(selectMaterials(rows, acquired, { ...initialMaterialListView, progress: ["pending", "done"] })).toHaveLength(4);
+    expect(selectMaterials(rows, acquired, { ...initialMaterialListView, categories: ["intermediate", "crystal"] }).map(row => row.itemId).sort()).toEqual(["a", "c"]);
+  });
+  it("sorts progress both ways and moves a row only for explicit progress sort", () => {
+    const asc = { ...initialMaterialListView, sort: "progressAsc" } as const;
+    const desc = { ...initialMaterialListView, sort: "progressDesc" } as const;
+    expect(selectMaterials(rows, acquired, asc).at(-1)?.itemId).toBe("a");
+    expect(selectMaterials(rows, acquired, desc)[0].itemId).toBe("a");
+    expect(selectMaterials(rows, new Set(["c"]), asc).at(-1)?.itemId).toBe("c");
+    expect(selectMaterials(rows, new Set(["c"]), initialMaterialListView)).toEqual(selectMaterials(rows, acquired, initialMaterialListView));
+  });
+  it("sorts categories in agreed order both ways with stable ties", () => {
+    expect(selectMaterials(rows, acquired, { ...initialMaterialListView, sort: "categoryAsc" }).map(row => row.itemId)).toEqual(["a", "b", "d", "c"]);
+    expect(selectMaterials(rows, acquired, { ...initialMaterialListView, sort: "categoryDesc" }).map(row => row.itemId)).toEqual(["c", "b", "d", "a"]);
   });
 });
