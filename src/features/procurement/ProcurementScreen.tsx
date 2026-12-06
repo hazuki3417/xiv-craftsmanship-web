@@ -39,7 +39,7 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
           {count === materials.length && <Text size="xs" role="status">すべての品目の調達が完了しました</Text>}
           <MaterialListControls view={view} onChange={setView} visibleCount={visible.length} />
           <ScrollArea type="auto" scrollbars="y" className={styles.list}>
-            {visible.length ? <MaterialList rows={visible} acquired={acquired} onToggle={onToggle} />
+            {visible.length ? <MaterialList rows={visible} acquired={acquired} sort={view.sort} onSortChange={sort => setView(previous => ({ ...previous, sort }))} onToggle={onToggle} />
               : <Stack align="flex-start"><Text c="dimmed">条件に一致する素材がありません</Text><Button variant="subtle" onClick={() => setView(initialMaterialListView)}>条件を解除</Button></Stack>}
           </ScrollArea>
         </>}

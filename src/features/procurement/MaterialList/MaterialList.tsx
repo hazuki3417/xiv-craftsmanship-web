@@ -1,24 +1,37 @@
 "use client";
 
-import { Box, Checkbox, Group, Text } from "@mantine/core";
-import { IconBox, IconDiamond, IconLayersIntersect } from "@tabler/icons-react";
+import { Box, Checkbox, Group, Text, UnstyledButton } from "@mantine/core";
+import { IconArrowDown, IconArrowUp, IconArrowsSort, IconBox, IconDiamond, IconLayersIntersect } from "@tabler/icons-react";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
-import { categoryLabels } from "../materialListView";
+import { categoryLabels, type MaterialSort } from "../materialListView";
 import styles from "../procurement.module.css";
 
 interface Props {
   readonly rows: readonly RequiredMaterial[];
   readonly acquired: ReadonlySet<string>;
+  readonly sort: MaterialSort;
+  readonly onSortChange: (sort: MaterialSort) => void;
   readonly onToggle: (itemId: string) => void;
 }
 
-export function MaterialList({ rows, acquired, onToggle }: Props) {
+function SortHeader({ label, field, sort, onSortChange }: { readonly label: string; readonly field: "name" | "quantity"; readonly sort: MaterialSort; readonly onSortChange: (sort: MaterialSort) => void }) {
+  const ascending = sort === `${field}Asc`;
+  const descending = sort === `${field}Desc`;
+  const Icon = ascending ? IconArrowUp : descending ? IconArrowDown : IconArrowsSort;
+  return <Box role="columnheader" aria-sort={ascending ? "ascending" : descending ? "descending" : "none"} className={field === "quantity" ? styles.quantityHeader : undefined}>
+    <UnstyledButton type="button" className={styles.sortHeader} onClick={() => onSortChange(ascending ? `${field}Desc` : `${field}Asc`)}>
+      <Text component="span" size="xs">{label}</Text><Icon size={14} aria-hidden="true" />
+    </UnstyledButton>
+  </Box>;
+}
+
+export function MaterialList({ rows, acquired, sort, onSortChange, onToggle }: Props) {
   return <div role="table" aria-label="必要素材一覧">
     <div role="row" className={styles.tableHeader}>
-      <Text role="columnheader" size="xs" c="dimmed">調達済み</Text>
-      <Text role="columnheader" size="xs" c="dimmed">アイテム名</Text>
+      <Text role="columnheader" size="xs" c="dimmed" className={styles.checkHeader}><span className={styles.checkHeaderLabel}>調達済み</span></Text>
+      <SortHeader label="アイテム名" field="name" sort={sort} onSortChange={onSortChange} />
       <Text role="columnheader" size="xs" c="dimmed" className={styles.categoryHeader}>カテゴリ</Text>
-      <Text role="columnheader" size="xs" c="dimmed" ta="right">必要数量</Text>
+      <SortHeader label="必要数量" field="quantity" sort={sort} onSortChange={onSortChange} />
     </div>
     {rows.map(row => {
       const done = acquired.has(row.itemId);

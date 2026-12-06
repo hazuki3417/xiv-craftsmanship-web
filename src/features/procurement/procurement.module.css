@@ -11,11 +11,34 @@
 }
 .tableHeader, .materialRow {
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) minmax(3.5rem, auto);
+  grid-template-columns: 2rem minmax(0, 1fr) 5.5rem;
   align-items: center;
   column-gap: var(--mantine-spacing-xs);
 }
-.tableHeader { display: none; }
+.tableHeader {
+  padding-block: var(--mantine-spacing-xs);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+.categoryHeader { display: none; }
+.checkHeaderLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.sortHeader {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mantine-color-text);
+  max-width: 100%;
+}
+.sortHeader:hover { color: var(--mantine-color-blue-light-color); }
+.sortHeader:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 2px; }
+.sortHeader svg { flex-shrink: 0; }
+.quantityHeader { justify-self: end; }
 .materialRow {
   grid-template-areas: "check name quantity" "check category quantity";
   padding-block: var(--mantine-spacing-xs);
@@ -40,7 +63,7 @@
 @media (min-width: 48em) {
   .searchControls { grid-template-columns: minmax(0, 1fr) auto; }
   .tableHeader, .materialRow {
-    grid-template-columns: 4.5rem minmax(0, 1fr) 7rem minmax(5rem, auto);
+    grid-template-columns: 4.5rem minmax(0, 1fr) 7rem 7rem;
   }
   .tableHeader {
     display: grid;
@@ -51,6 +74,8 @@
     background: var(--mantine-color-body);
     z-index: 1;
   }
+  .categoryHeader { display: block; }
+  .checkHeaderLabel { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .materialRow { grid-template-areas: "check name category quantity"; }
   .category { padding-left: 0; }
 }

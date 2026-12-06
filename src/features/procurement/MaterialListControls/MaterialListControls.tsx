@@ -1,9 +1,9 @@
 "use client";
 
-import { Button, Chip, Group, SegmentedControl, Select, Stack, Text, TextInput } from "@mantine/core";
+import { Button, Chip, Group, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import type { ItemCategory } from "@/domain/bom/model";
-import { categoryLabels, initialMaterialListView, type MaterialListView, type MaterialSort, type ProgressFilter } from "../materialListView";
+import { categoryLabels, initialMaterialListView, type MaterialListView, type ProgressFilter } from "../materialListView";
 import styles from "../procurement.module.css";
 
 interface Props {
@@ -11,11 +11,6 @@ interface Props {
   readonly onChange: (view: MaterialListView) => void;
   readonly visibleCount: number;
 }
-
-const sorts = [
-  { value: "nameAsc", label: "名称昇順" }, { value: "nameDesc", label: "名称降順" },
-  { value: "quantityAsc", label: "必要数量昇順" }, { value: "quantityDesc", label: "必要数量降順" },
-];
 
 export function MaterialListControls({ view, onChange, visibleCount }: Props) {
   const dirty = view.query !== "" || view.progress !== "all" || view.categories.length > 0 || view.sort !== "nameAsc";
@@ -33,8 +28,6 @@ export function MaterialListControls({ view, onChange, visibleCount }: Props) {
           {(Object.keys(categoryLabels) as ItemCategory[]).map(category => <Chip key={category} value={category} size="xs">{categoryLabels[category]}</Chip>)}
         </Chip.Group>
       </Group>
-      <Select size="xs" aria-label="並び替え" data={sorts} value={view.sort} allowDeselect={false}
-        onChange={value => { if (value) onChange({ ...view, sort: value as MaterialSort }); }} />
     </Group>
     <Group justify="space-between">
       <Text size="xs" c="dimmed">{visibleCount} 品目を表示</Text>

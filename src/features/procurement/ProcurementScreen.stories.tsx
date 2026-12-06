@@ -72,3 +72,31 @@ export const FiltersAndCheck: Story = {
     await expect(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })).toBeChecked();
   },
 };
+
+export const SortByColumn: Story = {
+  tags: ["interaction"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = within(canvas.getByRole("table", { name: "必要素材一覧" }));
+    const nameHeader = table.getByRole("columnheader", { name: "アイテム名" });
+    const quantityHeader = table.getByRole("columnheader", { name: "必要数量" });
+    const nameButton = within(nameHeader).getByRole("button");
+    const quantityButton = within(quantityHeader).getByRole("button");
+    const quantities = () => table.getAllByRole("row").slice(1).map(row => Number(within(row).getAllByRole("cell").at(-1)?.textContent?.replaceAll(",", "")));
+    await expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
+    await userEvent.click(nameButton);
+    await expect(nameHeader).toHaveAttribute("aria-sort", "descending");
+    await userEvent.click(quantityButton);
+    await expect(quantityHeader).toHaveAttribute("aria-sort", "ascending");
+    await expect(nameHeader).toHaveAttribute("aria-sort", "none");
+    await expect(quantities()).toEqual([6, 6, 12, 12, 18, 24, 24, 1200, 9999]);
+    await userEvent.click(quantityButton);
+    await expect(quantityHeader).toHaveAttribute("aria-sort", "descending");
+    await expect(quantities()).toEqual([9999, 1200, 24, 24, 18, 12, 12, 6, 6]);
+    await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
+    await expect(quantities()).toEqual([9999, 1200, 24, 24, 18, 12, 12, 6, 6]);
+    await userEvent.click(nameButton);
+    await expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
+    await expect(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })).toBeChecked();
+  },
+};
