@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ActionIcon, Checkbox, CloseButton, Group, MultiSelect, Paper, Progress, ScrollArea, Stack, Text, TextInput, Title, Tooltip, UnstyledButton } from "@mantine/core";
-import { IconArrowDown, IconArrowUp, IconArrowsSort, IconCircleCheck, IconInfoCircle, IconRotateCounterclockwise, IconSearch } from "@tabler/icons-react";
+import { IconArrowDown, IconArrowUp, IconArrowsSort, IconCircleCheck, IconInfoCircle, IconRotate, IconSearch } from "@tabler/icons-react";
 import { CopyIconButton } from "@/ui/CopyIconButton/CopyIconButton";
 import { type CraftingRow, type CraftingSortField, initialCraftingListView, nextCraftingSort, progressLabels, progressOptions, roleLabels, roleOptions, selectCraftingRows } from "./craftingListView";
 import styles from "./crafting.module.css";
@@ -60,7 +60,7 @@ export function CraftingScreen({ rows, completedRecipeIds, hasRegisteredProducts
             <div role="columnheader" aria-label="製作済み" className={styles.check}>
               <Tooltip label="ソート順をリセット" events={{ hover: true, focus: true, touch: false }}>
                 <ActionIcon variant="subtle" color="gray" size={24} type="button" aria-label="ソート順をリセット" disabled={disabled || isInitialSort} onClick={() => setView(previous => ({ ...previous, sorts: initialCraftingListView.sorts }))}>
-                  <IconRotateCounterclockwise size={16} aria-hidden />
+                  <IconRotate size={16} aria-hidden />
                 </ActionIcon>
               </Tooltip>
             </div>
