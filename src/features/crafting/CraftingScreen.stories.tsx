@@ -19,7 +19,7 @@ function Prototype({ onToggle, ...args }: CraftingScreenProps) {
   const [completed, setCompleted] = useState(args.completedRecipeIds);
   const [notice, setNotice] = useState(args.resetNotice);
   return <ApplicationShell header={<ApplicationHeader />} fitViewport>
-    <Stack gap="xl" style={{ flex: 1, minHeight: 0 }}>
+    <Stack gap="sm" style={{ flex: 1, minHeight: 0 }}>
       <Group style={{ flexShrink: 0 }}><SegmentedControl aria-label="画面を選択" value="crafting" data={[{ value: "planning", label: "計画", disabled: true }, { value: "materials", label: "調達", disabled: true }, { value: "crafting", label: "製作" }]} /></Group>
       <CraftingScreen {...args} completedRecipeIds={completed} resetNotice={notice} onToggle={id => {
         setCompleted(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]);

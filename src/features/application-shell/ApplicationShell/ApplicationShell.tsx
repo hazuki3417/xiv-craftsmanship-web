@@ -15,7 +15,7 @@ export function ApplicationShell({ children, header, fitViewport = false }: Appl
     <AppShell header={{ height: 40 }}>
       {header}
       <AppShell.Main className={fitViewport ? styles.viewportMain : undefined}>
-        <Container size="xl" py="xl" className={fitViewport ? styles.viewportContent : undefined}>{children}</Container>
+        <Container size="xl" py="md" className={fitViewport ? styles.viewportContent : undefined}>{children}</Container>
       </AppShell.Main>
     </AppShell>
   );

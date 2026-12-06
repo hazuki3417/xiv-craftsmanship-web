@@ -22,7 +22,7 @@ function Prototype({ onToggle, ...args }: ProcurementScreenProps) {
   const [acquired, setAcquired] = useState(args.acquiredItemIds);
   const [notice, setNotice] = useState(args.resetNotice);
   return <ApplicationShell header={<ApplicationHeader />} fitViewport>
-    <Stack gap="xl" style={{ flex: 1, minHeight: 0 }}>
+    <Stack gap="sm" style={{ flex: 1, minHeight: 0 }}>
       <Group style={{ flexShrink: 0 }}>
         <SegmentedControl aria-label="画面を選択" value="materials" data={[
           { value: "planning", label: "計画", disabled: true },

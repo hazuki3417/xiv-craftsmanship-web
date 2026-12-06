@@ -66,7 +66,7 @@ export function WorkspaceView({ workspace, search, initialScreen = "planning" }:
   const showError = error && (screen === "planning" || error !== workspace.calculationError);
   return (
     <ApplicationShell header={<ApplicationHeader />} fitViewport={fitViewport}>
-      <Stack gap="xl" className={fitViewport ? styles.workspace : undefined}>
+      <Stack gap="sm" className={fitViewport ? styles.workspace : undefined}>
         {status === "restoring" && (
           <Group role="status"><Loader size="sm" /><Text>製作計画を復元しています…</Text></Group>
         )}
