@@ -103,6 +103,11 @@ export const SortByColumn: Story = {
     await expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
     await userEvent.click(nameButton);
     await expect(nameHeader).toHaveAttribute("aria-sort", "descending");
+    await userEvent.click(nameButton);
+    await expect(nameHeader).toHaveAttribute("aria-sort", "none");
+    await expect(quantities()).toEqual(materials.map(row => row.quantity));
+    await userEvent.click(nameButton);
+    await expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
     await userEvent.click(quantityButton);
     await expect(quantityHeader).toHaveAttribute("aria-sort", "ascending");
     await expect(nameHeader).toHaveAttribute("aria-sort", "none");
@@ -112,6 +117,11 @@ export const SortByColumn: Story = {
     await expect(quantities()).toEqual([9999, 1200, 24, 24, 18, 12, 12, 6, 6]);
     await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
     await expect(quantities()).toEqual([9999, 1200, 24, 24, 18, 12, 12, 6, 6]);
+    await userEvent.click(quantityButton);
+    await expect(quantityHeader).toHaveAttribute("aria-sort", "none");
+    await expect(quantities()).toEqual(materials.map(row => row.quantity));
+    await userEvent.click(quantityButton);
+    await expect(quantityHeader).toHaveAttribute("aria-sort", "ascending");
     await userEvent.click(nameButton);
     await expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
     await expect(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })).toBeChecked();
@@ -235,5 +245,10 @@ export const SortByCategory: Story = {
     await expect(names()).toEqual(before);
     await userEvent.click(category);
     await expect(categories()).toEqual(["クリスタル", "クリスタル", "クリスタル", "末端素材", "末端素材", "末端素材", "末端素材", "中間素材", "中間素材"]);
+    await userEvent.click(category);
+    await expect(table.getByRole("columnheader", { name: "カテゴリ" })).toHaveAttribute("aria-sort", "none");
+    await expect(names()).toEqual(materials.map(row => row.itemName));
+    await userEvent.click(category);
+    await expect(table.getByRole("columnheader", { name: "カテゴリ" })).toHaveAttribute("aria-sort", "ascending");
   },
 };

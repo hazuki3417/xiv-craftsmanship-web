@@ -4,7 +4,7 @@ import { Box, Checkbox, ScrollArea, Text, UnstyledButton } from "@mantine/core";
 import { IconArrowDown, IconArrowUp, IconArrowsSort } from "@tabler/icons-react";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
 import { CopyIconButton } from "@/ui/CopyIconButton/CopyIconButton";
-import { categoryLabels, type MaterialListView, type MaterialSort, type MaterialSortField } from "../materialListView";
+import { categoryLabels, nextMaterialSort, type MaterialListView, type MaterialSort, type MaterialSortField } from "../materialListView";
 import styles from "../procurement.module.css";
 
 interface Props {
@@ -29,7 +29,7 @@ function SortHeader({ label, field, sort, disabled, onSortChange }: {
   const Icon = ascending ? IconArrowUp : descending ? IconArrowDown : IconArrowsSort;
   const headerClass = field === "quantity" ? styles.quantityHeader : field === "category" ? styles.categoryHeader : styles.nameHeader;
   return <Box role="columnheader" aria-sort={ascending ? "ascending" : descending ? "descending" : "none"} className={headerClass}>
-    <UnstyledButton type="button" disabled={disabled} className={styles.sortHeader} onClick={() => onSortChange(ascending ? `${field}Desc` : `${field}Asc`)}>
+    <UnstyledButton type="button" disabled={disabled} className={styles.sortHeader} onClick={() => onSortChange(nextMaterialSort(sort, field))}>
       <Text component="span" size="xs">{label}</Text><Icon size={14} aria-hidden="true" />
     </UnstyledButton>
   </Box>;

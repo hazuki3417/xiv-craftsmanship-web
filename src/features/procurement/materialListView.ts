@@ -3,7 +3,13 @@ import type { ItemCategory } from "@/domain/bom/model";
 
 export type ProgressFilter = "pending" | "done";
 export type MaterialSortField = "name" | "category" | "quantity";
-export type MaterialSort = `${MaterialSortField}${"Asc" | "Desc"}`;
+export type MaterialSort = "none" | `${MaterialSortField}${"Asc" | "Desc"}`;
+
+export function nextMaterialSort(sort: MaterialSort, field: MaterialSortField): MaterialSort {
+  if (sort === `${field}Asc`) return `${field}Desc`;
+  if (sort === `${field}Desc`) return "none";
+  return `${field}Asc`;
+}
 export interface MaterialListView {
   readonly query: string;
   readonly progress: readonly ProgressFilter[];
@@ -29,11 +35,13 @@ const collator = new Intl.Collator("ja");
 export function selectMaterials(rows: readonly RequiredMaterial[], acquired: ReadonlySet<string>, view: MaterialListView): RequiredMaterial[] {
   const query = view.query.trim();
   const compareName = (a: RequiredMaterial, b: RequiredMaterial) => collator.compare(a.itemName, b.itemName);
-  return rows.filter(row =>
+  const filtered = rows.filter(row =>
     row.itemName.includes(query) &&
     view.categories.includes(row.category) &&
     view.progress.includes(acquired.has(row.itemId) ? "done" : "pending"),
-  ).sort((a, b) => {
+  );
+  if (view.sort === "none") return filtered;
+  return filtered.sort((a, b) => {
     const primary = view.sort.startsWith("name") ? compareName(a, b)
       : view.sort.startsWith("quantity") ? a.quantity - b.quantity
       : categoryOptions.indexOf(a.category) - categoryOptions.indexOf(b.category);
