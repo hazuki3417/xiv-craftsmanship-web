@@ -75,10 +75,10 @@ export function WorkspaceView({ workspace, search, initialScreen = "planning" }:
             {showError && (
               <Alert color="red" title="処理を完了できませんでした" role="alert">{error}</Alert>
             )}
-            <div role="region" aria-label="計画画面" hidden={screen !== "planning"} className={styles.screenContent}>
+            <section aria-label="計画画面" hidden={screen !== "planning"} className={styles.screenContent}>
               <CraftPlanningScreen workspace={workspace} visible={screen === "planning"} search={search} />
-            </div>
-            <div role="region" aria-label="調達画面" hidden={screen !== "materials"} className={styles.screenContent}>
+            </section>
+            <section aria-label="調達画面" hidden={screen !== "materials"} className={styles.screenContent}>
               <ProcurementScreen
                 materials={procurement.materials}
                 acquiredItemIds={workspace.state.acquiredItemIds}
@@ -90,7 +90,7 @@ export function WorkspaceView({ workspace, search, initialScreen = "planning" }:
                   if (!procurement.error) workspace.dispatch({ type: "toggleAcquired", itemId, availableItemIds: procurement.materials.map(row => row.itemId) });
                 }}
               />
-            </div>
+            </section>
           </>
         )}
       </Stack>

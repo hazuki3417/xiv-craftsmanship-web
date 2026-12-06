@@ -39,17 +39,23 @@ function SortHeader({ label, field, sort, disabled, onSortChange }: {
 
 export function MaterialList({ rows, viewportRef, acquired, view, disabled, emptyState, onViewChange, onToggle }: Props) {
   const sortProps = { sort: view.sort, disabled, onSortChange: (sort: MaterialSort) => onViewChange({ ...view, sort }) };
-  return <div role="table" aria-label="必要素材一覧" className={styles.list}>
-    <div role="row" className={styles.tableHeader}>
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout.
+    <div role="table" aria-label="必要素材一覧" className={styles.list}>
+    {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}
+    <div role="row" tabIndex={-1} className={styles.tableHeader}>
       <Box role="columnheader" aria-label="調達済み" className={styles.checkHeader} />
       <SortHeader label="アイテム名" field="name" {...sortProps} />
       <SortHeader label="カテゴリ" field="category" {...sortProps} />
       <SortHeader label="必要数量" field="quantity" {...sortProps} />
     </div>
     <ScrollArea type="auto" scrollbars="y" scrollbarSize="var(--procurement-scrollbar-size)" offsetScrollbars="y" viewportRef={viewportRef} viewportProps={{ role: "region", "aria-label": "必要素材のスクロール領域", tabIndex: 0 }} className={styles.listBody}>
+    {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}
     <div role="rowgroup">
       {rows.length === 0 && (
-        <div role="row">
+        // biome-ignore lint/a11y/useSemanticElements: Grid table row maintains the same layout in the empty state.
+        <div role="row" tabIndex={-1}>
+          {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}
           <div role="cell" aria-colspan={4} className={styles.emptyRow}>
             <Text size="sm" ta="center" c={emptyState.kind === "error" ? "red" : "dimmed"} role={emptyState.kind === "error" ? "alert" : "status"}>
               {emptyState.message}
@@ -59,20 +65,24 @@ export function MaterialList({ rows, viewportRef, acquired, view, disabled, empt
       )}
     {rows.map(row => {
       const done = acquired.has(row.itemId);
-      return <div role="row" key={row.itemId} className={styles.materialRow}>
-        <Box role="cell"><Checkbox aria-label={row.itemName + "を調達済みにする"} checked={done} disabled={disabled} onChange={() => onToggle(row.itemId)} /></Box>
+      return (
+      // biome-ignore lint/a11y/useSemanticElements: Grid row supports the responsive two-line compact layout.
+      <div role="row" tabIndex={-1} key={row.itemId} className={styles.materialRow}>
+        <Box role="cell"><Checkbox aria-label={`${row.itemName}を調達済みにする`} checked={done} disabled={disabled} onChange={() => onToggle(row.itemId)} /></Box>
+        {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}
         <div role="cell" className={styles.itemName}>
           <Text c={done ? "dimmed" : undefined} className={styles.copyValue}>{row.itemName}</Text>
-          <CopyIconButton value={row.itemName} label={row.itemName + "のアイテム名をコピー"} disabled={disabled} />
+          <CopyIconButton value={row.itemName} label={`${row.itemName}のアイテム名をコピー`} disabled={disabled} />
         </div>
         <Text role="cell" size="xs" c="dimmed" className={styles.category}>{categoryLabels[row.category]}</Text>
+        {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}
         <div role="cell" className={styles.quantity}>
           <Text ta="right" c={done ? "dimmed" : undefined} className={styles.copyValue}>{row.quantity.toLocaleString("ja-JP")}</Text>
-          <CopyIconButton value={String(row.quantity)} label={row.itemName + "の必要数量をコピー"} disabled={disabled} />
+          <CopyIconButton value={String(row.quantity)} label={`${row.itemName}の必要数量をコピー`} disabled={disabled} />
         </div>
-      </div>;
+      </div>);
     })}
     </div>
     </ScrollArea>
-  </div>;
+  </div>);
 }

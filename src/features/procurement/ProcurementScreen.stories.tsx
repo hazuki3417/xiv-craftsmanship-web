@@ -46,13 +46,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-// Candidate visuals remain outside VRT until the design is approved.
-export const Default: Story = { tags: ["visual"] };
-export const EmptyPlan: Story = { tags: ["visual"], args: { materials: [], acquiredItemIds: [], hasRegisteredProducts: false } };
-export const AllDone: Story = { tags: ["visual"], args: { acquiredItemIds: materials.map(row => row.itemId) } };
-export const ResetNotice: Story = { tags: ["visual"], args: { acquiredItemIds: [], resetNotice: true } };
-export const Error: Story = { tags: ["visual"], args: { error: "素材データに不整合があります。", materials: [], acquiredItemIds: [] } };
-export const ManyMaterials: Story = { tags: ["visual"], args: { materials: Array.from({ length: 80 }, (_, index) => ({ ...materials[index % materials.length], itemId: "item-" + index, itemName: "素材 " + String(index + 1).padStart(2, "0") })), acquiredItemIds: [] } };
+// Approved screen states are captured by VRT; interaction stories remain separate.
+export const Default: Story = { tags: ["visual", "vrt"] };
+export const EmptyPlan: Story = { tags: ["visual", "vrt"], args: { materials: [], acquiredItemIds: [], hasRegisteredProducts: false } };
+export const AllDone: Story = { tags: ["visual", "vrt"], args: { acquiredItemIds: materials.map(row => row.itemId) } };
+export const ResetNotice: Story = { tags: ["visual", "vrt"], args: { acquiredItemIds: [], resetNotice: true } };
+export const CalculationError: Story = { tags: ["visual", "vrt"], args: { error: "素材データに不整合があります。", materials: [], acquiredItemIds: [] } };
+export const ManyMaterials: Story = { tags: ["visual", "vrt"], args: { materials: Array.from({ length: 80 }, (_, index) => ({ ...materials[index % materials.length], itemId: `item-${index}`, itemName: `素材 ${String(index + 1).padStart(2, "0")}` })), acquiredItemIds: [] } };
 export const FiltersAndCheck: Story = {
   tags: ["interaction"],
   play: async ({ canvasElement, args }) => {
@@ -61,7 +61,7 @@ export const FiltersAndCheck: Story = {
     const categories = within(canvas.getByRole("group", { name: "カテゴリの絞り込み" }));
     const progress = within(canvas.getByRole("group", { name: "調達状態の絞り込み" }));
     const toggleFilter = async (group: ReturnType<typeof within>, label: string) => {
-      await userEvent.click(group.getByRole("checkbox", { name: label, exact: true }));
+      await userEvent.click(group.getByRole("checkbox", { name: label }));
     };
     for (const checkbox of [...categories.getAllByRole("checkbox"), ...progress.getAllByRole("checkbox")]) {
       await expect(checkbox).toBeChecked();
@@ -95,8 +95,8 @@ export const SortByColumn: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const table = within(canvas.getByRole("table", { name: "必要素材一覧" }));
-    const nameHeader = table.getByRole("columnheader", { name: "アイテム名", exact: true });
-    const quantityHeader = table.getByRole("columnheader", { name: "必要数量", exact: true });
+    const nameHeader = table.getByRole("columnheader", { name: "アイテム名" });
+    const quantityHeader = table.getByRole("columnheader", { name: "必要数量" });
     const nameButton = within(nameHeader).getByRole("button");
     const quantityButton = within(quantityHeader).getByRole("button");
     const quantities = () => table.getAllByRole("row").slice(1).map(row => Number(within(row).getAllByRole("cell").at(-1)?.textContent?.replaceAll(",", "")));
@@ -142,14 +142,14 @@ export const EmptyPlanInteraction: Story = {
     await expect(canvas.getByRole("button", { name: "必要数量" })).toBeDisabled();
     await expect(within(canvas.getByRole("group", { name: "カテゴリの絞り込み" })).getByRole("checkbox", { name: "中間素材" })).toBeDisabled();
     await expect(within(canvas.getByRole("group", { name: "調達状態の絞り込み" })).getByRole("checkbox", { name: "未調達" })).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "カテゴリ", exact: true })).toBeDisabled();
-    await expect(canvas.queryByRole("button", { name: "調達済み", exact: true })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "カテゴリ" })).toBeDisabled();
+    await expect(canvas.queryByRole("button", { name: "調達済み" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("table")).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "計画へ戻る" })).not.toBeInTheDocument();
   },
 };
 export const ErrorInteraction: Story = {
-  tags: ["interaction"], args: Error.args,
+  tags: ["interaction"], args: CalculationError.args,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(canvas.getByRole("heading", { name: "必要素材" })).toBeVisible();
@@ -163,8 +163,8 @@ export const ErrorInteraction: Story = {
     await expect(canvas.getByRole("button", { name: "必要数量" })).toBeDisabled();
     await expect(within(canvas.getByRole("group", { name: "カテゴリの絞り込み" })).getByRole("checkbox", { name: "中間素材" })).toBeDisabled();
     await expect(within(canvas.getByRole("group", { name: "調達状態の絞り込み" })).getByRole("checkbox", { name: "未調達" })).toBeDisabled();
-    await expect(canvas.getByRole("button", { name: "カテゴリ", exact: true })).toBeDisabled();
-    await expect(canvas.queryByRole("button", { name: "調達済み", exact: true })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("button", { name: "カテゴリ" })).toBeDisabled();
+    await expect(canvas.queryByRole("button", { name: "調達済み" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("table")).toBeVisible();
     const table = within(canvas.getByRole("table"));
     await expect(table.getByRole("alert")).toBeVisible();
@@ -234,10 +234,10 @@ export const SortByCategory: Story = {
   tags: ["interaction"],
   play: async ({ canvasElement }) => {
     const table = within(within(canvasElement).getByRole("table"));
-    const category = table.getByRole("button", { name: "カテゴリ", exact: true });
+    const category = table.getByRole("button", { name: "カテゴリ" });
     const categories = () => table.getAllByRole("row").slice(1).map(row => within(row).getAllByRole("cell")[2].textContent);
     const names = () => table.getAllByRole("row").slice(1).map(row => within(row).getAllByRole("cell")[1].textContent);
-    await expect(table.queryByRole("button", { name: "調達済み", exact: true })).not.toBeInTheDocument();
+    await expect(table.queryByRole("button", { name: "調達済み" })).not.toBeInTheDocument();
     await userEvent.click(category);
     await expect(categories()).toEqual(["中間素材", "中間素材", "末端素材", "末端素材", "末端素材", "末端素材", "クリスタル", "クリスタル", "クリスタル"]);
     const before = names();

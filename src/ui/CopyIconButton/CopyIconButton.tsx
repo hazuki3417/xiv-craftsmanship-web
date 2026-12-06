@@ -21,7 +21,7 @@ export function CopyIconButton({ value, label, disabled }: CopyIconButtonProps) 
           size={24}
           style={{ flexShrink: 0 }}
           disabled={disabled}
-          aria-label={copied ? label + "（コピー済み）" : label}
+          aria-label={copied ? `${label}（コピー済み）` : label}
           onClick={copy}
         >
           {copied ? <IconCheck size={14} aria-hidden="true" /> : <IconCopy size={14} aria-hidden="true" />}

@@ -31,7 +31,7 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
   const progress = total > 0 ? completed / total * 100 : 0;
   return <Paper className={styles.panel}>
     <Stack className={styles.content}>
-      <div className={styles.progressHeader} role="group" aria-label="調達状況">
+      <fieldset className={styles.progressHeader} aria-label="調達状況">
         <Title order={2} size="h4" className={styles.progressTitle}>必要素材</Title>
         {!unavailable && completed === total ? (
           <Group className={styles.progressNotice} gap="xs" wrap="nowrap" align="center" c="green" role="status">
@@ -45,7 +45,7 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
           </Group>
         ) : null}
         <Text className={styles.progressCount} size="xs" role="status">調達済み {error ? "-" : completed} / {error ? "-" : total} 品目</Text>
-      </div>
+      </fieldset>
       {error ? <Progress.Root size="sm" role="progressbar" aria-label="調達進捗" aria-valuetext="算出できません" />
         : <Progress value={progress} aria-label="調達進捗" size="sm" />}
       <MaterialListControls view={view} onChange={setView} disabled={unavailable} />

@@ -141,7 +141,7 @@ export const ProcurementInteraction: Story = {
     const selectScreen = async (name: string) => { await userEvent.click(canvas.getByText(name, { exact: true })); };
     const materialQuantity = (name: string) => {
       const table = within(canvas.getByRole("table", { name: "必要素材一覧" }));
-      const row = table.getByRole("checkbox", { name: name + "を調達済みにする" }).closest('[role="row"]') as HTMLElement;
+      const row = table.getByRole("checkbox", { name: `${name}を調達済みにする` }).closest('[role="row"]') as HTMLElement;
       return within(row).getAllByRole("cell").at(-1);
     };
     await selectScreen("調達");
@@ -152,7 +152,7 @@ export const ProcurementInteraction: Story = {
     await expect(canvas.getByText("調達済み 1 / 2 品目")).toBeVisible();
     const searchInput = canvas.getByRole("textbox", { name: "素材名検索" });
     await userEvent.type(searchInput, "コバルト鉱");
-    await userEvent.click(canvas.getByRole("button", { name: "必要数量", exact: true }));
+    await userEvent.click(canvas.getByRole("button", { name: "必要数量" }));
     await selectScreen("製作");
     await selectScreen("調達");
     await expect(searchInput).toHaveValue("コバルト鉱");
