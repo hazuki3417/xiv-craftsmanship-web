@@ -14,7 +14,7 @@
 .list { min-width: 0; }
 .header, .row {
   display: grid;
-  grid-template-columns: 1.5rem 2.25rem minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: 1.5rem 2.25rem minmax(4.875rem, 1fr) minmax(4.875rem, 1fr);
   grid-template-areas: "check stage name name" "check stage job level" "check stage rounds output";
   gap: var(--mantine-spacing-xs);
   align-items: center;
@@ -35,6 +35,8 @@
 .header .rounds, .header .output { justify-content: flex-end; }
 .sortHeader { display: inline-flex; align-items: center; gap: 3px; max-width: 100%; color: var(--mantine-color-text); }
 .sortHeader span { overflow-wrap: anywhere; }
+.header .rounds .sortHeader, .header .output .sortHeader { flex-shrink: 0; white-space: nowrap; }
+.header .rounds .sortHeader span, .header .output .sortHeader span { overflow-wrap: normal; flex-shrink: 0; }
 .sortHeader svg { flex-shrink: 0; }
 .sortHeader:disabled { color: var(--mantine-color-dimmed); cursor: default; }
 .sortHeader:not(:disabled):hover { color: var(--mantine-color-blue-light-color); }
@@ -44,7 +46,7 @@
   .progressHeader { grid-template-columns: auto minmax(0, 1fr) auto; }
   .notice { grid-area: 1 / 2; }
   .count { grid-area: 1 / 3; }
-  .header, .row { grid-template-columns: 2rem 3.5rem minmax(0, 1fr) 5rem 3rem 6.5rem 6.5rem; grid-template-areas: "check stage name job level rounds output"; }
+  .header, .row { grid-template-columns: 2rem 3.5rem minmax(0, 1fr) 5rem 3rem 8.5rem 8.5rem; grid-template-areas: "check stage name job level rounds output"; }
   .header .rounds, .header .output { padding-inline-end: var(--copy-space); }
   .level { text-align: right; }
 }
