@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader";
 import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell";
-import { type CraftingRow } from "./craftingListView";
+import type { CraftingRow } from "./craftingListView";
 import { CraftingScreen, type CraftingScreenProps } from "./CraftingScreen";
 
 const rows: CraftingRow[] = [

@@ -58,7 +58,7 @@ export function CraftingScreen({ rows, completedRecipeIds, hasRegisteredProducts
           {/* biome-ignore lint/a11y/useSemanticElements: Responsive grid table row. */}
           <div role="row" tabIndex={-1} className={styles.header}>
             {/* biome-ignore lint/a11y/useSemanticElements: Responsive grid column header contains the sort reset action. */}
-            <div role="columnheader" aria-label="製作済み" className={styles.check}>
+            <div role="columnheader" tabIndex={-1} aria-label="製作済み" className={styles.check}>
               <ActionIcon variant="subtle" color="gray" size={24} type="button" aria-label="ソート順をリセット" disabled={disabled || isInitialSort} onClick={() => setView(previous => ({ ...previous, sorts: initialCraftingListView.sorts }))}>
                 <IconRotate size={16} aria-hidden />
               </ActionIcon>
@@ -69,7 +69,7 @@ export function CraftingScreen({ rows, completedRecipeIds, hasRegisteredProducts
               const Icon = direction === "asc" ? IconArrowUp : direction === "desc" ? IconArrowDown : IconArrowsSort;
               return (
                 // biome-ignore lint/a11y/useSemanticElements: CSS grid column header matches compact body layout.
-                <div key={column.field} role="columnheader" className={styles[column.field]} aria-sort={index === 0 ? direction === "asc" ? "ascending" : "descending" : "none"}>
+                <div key={column.field} role="columnheader" tabIndex={-1} className={styles[column.field]} aria-sort={index === 0 ? direction === "asc" ? "ascending" : "descending" : "none"}>
                   <UnstyledButton className={styles.sortHeader} disabled={disabled} aria-label={column.label} aria-description={index >= 0 ? `優先順位 ${index + 1}、${direction === "asc" ? "昇順" : "降順"}` : "指定なし"} onClick={() => setView(previous => ({ ...previous, sorts: nextCraftingSort(previous.sorts, column.field) }))}>
                     <Text component="span" size="xs">{column.label}</Text><Icon size={14} aria-hidden />
                     {index >= 0 && <Text component="span" size="xs" c="dimmed" aria-hidden>{index + 1}</Text>}
