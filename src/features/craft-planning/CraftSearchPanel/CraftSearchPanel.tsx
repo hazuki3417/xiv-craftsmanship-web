@@ -155,8 +155,8 @@ export function CraftSearchPanelView({ query, result, registeredRecipeIds = [], 
             </Combobox.Options>
             {result.status === "success" && result.hasMore && (
               <>
-                <Divider my="xs" />
-                <Text size="xs" c="dimmed" ta="center" role="status">検索結果の一部を表示しています</Text>
+                <Divider mt="xs" />
+                <Text py="xs" size="xs" c="dimmed" ta="center" role="status">検索結果の一部を表示しています</Text>
               </>
             )}
           </Combobox.Dropdown>
