@@ -2,6 +2,8 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { Alert, Button, Group, Loader, SegmentedControl, Stack, Text } from "@mantine/core";
+import { CraftingScreen } from "@/features/crafting/CraftingScreen";
+import { projectCrafting } from "./craftingProjection";
 import { ProcurementScreen } from "@/features/procurement/ProcurementScreen";
 import { projectProcurement } from "./procurementProjection";
 import { CraftPlanningScreen } from "@/features/craft-planning/CraftPlanningScreen";
@@ -21,10 +23,20 @@ export function WorkspaceView({ workspace, search, initialScreen = "planning" }:
   const { status, error } = workspace;
   const procurementViewport = useRef<HTMLDivElement>(null);
   const procurementScroll = useRef({ list: 0, document: 0 });
+  const craftingViewport = useRef<HTMLDivElement>(null);
+  const craftingScroll = useRef({ list: 0, document: 0 });
   const boundedQuery = "(min-width: 48em) and (min-height: 30em)";
-  const fitViewport = status === "ready" && screen !== "crafting";
+  const fitViewport = status === "ready";
   const procurement = projectProcurement(workspace.plans, workspace.state.registered.length);
+  const crafting = projectCrafting(workspace.plans, workspace.state.registered.length, workspace.recipes);
   const changeScreen = (next: string) => {
+    if (screen === "crafting" && next !== screen) {
+      if (window.matchMedia(boundedQuery).matches) {
+        craftingScroll.current.list = craftingViewport.current?.scrollTop ?? 0;
+      } else {
+        craftingScroll.current.document = window.scrollY;
+      }
+    }
     if (screen === "materials" && next !== screen) {
       if (window.matchMedia(boundedQuery).matches) {
         procurementScroll.current.list = procurementViewport.current?.scrollTop ?? 0;
@@ -35,14 +47,23 @@ export function WorkspaceView({ workspace, search, initialScreen = "planning" }:
     setScreen(next);
   };
   useLayoutEffect(() => {
-    if (status !== "ready" || screen !== "materials") return;
+    if (status !== "ready") return;
+    if (screen === "crafting") {
+      if (window.matchMedia(boundedQuery).matches) {
+        craftingViewport.current?.scrollTo({ top: craftingScroll.current.list });
+      } else {
+        window.scrollTo({ top: craftingScroll.current.document });
+      }
+      return;
+    }
+    if (screen !== "materials") return;
     if (window.matchMedia(boundedQuery).matches) {
       procurementViewport.current?.scrollTo({ top: procurementScroll.current.list });
     } else {
       window.scrollTo({ top: procurementScroll.current.document });
     }
   }, [screen, status]);
-  const showError = error && (screen !== "materials" || error !== workspace.calculationError);
+  const showError = error && (screen === "planning" || error !== workspace.calculationError);
   return (
     <ApplicationShell header={<ApplicationHeader />} fitViewport={fitViewport}>
       <Stack gap="xl" className={fitViewport ? styles.workspace : undefined}>
@@ -88,6 +109,19 @@ export function WorkspaceView({ workspace, search, initialScreen = "planning" }:
                 viewportRef={procurementViewport}
                 onToggle={itemId => {
                   if (!procurement.error) workspace.dispatch({ type: "toggleAcquired", itemId, availableItemIds: procurement.materials.map(row => row.itemId) });
+                }}
+              />
+            </section>
+            <section aria-label="製作画面" hidden={screen !== "crafting"} className={styles.screenContent}>
+              <CraftingScreen
+                rows={crafting.rows}
+                completedRecipeIds={workspace.state.completedRecipeIds}
+                hasRegisteredProducts={workspace.state.registered.length > 0}
+                resetNotice={workspace.craftingResetNotice}
+                error={crafting.error}
+                viewportRef={craftingViewport}
+                onToggle={recipeId => {
+                  if (!crafting.error) workspace.dispatch({ type: "toggleCompleted", recipeId, availableRecipeIds: crafting.rows.map(row => row.recipeId) });
                 }}
               />
             </section>

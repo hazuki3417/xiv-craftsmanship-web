@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import { ActionIcon, Checkbox, CloseButton, Group, MultiSelect, Paper, Progress, ScrollArea, Stack, Text, TextInput, Title, UnstyledButton } from "@mantine/core";
 import { IconArrowDown, IconArrowUp, IconArrowsSort, IconCircleCheck, IconInfoCircle, IconRotate, IconSearch } from "@tabler/icons-react";
 import { CopyIconButton } from "@/ui/CopyIconButton/CopyIconButton";
@@ -13,6 +13,7 @@ export interface CraftingScreenProps {
   readonly hasRegisteredProducts: boolean;
   readonly resetNotice?: boolean;
   readonly error?: string;
+  readonly viewportRef?: Ref<HTMLDivElement>;
   readonly onToggle: (recipeId: string) => void;
 }
 const columns: readonly { field: CraftingSortField; label: string }[] = [
@@ -20,7 +21,7 @@ const columns: readonly { field: CraftingSortField; label: string }[] = [
   { field: "level", label: "Lv." }, { field: "rounds", label: "製作回数" }, { field: "output", label: "完成数量" },
 ];
 
-export function CraftingScreen({ rows, completedRecipeIds, hasRegisteredProducts, resetNotice, error, onToggle }: CraftingScreenProps) {
+export function CraftingScreen({ rows, completedRecipeIds, hasRegisteredProducts, resetNotice, error, viewportRef, onToggle }: CraftingScreenProps) {
   const [view, setView] = useState(initialCraftingListView);
   const completed = new Set(completedRecipeIds);
   const total = hasRegisteredProducts ? rows.length : 0;
@@ -77,7 +78,7 @@ export function CraftingScreen({ rows, completedRecipeIds, hasRegisteredProducts
               );
             })}
           </div>
-          <ScrollArea type="auto" scrollbars="y" scrollbarSize="var(--craft-scrollbar)" offsetScrollbars="y" className={styles.body} viewportProps={{ role: "region", "aria-label": "製作対象のスクロール領域", tabIndex: 0 }}>
+          <ScrollArea type="auto" scrollbars="y" scrollbarSize="var(--craft-scrollbar)" offsetScrollbars="y" className={styles.body} viewportRef={viewportRef} viewportProps={{ role: "region", "aria-label": "製作対象のスクロール領域", tabIndex: 0 }}>
             {/* biome-ignore lint/a11y/useSemanticElements: Grid rowgroup inside the scroll viewport. */}
             <div role="rowgroup">
               {visible.length === 0 ? (

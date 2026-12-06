@@ -8,6 +8,7 @@ import { emptyPlanningState, type PlanningState } from "@/domain/planning/model"
 import type { CraftSearch } from "@/infrastructure/api/searchCrafts";
 import type { PlanningWorkspace } from "./usePlanningWorkspace";
 import { WorkspaceView } from "./Workspace";
+import { nextCraftingResetNotice } from "./craftingProjection";
 import { nextProcurementResetNotice } from "./procurementProjection";
 
 const material: Recipe["materials"][number] = {
@@ -49,17 +50,18 @@ function createWorkspace(state: PlanningState): PlanningWorkspace {
 }
 
 function InteractiveWorkspace({ workspace }: { workspace: PlanningWorkspace }) {
-  const [{ state, notice }, setSession] = useState({ state: workspace.state, notice: false });
+  const [{ state, notice, craftingNotice }, setSession] = useState({ state: workspace.state, notice: false, craftingNotice: false });
   const dispatch: PlanningWorkspace["dispatch"] = action => {
     setSession(previous => {
       const next = planningReducer(previous.state, action);
-      return { state: next, notice: nextProcurementResetNotice(previous.state, next, previous.notice) };
+      return { state: next, notice: nextProcurementResetNotice(previous.state, next, previous.notice), craftingNotice: nextCraftingResetNotice(previous.state, next, previous.craftingNotice) };
     });
     return true;
   };
   return <WorkspaceView search={search} workspace={{
     ...createWorkspace(state),
     procurementResetNotice: notice,
+    craftingResetNotice: craftingNotice,
     dispatch,
     searchRecipe: async id => {
       if (id === recipe.recipeId) dispatch({
@@ -196,5 +198,75 @@ export const ProcurementCalculationError: Story = {
     await expect(within(canvas.getByRole("table")).getByRole("alert")).toHaveTextContent("登録済み製作計画のBOMを計算できません");
     await expect(canvas.getByText("調達済み - / - 品目")).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "素材名検索" })).toBeDisabled();
+  },
+};
+
+export const RegisteredCrafting: Story = {
+  tags: ["visual", "vrt"], args: { workspace: createWorkspace(registered), initialScreen: "crafting" },
+};
+
+export const CraftingInteraction: Story = {
+  tags: ["interaction"], args: { workspace: createWorkspace(registered) },
+  render: args => <InteractiveWorkspace workspace={args.workspace} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const selectScreen = async (name: string) => { await userEvent.click(canvas.getByText(name, { exact: true })); };
+    const craftingTable = () => within(canvas.getByRole("table", { name: "製作対象一覧" }));
+    const partLabel = "コバルトインゴット（鍛冶師・Lv. 42）を製作済みにする";
+    const partRow = () => within(craftingTable().getByRole("checkbox", { name: partLabel }).closest('[role="row"]') as HTMLElement);
+    await selectScreen("製作");
+    await expect(canvas.getByText("製作済み 0 / 2 品目")).toBeVisible();
+    await expect(partRow().getAllByRole("cell").at(-2)).toHaveTextContent("8");
+    await expect(partRow().getAllByRole("cell").at(-1)).toHaveTextContent("16");
+    await userEvent.click(craftingTable().getByRole("checkbox", { name: partLabel }));
+    const searchInput = canvas.getByRole("textbox", { name: "製作対象検索" });
+    await userEvent.type(searchInput, "コバルトインゴット");
+    await userEvent.click(craftingTable().getByRole("button", { name: "製作回数" }));
+    await selectScreen("調達");
+    await expect(canvas.getByText("調達済み 0 / 2 品目")).toBeVisible();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
+    await selectScreen("製作");
+    await expect(searchInput).toHaveValue("コバルトインゴット");
+    await expect(craftingTable().getByRole("button", { name: "製作回数" })).toHaveAttribute("aria-description", "優先順位 2、昇順");
+    await expect(craftingTable().getByRole("checkbox", { name: partLabel })).toBeChecked();
+    await selectScreen("計画");
+    const quantity = canvas.getByLabelText("希望数量");
+    await userEvent.clear(quantity);
+    await userEvent.type(quantity, "6");
+    await selectScreen("製作");
+    await expect(canvas.getByText("製作済み 0 / 2 品目")).toBeVisible();
+    await expect(canvas.getByText("製作済みチェックをリセットしました")).toBeVisible();
+    await expect(searchInput).toHaveValue("コバルトインゴット");
+    await expect(partRow().getAllByRole("cell").at(-2)).toHaveTextContent("9");
+    await expect(partRow().getAllByRole("cell").at(-1)).toHaveTextContent("18");
+    await expect(craftingTable().getByRole("checkbox", { name: partLabel })).not.toBeChecked();
+    await userEvent.click(craftingTable().getByRole("checkbox", { name: partLabel }));
+    await expect(canvas.queryByText("製作済みチェックをリセットしました")).not.toBeInTheDocument();
+    await selectScreen("調達");
+    await expect(canvas.getByText("調達済み 0 / 2 品目")).toBeVisible();
+    await selectScreen("計画");
+    await userEvent.click(canvas.getByRole("button", { name: "製作リストから削除" }));
+    await selectScreen("製作");
+    await expect(craftingTable().getByText("製作品が登録されていません")).toBeVisible();
+    await expect(searchInput).toBeDisabled();
+  },
+};
+
+export const UnregisteredPreviewCrafting: Story = {
+  tags: ["interaction"], args: { workspace: createWorkspace(preview), initialScreen: "crafting" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(within(canvas.getByRole("table", { name: "製作対象一覧" })).getByText("製作品が登録されていません")).toBeVisible();
+    await expect(canvas.getByText("製作済み 0 / 0 品目")).toBeVisible();
+  },
+};
+
+export const CraftingCalculationError: Story = {
+  tags: ["interaction"], args: { workspace: { ...createWorkspace(registered), plans: [], calculationError: "計算に失敗しました", error: "計算に失敗しました" }, initialScreen: "crafting" },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(within(canvas.getByRole("table", { name: "製作対象一覧" })).getByRole("alert")).toHaveTextContent("登録済み製作計画のBOMを計算できません");
+    await expect(canvas.getByText("製作済み - / - 品目")).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "製作対象検索" })).toBeDisabled();
   },
 };
