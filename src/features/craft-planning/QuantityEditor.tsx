@@ -1,52 +1,50 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { NumberInput, Text } from "@mantine/core";
+import { useEffect, useId, useState } from "react";
+import { Group, NumberInput, Stack, Text } from "@mantine/core";
 import { validFinishedQuantity } from "@/domain/planning/model";
 
 export interface QuantityEditorProps {
   readonly quantity: number;
-  readonly onCommit: (quantity: number) => void;
+  readonly onCommit: (quantity: number) => boolean;
 }
 
-/** Invalid drafts never become committed quantities; blur restores the last valid value. */
+/** Commit valid values immediately; invalid drafts never affect calculations or persistence. */
 export function QuantityEditor({ quantity, onCommit }: QuantityEditorProps) {
+  const id = useId();
   const [draft, setDraft] = useState<string | number>(quantity);
   useEffect(() => setDraft(quantity), [quantity]);
-  const numeric = typeof draft === "number" ? draft : Number(draft);
-  const valid = validFinishedQuantity(numeric) && String(draft).trim() !== "";
-  const commit = () => {
-    if (valid) onCommit(numeric);
-    else setDraft(quantity);
-  };
+  const valid = typeof draft === "number" && validFinishedQuantity(draft);
+
   return (
-    <div>
-      <NumberInput
-        label="希望数量"
-        value={draft}
-        onChange={setDraft}
-        min={1}
-        max={999}
-        step={1}
-        clampBehavior="none"
-        allowDecimal={false}
-        allowNegative={false}
-        error={!valid ? "1〜999の整数を入力してください" : undefined}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            event.currentTarget.blur();
-          }
-          if (event.key === "Escape") {
-            setDraft(quantity);
-            event.currentTarget.blur();
-          }
-        }}
-        aria-label="完成品の希望数量"
-      />
-      <Text size="xs" c="dimmed" mt="xs">
-        入力確定時に製作回数を再計算します。
-      </Text>
-    </div>
+    <Stack gap={0}>
+      <Group justify="space-between" align="center" wrap="nowrap">
+        <Text component="label" htmlFor={id}>希望数量</Text>
+        <NumberInput
+          id={id}
+          w="6rem"
+          value={draft}
+          onChange={(value) => {
+            setDraft(value);
+            if (typeof value === "number" && validFinishedQuantity(value) && onCommit(value) === false) setDraft(quantity);
+          }}
+          min={1}
+          max={999}
+          step={1}
+          clampBehavior="none"
+          allowDecimal={false}
+          allowNegative={false}
+          error={!valid}
+          aria-describedby={!valid ? `${id}-error` : undefined}
+          onBlur={() => setDraft(quantity)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === "Escape") {
+              event.currentTarget.blur();
+            }
+          }}
+        />
+      </Group>
+      {!valid && <Text id={`${id}-error`} c="red" size="xs">1〜999の整数を入力してください</Text>}
+    </Stack>
   );
 }

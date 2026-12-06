@@ -1,8 +1,16 @@
 import "@mantine/core/styles.css";
 import type { Preview } from "@storybook/nextjs-vite";
 import { MantineProvider } from "@mantine/core";
+import { theme } from "../src/providers/theme";
 
 const preview: Preview = {
+  globalTypes: {
+    colorScheme: {
+      description: "Color scheme",
+      toolbar: { icon: "paintbrush", items: ["interactive", "light", "dark"] },
+    },
+  },
+  initialGlobals: { colorScheme: "interactive" },
   parameters: {
     layout: "padded",
     options: {
@@ -18,8 +26,16 @@ const preview: Preview = {
     },
     a11y: { test: "todo" },
   },
-  decorators: [(Story) => (
-    <MantineProvider defaultColorScheme="light">
+  decorators: [(Story, context) => (
+    <MantineProvider
+      theme={theme}
+      defaultColorScheme="light"
+      forceColorScheme={context.parameters.allowColorSchemeToggle
+        ? undefined
+        : context.globals.colorScheme === "dark" || context.globals.colorScheme === "light"
+          ? context.globals.colorScheme
+          : undefined}
+    >
       <Story />
     </MantineProvider>
   )],

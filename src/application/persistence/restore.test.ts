@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { sampleRecipe } from "@/infrastructure/api/fixtures/sampleRecipe";
+import { sampleRecipe } from "@/infrastructure/api/fixtures/sampleRecipe.fixture";
 import { validateRecipe } from "@/infrastructure/api/validateRecipe";
 import { PLANNING_STORAGE_KEY, readPlanningSnapshot, writePlanningSnapshot } from "@/infrastructure/storage/browserPlanningStore";
 import { emptyPlanningState, type PlanningState } from "@/domain/planning/model";

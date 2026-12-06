@@ -1,27 +1,26 @@
 "use client";
 
 import { useState } from "react";
+import { IconArrowLeft } from "@tabler/icons-react";
+import { usePlanningScroll } from "./usePlanningScroll";
 import {
-  Alert, Badge, Button, Group, Modal, Paper, Stack, Text, TextInput, Title,
+  Button, Stack,
 } from "@mantine/core";
 import { calculatePlan } from "@/domain/bom/calculate";
 import type { PlannedProduct } from "@/domain/planning/model";
-import { DEMO_RECIPE_ID } from "@/infrastructure/api/recipeGateway";
 import type { PlanningWorkspace } from "@/features/workspace/usePlanningWorkspace";
-import { BomTree } from "./BomTree";
-import { QuantityEditor } from "./QuantityEditor";
+import { CraftDetailPanel } from "./CraftDetailPanel/CraftDetailPanel";
+import { CraftSearchPanel } from "./CraftSearchPanel/CraftSearchPanel";
+import { CraftListPanel } from "./CraftListPanel/CraftListPanel";
+import { searchCrafts, type CraftCandidate, type CraftSearch } from "@/infrastructure/api/searchCrafts";
 import styles from "./craftPlanning.module.css";
 
-const nameOf = (recipeId: string, itemId?: string) =>
-  recipeId === DEMO_RECIPE_ID ? "サンプル製作品" : (itemId || recipeId);
-
-export function CraftPlanningScreen({ workspace }: { readonly workspace: PlanningWorkspace }) {
-  const { state, recipes, dispatch, searchRecipe, previewPlan } = workspace;
-  const [recipeIdInput, setRecipeIdInput] = useState("");
-  const [showDetailOnCompact, setShowDetailOnCompact] = useState(false);
-  const [confirmClear, setConfirmClear] = useState(false);
+export function CraftPlanningScreen({ workspace, visible = true, search = searchCrafts }: { readonly workspace: PlanningWorkspace; readonly visible?: boolean; readonly search?: CraftSearch }) {
+  const { state, recipes, dispatch, searchRecipe, previewPlan, detailRequest } = workspace;
   const [localError, setLocalError] = useState<string | null>(null);
   const editor = state.editor;
+  const scroll = usePlanningScroll({ state, visible, requestId: detailRequest?.candidate.recipeId });
+  const { showDetail, openDetail, returnToList, listPane, detailPane, listViewport, bomViewport } = scroll;
   const current: PlannedProduct | undefined = editor.mode === "preview"
     ? editor.product
     : editor.mode === "registered"
@@ -40,8 +39,7 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
       detailPlan = null;
     }
   }
-  const addable = current && editor.mode === "preview" &&
-    !state.registered.some((item) => item.recipeId === current.recipeId);
+  const calculationFailure = "必要素材の計算に失敗しました。変更は反映されていません。";
 
   const changeRecipe = (itemId: string, selectedRecipeId: string) => {
     if (!recipe || !current) return;
@@ -52,7 +50,7 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
         selectedRecipeIds: { ...current.selectedRecipeIds, [itemId]: selectedRecipeId },
       });
     } catch {
-      setLocalError("この選択ではBOMを正しく計算できません。ほかのレシピを選択してください。");
+      setLocalError(calculationFailure);
       return;
     }
     setLocalError(null);
@@ -62,147 +60,69 @@ export function CraftPlanningScreen({ workspace }: { readonly workspace: Plannin
     });
   };
 
-  const openRecipe = (id: string) => {
+  const openRecipe = (id: string, candidate: CraftCandidate) => {
+    if (state.registered.some((product) => product.recipeId === id)) return;
     setLocalError(null);
-    setShowDetailOnCompact(true);
-    void searchRecipe(id);
+    openDetail();
+    void searchRecipe(id, candidate);
   };
 
   return (
-    <>
-      <div className={styles.panes}>
-        <section className={`${styles.listPane} ${showDetailOnCompact ? styles.compactHide : ""}`}>
-          <Stack gap="md">
-            <Paper withBorder radius="md" p="lg">
-              <Stack gap="sm">
-                <Title order={2} size="h4">製作品を探す</Title>
-                <Text size="sm" c="dimmed">
-                  製作品名での検索APIは未接続です。レシピIDから直接読み込めます。
-                </Text>
-                <form onSubmit={(event) => {
-                  event.preventDefault();
-                  if (recipeIdInput.trim()) openRecipe(recipeIdInput.trim());
-                }}>
-                  <Group align="end">
-                    <TextInput
-                      label="レシピID"
-                      placeholder="レシピIDを入力"
-                      value={recipeIdInput}
-                      onChange={(event) => setRecipeIdInput(event.currentTarget.value)}
-                      style={{ flex: 1 }}
-                    />
-                    <Button type="submit" disabled={!recipeIdInput.trim()}>読み込む</Button>
-                  </Group>
-                </form>
-                <Button variant="light" onClick={() => openRecipe(DEMO_RECIPE_ID)}>
-                  サンプル製作品で操作を試す
-                </Button>
-              </Stack>
-            </Paper>
-            <Paper withBorder radius="md" p="lg">
-              <Group justify="space-between" mb="md">
-                <Title order={2} size="h4">製作リスト</Title>
-                <Badge variant="light">{state.registered.length}件</Badge>
-              </Group>
-              {state.registered.length === 0 ? (
-                <Text size="sm" c="dimmed">製作品はまだ登録されていません。</Text>
-              ) : (
-                <Stack gap="xs">
-                  {state.registered.map((product) => (
-                    <Button
-                      key={product.recipeId}
-                      variant={editor.mode === "registered" && editor.recipeId === product.recipeId ? "light" : "subtle"}
-                      justify="space-between"
-                      fullWidth
-                      size="md"
-                      onClick={() => {
-                        dispatch({ type: "selectRegistered", recipeId: product.recipeId });
-                        setShowDetailOnCompact(true);
-                      }}
-                    >
-                      <span className={styles.listLabel}>
-                        {nameOf(product.recipeId, recipes[product.recipeId]?.itemId)}
-                        {" · × "}{product.quantity}
-                      </span>
-                    </Button>
-                  ))}
-                  <Button variant="subtle" color="red" onClick={() => setConfirmClear(true)}>
-                    製作リストをすべて削除
-                  </Button>
-                </Stack>
-              )}
-            </Paper>
+    <div className={styles.panes}>
+        <section ref={listPane} className={`${styles.listPane} ${showDetail ? styles.compactHide : ""}`}>
+          <Stack gap="md" className={styles.listStack}>
+            <CraftSearchPanel search={search} onSelect={openRecipe} registeredRecipeIds={state.registered.map((product) => product.recipeId)} />
+            <CraftListPanel
+              viewportRef={listViewport}
+              products={state.registered}
+              recipes={recipes}
+              selectedRecipeId={!detailRequest && editor.mode === "registered" ? editor.recipeId : undefined}
+              onSelect={(recipeId) => {
+                setLocalError(null);
+                dispatch({ type: "selectRegistered", recipeId });
+                if (detailRequest || editor.mode !== "registered" || editor.recipeId !== recipeId || !showDetail) openDetail();
+              }}
+              onClear={() => {
+                dispatch({ type: "clearRegistered" });
+                setLocalError(null);
+              }}
+            />
           </Stack>
         </section>
-        <section className={`${styles.detailPane} ${!showDetailOnCompact ? styles.compactHide : ""}`}>
-          <Stack gap="md">
-            <Button variant="subtle" className={styles.compactBack} onClick={() => setShowDetailOnCompact(false)}>
-              ← 製作リストへ戻る
+        <section ref={detailPane} className={`${styles.detailPane} ${!showDetail ? styles.compactHide : ""}`}>
+          <Stack gap="md" className={styles.detailStack}>
+            <Button variant="subtle" leftSection={<IconArrowLeft size={14} aria-hidden />} className={styles.compactBack} onClick={returnToList}>
+              製作リストへ戻る
             </Button>
-            {!current || !recipe || !detailPlan ? (
-              <Paper withBorder radius="md" p="xl">
-                <Text c="dimmed">
-                  {current ? "BOMを表示できません。レシピ情報・選択内容を確認してください。" : "製作品を選択すると、ここに詳細とBOMが表示されます。"}
-                </Text>
-              </Paper>
-            ) : (
-              <Paper withBorder radius="md" p="lg">
-                <Stack gap="lg">
-                  <Group justify="space-between" align="flex-start">
-                    <div>
-                      <Title order={2} size="h3">{nameOf(recipe.recipeId, recipe.itemId)}</Title>
-                      <Text size="sm" c="dimmed">{recipe.job} · {recipe.pieces}個/回 · {recipe.recipeId}</Text>
-                    </div>
-                    <Badge color={editor.mode === "preview" ? "gray" : "blue"}>
-                      {editor.mode === "preview" ? "プレビュー" : "登録済み"}
-                    </Badge>
-                  </Group>
-                  <QuantityEditor
-                    key={current.recipeId + editor.mode}
-                    quantity={current.quantity}
-                    onCommit={(quantity) => {
-                      if (editor.mode === "preview") dispatch({ type: "setPreviewQuantity", quantity });
-                      if (editor.mode === "registered") dispatch({ type: "setRegisteredQuantity", recipeId: editor.recipeId, quantity });
-                    }}
-                  />
-                  {localError && <Alert color="red" title="レシピ選択エラー">{localError}</Alert>}
-                  <BomTree recipe={recipe} plan={detailPlan} onRecipeChange={changeRecipe} />
-                  <Group justify="flex-end" className={styles.actionBar}>
-                    {editor.mode === "preview" && (
-                      <Button
-                        disabled={!addable}
-                        onClick={() => {
-                          dispatch({ type: "addPreview" });
-                        }}
-                      >
-                        {addable ? "製作リストに追加" : "同じレシピは登録済みです"}
-                      </Button>
-                    )}
-                    {editor.mode === "registered" && (
-                      <Button variant="outline" color="red" onClick={() => {
-                        dispatch({ type: "removeRegistered", recipeId: editor.recipeId });
-                        setShowDetailOnCompact(false);
-                      }}>製作リストから削除</Button>
-                    )}
-                  </Group>
-                </Stack>
-              </Paper>
-            )}
+            <CraftDetailPanel
+              bomViewportRef={bomViewport}
+              mode={detailRequest ? "preview" : editor.mode}
+              request={detailRequest}
+              product={detailRequest ? undefined : current}
+              recipe={detailRequest ? undefined : recipe}
+              plan={detailRequest ? null : detailPlan}
+              error={localError}
+              onQuantityChange={(quantity) => {
+                if (!recipe || !current || detailRequest) return false;
+                try {
+                  calculatePlan({ recipe, requiredQuantity: quantity, selectedRecipeIds: current.selectedRecipeIds });
+                } catch {
+                  setLocalError(calculationFailure);
+                  return false;
+                }
+                setLocalError(null);
+                if (editor.mode === "preview") return dispatch({ type: "setPreviewQuantity", quantity });
+                if (editor.mode === "registered") return dispatch({ type: "setRegisteredQuantity", recipeId: editor.recipeId, quantity });
+                return false;
+              }}
+              onRecipeChange={changeRecipe}
+              onAdd={() => { if (!detailRequest) dispatch({ type: "addPreview" }); }}
+              onRemove={() => {
+                if (editor.mode === "registered") dispatch({ type: "removeRegistered", recipeId: editor.recipeId });
+              }}
+            />
           </Stack>
         </section>
-      </div>
-      <Modal opened={confirmClear} onClose={() => setConfirmClear(false)} title="製作リストをすべて削除しますか？" centered>
-        <Text size="sm" mb="lg">
-          登録済み製作品をすべて削除します。調達済みチェックもすべて解除されます。
-        </Text>
-        <Group justify="flex-end">
-          <Button variant="default" onClick={() => setConfirmClear(false)}>キャンセル</Button>
-          <Button color="red" onClick={() => {
-            dispatch({ type: "clearRegistered" });
-            setConfirmClear(false);
-          }}>すべて削除する</Button>
-        </Group>
-      </Modal>
-    </>
+    </div>
   );
 }

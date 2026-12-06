@@ -1,19 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEMO_RECIPE_ID, demoRecipe, loadRecipe, RecipeRequestError } from "./recipeGateway";
-import { sampleRecipe } from "./fixtures/sampleRecipe";
+import { loadRecipe, RecipeRequestError } from "./recipeGateway";
+import { sampleRecipe } from "./fixtures/sampleRecipe.fixture";
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("recipe gateway", () => {
-  it("loads the demo only for its explicit reserved recipe ID", async () => {
-    const fetcher = vi.fn();
-    vi.stubGlobal("fetch", fetcher);
-    const result = await loadRecipe(DEMO_RECIPE_ID);
-    expect(result).toEqual(demoRecipe());
-    expect(result?.recipeId).toBe("demo:recipe-root");
-    expect(fetcher).not.toHaveBeenCalled();
-  });
-
   it("loads real recipes from the same-origin proxy and strictly validates flags", async () => {
     const fetcher = vi.fn(async () => ({
       ok: true, status: 200, json: async () => sampleRecipe,
@@ -24,7 +15,7 @@ describe("recipe gateway", () => {
     expect(fetcher).toHaveBeenCalledWith("/api/recipes/recipe-root", { cache: "no-store" });
   });
 
-  it("does not silently replace incomplete API responses with a demo", async () => {
+  it("rejects incomplete API responses", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => ({
       ok: true, status: 200, json: async () => ({
         ...sampleRecipe, materials: [{ ...sampleRecipe.materials[0], isCraftable: undefined }],

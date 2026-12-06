@@ -1,6 +1,6 @@
 import { test } from "@playwright/test";
 import { responsiveViewports } from "../../.storybook/responsiveViewports";
-import { captureStory } from "./capture";
+import { captureStory, colorSchemes } from "./capture";
 
 type StoryEntry = { id: string; type: string; tags?: string[] };
 async function getVrtStories(): Promise<StoryEntry[]> {
@@ -29,8 +29,10 @@ if (stories.length === 0) {
 }
 for (const story of stories) {
   for (const viewport of Object.values(responsiveViewports)) {
-    test(`${story.id} / ${viewport.name}`, async ({ page }) => {
-      await captureStory(page, story, viewport);
-    });
+    for (const colorScheme of colorSchemes) {
+      test(`${story.id} / ${viewport.name} / ${colorScheme}`, async ({ page }) => {
+        await captureStory(page, story, viewport, colorScheme);
+      });
+    }
   }
 }

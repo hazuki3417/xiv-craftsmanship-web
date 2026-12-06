@@ -1,126 +1,135 @@
 "use client";
 
-import { Box, Group, Select, Stack, Text } from "@mantine/core";
+import { useEffect, useMemo, useRef } from "react";
+import { Group, Menu, Stack, Text, Tree, UnstyledButton, useTree, type TreeNodeData, type RenderTreeNodePayload } from "@mantine/core";
+import { IconCheck, IconChevronDown, IconChevronRight } from "@tabler/icons-react";
 import type { Material, Recipe } from "@/domain/bom/model";
 import type { BomOccurrence, CalculatedPlan } from "@/domain/bom/calculate";
-import styles from "./craftPlanning.module.css";
 
-const categoryLabels = {
-  intermediate: "中間素材",
-  leaf: "末端素材",
-  crystal: "クリスタル",
-};
-
-/**
- * Stable sibling keys use an item's occurrence number among identical IDs.
- * Reordering different items does not reset branch expansion state.
- */
-const identified = <T extends { readonly itemId: string }>(items: readonly T[]) => {
-  const seen = new Map<string, number>();
-  return items.map((item) => {
-    const ordinal = seen.get(item.itemId) ?? 0;
-    seen.set(item.itemId, ordinal + 1);
-    return { item, key: `${item.itemId}:${ordinal}` };
-  });
-};
-
-function Branch({
-  source, occurrence, path, onRecipeChange,
-}: {
-  readonly source: Material;
+interface BomNode extends TreeNodeData {
   readonly occurrence: BomOccurrence;
-  readonly path: string;
-  readonly onRecipeChange: (itemId: string, recipeId: string) => void;
-}) {
-  const selected = source.recipes.find((candidate) => candidate.recipeId === occurrence.selectedRecipeId);
-  const choices = source.recipes.map((candidate) => ({
-    value: candidate.recipeId,
-    label: `${candidate.job} · ${candidate.pieces}個/回 · ${candidate.recipeId}`,
-  }));
-  const line = (
-    <Group justify="space-between" align="flex-start" gap="sm" wrap="nowrap">
-      <Box style={{ minWidth: 0 }}>
-        <Text fw={500} style={{ overflowWrap: "anywhere" }}>{occurrence.itemName}</Text>
-        <Text size="xs" c="dimmed">{categoryLabels[occurrence.category]}</Text>
-      </Box>
-      <Text fw={700} className={styles.quantity}>× {occurrence.requiredQuantity.toLocaleString("ja-JP")}</Text>
-    </Group>
+  readonly selected?: Recipe;
+  readonly choices: readonly Recipe[];
+  children: BomNode[];
+}
+
+const recipeLabel = (recipe: Recipe) => `${recipe.job} · Lv. ${recipe.craftLevel ?? "-"}`;
+
+/** Expand occurrences, not unique items. Quantity and selected recipe are not identity. */
+export function toBomNodes(materials: readonly Material[], occurrences: readonly BomOccurrence[], parent = ""): BomNode[] {
+  const seen = new Map<string, number>();
+  return occurrences.map((occurrence, index) => {
+    const source = materials[index];
+    const ordinal = seen.get(occurrence.itemId) ?? 0;
+    seen.set(occurrence.itemId, ordinal + 1);
+    const value = `${parent}/${encodeURIComponent(occurrence.itemId)}:${ordinal}`;
+    const selected = source.recipes.find(candidate => candidate.recipeId === occurrence.selectedRecipeId);
+    return {
+      value, label: occurrence.itemName, occurrence, selected, choices: source.recipes,
+      children: selected ? toBomNodes(selected.materials, occurrence.children, value) : [],
+    };
+  });
+}
+
+const expandableValues = (nodes: readonly BomNode[]): string[] =>
+  nodes.flatMap(node => node.children.length ? [node.value, ...expandableValues(node.children)] : []);
+
+function RecipeMenu({ node, onRecipeChange, initiallyOpened }: { node: BomNode; onRecipeChange: BomTreeProps["onRecipeChange"]; initiallyOpened: boolean }) {
+  if (!node.selected) return null;
+  const selected = node.selected;
+  if (node.choices.length <= 1) return <Text size="xs" c="dimmed">{recipeLabel(selected)}</Text>;
+  const label = (candidate: Recipe) => {
+    const same = node.choices.filter(choice => recipeLabel(choice) === recipeLabel(candidate));
+    if (same.length <= 1) return recipeLabel(candidate);
+    const pieces = `${recipeLabel(candidate)} · ${candidate.pieces}個/回`;
+    return same.filter(choice => choice.pieces === candidate.pieces).length > 1 ? `${pieces} · ${candidate.recipeId}` : pieces;
+  };
+  return (
+    <Menu position="bottom-start" withinPortal defaultOpened={initiallyOpened}>
+      <Menu.Target>
+        <UnstyledButton aria-label={`${node.occurrence.itemName}の製作レシピ: ${label(selected)}`}
+          onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
+          <Group gap={4} wrap="nowrap">
+            <Text size="xs" c="dimmed" style={{ overflowWrap: "anywhere" }}>{label(selected)}</Text>
+            <IconChevronDown size={12} style={{ flexShrink: 0, color: "var(--mantine-color-dimmed)" }} aria-hidden />
+          </Group>
+        </UnstyledButton>
+      </Menu.Target>
+      <Menu.Dropdown onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
+        {node.choices.map(candidate => (
+          <Menu.Item key={candidate.recipeId} aria-current={candidate.recipeId === selected.recipeId ? "true" : undefined}
+            rightSection={candidate.recipeId === selected.recipeId ? <IconCheck size={14} aria-hidden /> : undefined}
+            onClick={() => { if (candidate.recipeId !== selected.recipeId) onRecipeChange(node.occurrence.itemId, candidate.recipeId); }}>
+            {label(candidate)}
+          </Menu.Item>
+        ))}
+      </Menu.Dropdown>
+    </Menu>
   );
-  const body = (
-    <>
-      {source.recipes.length > 1 && occurrence.selectedRecipeId && (
-        <Select
-          size="xs"
-          mt="xs"
-          label={`${occurrence.itemName}の製作レシピ`}
-          value={occurrence.selectedRecipeId}
-          onChange={(recipeId) => { if (recipeId) onRecipeChange(occurrence.itemId, recipeId); }}
-          data={choices}
-          allowDeselect={false}
-        />
-      )}
-      {source.recipes.length === 1 && selected && (
-        <Text size="xs" c="dimmed" mt="xs">
-          {selected.job} · {selected.pieces}個/回 · {selected.recipeId}
-        </Text>
-      )}
-      {selected && occurrence.children.length > 0 && (
-        <Stack gap="xs" mt="sm" className={styles.children}>
-          {identified(occurrence.children).map(({ item: child, key }) => {
-            const index = occurrence.children.indexOf(child);
-            return (
-              <Branch
-                key={`${path}/${key}`}
-                path={`${path}/${key}`}
-                source={selected.materials[index]}
-                occurrence={child}
-                onRecipeChange={onRecipeChange}
-              />
-            );
-          })}
-        </Stack>
-      )}
-    </>
-  );
-  if (occurrence.category === "intermediate") {
-    return (
-      <details className={styles.branch} open>
-        <summary className={styles.branchSummary}>{line}</summary>
-        <Box className={styles.branchBody}>{body}</Box>
-      </details>
-    );
-  }
-  return <Box className={styles.leaf}>{line}</Box>;
 }
 
 export interface BomTreeProps {
+  readonly initiallyCollapsedPaths?: readonly string[];
+  readonly initiallyOpenRecipeMenuPath?: string;
   readonly recipe: Recipe;
   readonly plan: CalculatedPlan;
   readonly onRecipeChange: (itemId: string, recipeId: string) => void;
 }
 
-export function BomTree({ recipe, plan, onRecipeChange }: BomTreeProps) {
+function MaterialTree({ recipe, plan, onRecipeChange, initiallyCollapsedPaths, initiallyOpenRecipeMenuPath }: BomTreeProps) {
+  // Mantine Tree initializes its controller when data changes. Keep the data
+  // reference stable across controller-only renders to avoid reinitialization loops.
+  const nodes = useMemo(
+    () => toBomNodes(recipe.materials, plan.materials),
+    [recipe.materials, plan.materials],
+  );
+  const values = useMemo(() => expandableValues(nodes), [nodes]);
+  const signature = JSON.stringify(values);
+  const initialExpandedState = useMemo(
+    () => Object.fromEntries(values.map(value => [value, !initiallyCollapsedPaths?.includes(value)])),
+    [values, initiallyCollapsedPaths],
+  );
+  const tree = useTree({ initialExpandedState });
+  const { setExpandedState } = tree;
+  const appliedSignature = useRef(signature);
+  // The controller setter may change identity on every render. Only reconcile when
+  // the actual expandable paths change, not when a node is toggled or quantity changes.
+  useEffect(() => {
+    if (appliedSignature.current === signature) return;
+    appliedSignature.current = signature;
+    const paths = JSON.parse(signature) as string[];
+    setExpandedState(previous => Object.fromEntries(paths.map(value => [value, previous[value] ?? true])));
+  }, [signature, setExpandedState]);
+
+  const renderNode = ({ node, expanded, hasChildren, elementProps }: RenderTreeNodePayload) => {
+    const material = node as BomNode;
+    const Chevron = expanded ? IconChevronDown : IconChevronRight;
+    return (
+      <Group {...elementProps} align="flex-start" wrap="nowrap" gap="xs">
+        <span style={{ width: 14, flexShrink: 0, color: "var(--mantine-color-dimmed)" }}>
+          {hasChildren && <Chevron size={14} aria-hidden />}
+        </span>
+        <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
+          <Text style={{ overflowWrap: "anywhere" }}>{material.occurrence.itemName}</Text>
+          <RecipeMenu node={material} onRecipeChange={onRecipeChange} initiallyOpened={material.value === initiallyOpenRecipeMenuPath} />
+        </Stack>
+        <Text style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums", flexShrink: 0 }}>
+          × {material.occurrence.requiredQuantity.toLocaleString("ja-JP")}
+        </Text>
+      </Group>
+    );
+  };
+
+  return <Tree data={nodes} tree={tree} selectOnClick={false} expandOnClick renderNode={renderNode} />;
+}
+
+export function BomTree(props: BomTreeProps) {
   return (
     <Stack gap="xs">
-      <Group justify="space-between">
-        <Text fw={600}>必要素材の内訳</Text>
-        <Text size="sm" c="dimmed">完成品の製作 {plan.craftingRounds.toLocaleString("ja-JP")} 回</Text>
-      </Group>
-      {identified(plan.materials).map(({ item: node, key }) => {
-        const index = plan.materials.indexOf(node);
-        return (
-          <Branch
-            key={`root/${key}`}
-            path={`root/${key}`}
-            source={recipe.materials[index]}
-            occurrence={node}
-            onRecipeChange={onRecipeChange}
-          />
-        );
-      })}
-      {plan.materials.length === 0 && (
-        <Text c="dimmed" size="sm">このレシピに必要な素材はありません。</Text>
-      )}
+      <Text fw={600}>必要素材の内訳</Text>
+      {props.plan.materials.length === 0
+        ? <Text c="dimmed">このレシピに必要な素材はありません。</Text>
+        : <MaterialTree key={props.recipe.recipeId} {...props} />}
     </Stack>
   );
 }

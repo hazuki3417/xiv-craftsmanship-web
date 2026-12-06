@@ -48,6 +48,8 @@ const parseRecipe = (input: unknown, path: string, depth: number): Recipe => {
     recipeId: stringAt(value.recipeId, `${path}.recipeId`),
     itemId: stringAt(value.itemId, `${path}.itemId`),
     job: stringAt(value.job, `${path}.job`),
+    ...(value.itemName !== undefined ? { itemName: stringAt(value.itemName, `${path}.itemName`) } : {}),
+    ...(value.craftLevel !== undefined ? { craftLevel: positiveIntegerAt(value.craftLevel, `${path}.craftLevel`) } : {}),
     pieces: positiveIntegerAt(value.pieces, `${path}.pieces`),
     materials: arrayAt(value.materials, `${path}.materials`)
       .map((child, index) => parseMaterial(child, `${path}.materials[${index}]`, depth + 1)),
