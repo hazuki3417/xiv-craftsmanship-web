@@ -121,8 +121,8 @@
   }
   .materialRow { grid-template-areas: "check name category quantity"; }
 }
-@media (min-width: 48em) and (min-height: 30em) {
-  .panel, .content { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+@media (min-height: 30em) {
+  .panel, .content { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
   .content > :not(.list) { flex-shrink: 0; }
   .list { display: flex; flex-direction: column; flex: 1; min-height: 0; }
   .tableHeader { flex-shrink: 0; }

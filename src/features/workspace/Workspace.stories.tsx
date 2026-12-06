@@ -378,3 +378,39 @@ export const BoundaryPlanningScrollInteraction: Story = {
     await expect(page.scrollHeight).toBeLessThanOrEqual(page.clientHeight + 1);
   },
 };
+
+export const BoundaryTableScrollInteraction: Story = {
+  tags: ["interaction"], args: BoundaryProcurement.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const win = canvasElement.ownerDocument.defaultView;
+    if (!win?.matchMedia("(min-height: 30em)").matches) return;
+    const page = canvasElement.ownerDocument.documentElement;
+    for (const [screen, region, tableName, searchName] of [
+      ["調達", "必要素材のスクロール領域", "必要素材一覧", "素材名検索"],
+      ["製作", "製作対象のスクロール領域", "製作対象一覧", "製作対象検索"],
+    ]) {
+      if (screen === "製作") await userEvent.click(canvas.getByText(screen, { exact: true }));
+      const viewport = canvas.getByRole("region", { name: region });
+      const table = within(canvas.getByRole("table", { name: tableName }));
+      const header = table.getAllByRole("row")[0];
+      const search = canvas.getByRole("textbox", { name: searchName });
+      const top = header.getBoundingClientRect().top;
+      const searchTop = search.getBoundingClientRect().top;
+      const height = viewport.clientHeight;
+      await expect(height).toBeGreaterThan(0);
+      await expect(viewport.scrollHeight).toBeGreaterThan(height);
+      viewport.scrollTop = 120;
+      await expect(viewport.scrollTop).toBeGreaterThan(0);
+      await expect(header.getBoundingClientRect().top).toBe(top);
+      await expect(search.getBoundingClientRect().top).toBe(searchTop);
+      await userEvent.type(search, "存在しない名称");
+      await expect(viewport.clientHeight).toBe(height);
+      await expect(page.scrollHeight).toBeLessThanOrEqual(page.clientHeight + 1);
+      await userEvent.clear(search);
+      viewport.scrollTop = 120;
+    }
+    await userEvent.click(canvas.getByText("調達", { exact: true }));
+    await expect(canvas.getByRole("region", { name: "必要素材のスクロール領域" }).scrollTop).toBeGreaterThan(0);
+  },
+};

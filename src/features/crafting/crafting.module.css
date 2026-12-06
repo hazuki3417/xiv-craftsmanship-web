@@ -67,8 +67,8 @@
   .level { text-align: right; }
   .header .level { justify-content: flex-end; }
 }
-@media (min-width: 48em) and (min-height: 30em) {
-  .panel, .content, .list { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+@media (min-height: 30em) {
+  .panel, .content, .list { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
   .content > :not(.list), .header { flex-shrink: 0; }
   .body { flex: 1; min-height: 0; }
 }

@@ -25,7 +25,7 @@ export function WorkspaceView({ workspace, search, initialScreen = "planning" }:
   const procurementScroll = useRef({ list: 0, document: 0 });
   const craftingViewport = useRef<HTMLDivElement>(null);
   const craftingScroll = useRef({ list: 0, document: 0 });
-  const boundedQuery = "(min-width: 48em) and (min-height: 30em)";
+  const boundedQuery = "(min-height: 30em)";
   const fitViewport = status === "ready";
   const procurement = projectProcurement(workspace.plans, workspace.state.registered.length);
   const crafting = projectCrafting(workspace.plans, workspace.state.registered.length, workspace.recipes);
@@ -65,8 +65,8 @@ export function WorkspaceView({ workspace, search, initialScreen = "planning" }:
   }, [screen, status]);
   const showError = error && (screen === "planning" || error !== workspace.calculationError);
   return (
-    <ApplicationShell header={<ApplicationHeader />} fitViewport={fitViewport} fitCompactViewport={screen === "planning"}>
-      <Stack gap="xl" className={fitViewport ? `${styles.workspace} ${screen === "planning" ? styles.compactPlanning : ""}` : undefined}>
+    <ApplicationShell header={<ApplicationHeader />} fitViewport={fitViewport}>
+      <Stack gap="xl" className={fitViewport ? styles.workspace : undefined}>
         {status === "restoring" && (
           <Group role="status"><Loader size="sm" /><Text>製作計画を復元しています…</Text></Group>
         )}

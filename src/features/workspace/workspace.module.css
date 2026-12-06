@@ -1,4 +1,4 @@
-@media (min-width: 48em) and (min-height: 30em) {
+@media (min-height: 30em) {
   .workspace {
     flex: 1;
     min-height: 0;
@@ -12,10 +12,4 @@
     display: flex;
     flex-direction: column;
   }
-}
-
-@media (width < 48em) and (min-height: 30em) {
-  .compactPlanning { flex: 1; min-height: 0; }
-  .compactPlanning > :not(.screenContent) { flex-shrink: 0; }
-  .compactPlanning > .screenContent:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 }
