@@ -107,6 +107,7 @@ export const LongBom: Story = {
 };
 export const LongBomExpanded: Story = {
   ...LongBom,
+  tags: ["visual", "vrt"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "計算内訳" }));
@@ -203,6 +204,7 @@ function InteractiveBom(args: CraftDetailPanelProps) {
 export const NestedBom: Story = { tags: ["visual", "vrt"], args: nestedArgs };
 export const CollapsedBom: Story = {
   ...NestedBom,
+  tags: ["visual", "vrt"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getAllByText("コバルトインゴット", { exact: true })[1]);
@@ -211,6 +213,7 @@ export const CollapsedBom: Story = {
 };
 export const RecipeMenuOpen: Story = {
   ...NestedBom,
+  tags: ["visual", "vrt", "vrt-menu"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getAllByRole("button", { name: /コバルトインゴットの製作レシピ/ })[0]);

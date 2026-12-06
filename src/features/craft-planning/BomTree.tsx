@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Group, Menu, Stack, Text, Tree, UnstyledButton, useTree, type TreeNodeData, type RenderTreeNodePayload } from "@mantine/core";
 import { IconCheck, IconChevronDown, IconChevronRight } from "@tabler/icons-react";
 import type { Material, Recipe } from "@/domain/bom/model";
@@ -80,8 +80,12 @@ function MaterialTree({ recipe, plan, onRecipeChange }: BomTreeProps) {
   const signature = JSON.stringify(values);
   const tree = useTree({ initialExpandedState: Object.fromEntries(values.map(value => [value, true])) });
   const { setExpandedState } = tree;
-  // Keep surviving paths, discard removed paths, expand newly introduced paths.
+  const appliedSignature = useRef(signature);
+  // The controller setter may change identity on every render. Only reconcile when
+  // the actual expandable paths change, not when a node is toggled or quantity changes.
   useEffect(() => {
+    if (appliedSignature.current === signature) return;
+    appliedSignature.current = signature;
     const paths = JSON.parse(signature) as string[];
     setExpandedState(previous => Object.fromEntries(paths.map(value => [value, previous[value] ?? true])));
   }, [signature, setExpandedState]);
