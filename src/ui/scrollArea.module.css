@@ -1,7 +1,7 @@
-/* Shared vertical scroll geometry: 12px track + theme xs (8px) breathing room. */
+/* Shared vertical scroll geometry: 12px track + 4px breathing room. */
 .area {
   --app-scrollbar-size: 0.75rem;
-  --app-scrollbar-gap: var(--mantine-spacing-xs);
+  --app-scrollbar-gap: 0.25rem;
   --app-scrollbar-gutter: calc(var(--app-scrollbar-size) + var(--app-scrollbar-gap));
 }
 .area.dropdown {
