@@ -328,7 +328,7 @@ export const BoundaryListsInteraction: Story = {
     await expect(materialTable.getAllByRole("row")).toHaveLength(materials.length + 1);
     await userEvent.type(canvas.getByRole("textbox", { name: "素材名検索" }), "境界大量末端素材 80");
     await expect(materialTable.getAllByRole("row")).toHaveLength(2);
-    await expect(materialTable.getByText("332,667,333")).toBeVisible();
+    await expect(materialTable.getByText("332,334,333")).toBeVisible();
     await userEvent.click(canvas.getByText("製作", { exact: true }));
     const craftTable = within(canvas.getByRole("table", { name: "製作対象一覧" }));
     await expect(craftTable.getAllByRole("row")).toHaveLength(crafting.length + 1);
