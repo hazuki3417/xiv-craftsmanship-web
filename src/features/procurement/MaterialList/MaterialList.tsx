@@ -2,7 +2,6 @@
 
 import { Box, Checkbox, Text, UnstyledButton } from "@mantine/core";
 import { IconArrowDown, IconArrowUp, IconArrowsSort } from "@tabler/icons-react";
-import type { ReactNode } from "react";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
 import { categoryLabels, type MaterialSort } from "../materialListView";
 import styles from "../procurement.module.css";
@@ -12,7 +11,7 @@ interface Props {
   readonly acquired: ReadonlySet<string>;
   readonly sort: MaterialSort;
   readonly disabled: boolean;
-  readonly emptyContent: ReactNode;
+  readonly emptyState: { readonly kind: "error" | "empty"; readonly message: string };
   readonly onSortChange: (sort: MaterialSort) => void;
   readonly onToggle: (itemId: string) => void;
 }
@@ -28,7 +27,7 @@ function SortHeader({ label, field, sort, disabled, onSortChange }: { readonly l
   </Box>;
 }
 
-export function MaterialList({ rows, acquired, sort, disabled, emptyContent, onSortChange, onToggle }: Props) {
+export function MaterialList({ rows, acquired, sort, disabled, emptyState, onSortChange, onToggle }: Props) {
   return <div role="table" aria-label="必要素材一覧">
     <div role="row" className={styles.tableHeader}>
       <Text role="columnheader" size="xs" c="dimmed" className={styles.checkHeader}><span className={styles.checkHeaderLabel}>調達済み</span></Text>
@@ -37,7 +36,15 @@ export function MaterialList({ rows, acquired, sort, disabled, emptyContent, onS
       <SortHeader label="必要数量" field="quantity" sort={sort} disabled={disabled} onSortChange={onSortChange} />
     </div>
     <div role="rowgroup">
-      {rows.length === 0 && emptyContent != null && <div role="row"><div role="cell" aria-colspan={4} className={styles.emptyRow}>{emptyContent}</div></div>}
+      {rows.length === 0 && (
+        <div role="row">
+          <div role="cell" aria-colspan={4} className={styles.emptyRow}>
+            <Text size="sm" ta="center" c={emptyState.kind === "error" ? "red" : "dimmed"} role={emptyState.kind === "error" ? "alert" : "status"}>
+              {emptyState.message}
+            </Text>
+          </div>
+        </div>
+      )}
     {rows.map(row => {
       const done = acquired.has(row.itemId);
       return <div role="row" key={row.itemId} className={styles.materialRow}>

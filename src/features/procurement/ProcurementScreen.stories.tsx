@@ -139,8 +139,10 @@ export const ErrorInteraction: Story = {
     await expect(canvas.getByRole("checkbox", { name: "中間素材" })).toBeDisabled();
     await expect(canvas.getByRole("radio", { name: "未調達" })).toBeDisabled();
     await expect(canvas.getByRole("table")).toBeVisible();
-    await expect(within(canvas.getByRole("table")).queryByRole("alert")).not.toBeInTheDocument();
-    await expect(within(canvas.getByRole("table")).getAllByRole("row")).toHaveLength(1);
+    const table = within(canvas.getByRole("table"));
+    await expect(table.getByRole("alert")).toBeVisible();
+    await expect(table.getAllByRole("row")).toHaveLength(2);
+    await expect(within(table.getByRole("rowgroup")).getByRole("alert")).toHaveTextContent("素材データに不整合があります。");
     await expect(canvas.queryByText("必要素材はありません")).not.toBeInTheDocument();
     await expect(canvas.queryByText("条件に一致する素材がありません")).not.toBeInTheDocument();
   },

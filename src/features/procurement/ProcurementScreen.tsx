@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Group, Paper, Progress, ScrollArea, Stack, Text, Title } from "@mantine/core";
-import { IconAlertCircle, IconCircleCheck, IconInfoCircle } from "@tabler/icons-react";
+import { IconCircleCheck, IconInfoCircle } from "@tabler/icons-react";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
 import { initialMaterialListView, selectMaterials } from "./materialListView";
 import { MaterialList } from "./MaterialList/MaterialList";
@@ -36,12 +36,7 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
       </Group>
       {error ? <Progress.Root size="sm" role="progressbar" aria-label="調達進捗" aria-valuetext="算出できません" />
         : <Progress value={progress} aria-label="調達進捗" size="sm" />}
-      {error ? (
-        <Group gap="xs" wrap="nowrap" align="flex-start" c="red" role="alert">
-          <IconAlertCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
-          <Text size="xs" c="red">{error}</Text>
-        </Group>
-      ) : !unavailable && completed === total ? (
+      {!unavailable && completed === total ? (
         <Group gap="xs" wrap="nowrap" align="flex-start" c="green" role="status">
           <IconCircleCheck size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
           <Text size="xs" c="green">すべての品目の調達が完了しました</Text>
@@ -61,13 +56,12 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
           disabled={unavailable}
           onSortChange={sort => setView(previous => ({ ...previous, sort }))}
           onToggle={onToggle}
-          emptyContent={error ? null : (
-            <Text c="dimmed" role="status">
-              {!hasRegisteredProducts ? "製作品が登録されていません"
-                : materials.length === 0 ? "必要素材はありません"
-                : "条件に一致する素材がありません"}
-            </Text>
-          )}
+          emptyState={error ? { kind: "error", message: error } : {
+            kind: "empty",
+            message: !hasRegisteredProducts ? "製作品が登録されていません"
+              : materials.length === 0 ? "必要素材はありません"
+              : "条件に一致する素材がありません",
+          }}
         />
       </ScrollArea>
     </Stack>
