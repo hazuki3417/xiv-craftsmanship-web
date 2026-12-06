@@ -107,7 +107,12 @@ export const EmptyPlanInteraction: Story = {
   tags: ["interaction"], args: EmptyPlan.args,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "必要素材" })).toBeVisible();
+    await expect(canvas.getByText("調達済み 0 / 0 品目")).toBeVisible();
+    await expect(canvas.getByRole("progressbar")).toBeVisible();
+    await expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
     await expect(canvas.getByText("製作品が登録されていません")).toBeVisible();
+    await expect(canvas.queryByRole("textbox", { name: "素材名検索" })).not.toBeInTheDocument();
     await expect(canvas.queryByRole("button", { name: "計画へ戻る" })).not.toBeInTheDocument();
   },
 };
@@ -115,7 +120,41 @@ export const ErrorInteraction: Story = {
   tags: ["interaction"], args: Error.args,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await expect(canvas.getByRole("heading", { name: "必要素材" })).toBeVisible();
+    await expect(canvas.getByText("調達済み - / - 品目")).toBeVisible();
+    const progress = canvas.getByRole("progressbar", { name: "調達進捗" });
+    await expect(progress).toBeVisible();
+    await expect(progress).not.toHaveAttribute("aria-valuenow");
     await expect(canvas.getByRole("alert")).toHaveTextContent("素材データに不整合があります。");
+    await expect(canvas.queryByRole("textbox", { name: "素材名検索" })).not.toBeInTheDocument();
     await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
+  },
+};
+
+export const AllDoneInteraction: Story = {
+  tags: ["interaction"], args: AllDone.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("調達済み 9 / 9 品目")).toBeVisible();
+    await expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
+    await expect(canvas.getByText("すべての品目の調達が完了しました")).toBeVisible();
+    await expect(canvas.getByRole("table")).toBeVisible();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
+    await waitFor(() => expect(canvas.queryByText("すべての品目の調達が完了しました")).not.toBeInTheDocument());
+    await expect(canvas.getByText("調達済み 8 / 9 品目")).toBeVisible();
+  },
+};
+export const ResetNoticeInteraction: Story = {
+  tags: ["interaction"], args: ResetNotice.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const message = "製作計画が変更されたため、調達済みチェックをリセットしました。";
+    await expect(canvas.getByText("調達済み 0 / 9 品目")).toBeVisible();
+    await expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
+    await expect(canvas.getByText(message)).toBeVisible();
+    await expect(canvas.getByRole("table")).toBeVisible();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
+    await waitFor(() => expect(canvas.queryByText(message)).not.toBeInTheDocument());
+    await expect(canvas.getByText("調達済み 1 / 9 品目")).toBeVisible();
   },
 };

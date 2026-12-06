@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Group, Paper, Progress, ScrollArea, Stack, Text, Title } from "@mantine/core";
+import { IconAlertCircle, IconCircleCheck, IconInfoCircle } from "@tabler/icons-react";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
 import { initialMaterialListView, selectMaterials } from "./materialListView";
 import { MaterialList } from "./MaterialList/MaterialList";
@@ -23,19 +24,35 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
   const acquired = new Set(acquiredItemIds);
   const count = materials.filter(row => acquired.has(row.itemId)).length;
   const visible = selectMaterials(materials, acquired, view);
+  const total = hasRegisteredProducts ? materials.length : 0;
+  const completed = hasRegisteredProducts ? count : 0;
+  const progress = total > 0 ? completed / total * 100 : 0;
   return <Paper className={styles.panel}>
     <Stack className={styles.content}>
       <Group justify="space-between" wrap="wrap">
         <Title order={2} size="h4">必要素材</Title>
-        {!error && <Text size="xs" role="status">調達済み {count} / {materials.length} 品目</Text>}
+        <Text size="xs" role="status">調達済み {error ? "-" : completed} / {error ? "-" : total} 品目</Text>
       </Group>
-      {error ? <Text c="red" role="alert">{error}</Text>
+      {error ? <Progress.Root size="sm" role="progressbar" aria-label="調達進捗" aria-valuetext="算出できません" />
+        : <Progress value={progress} aria-label="調達進捗" size="sm" />}
+      {error ? <Group gap="xs" wrap="nowrap" align="flex-start" c="red" role="alert">
+          <IconAlertCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
+          <Text size="xs" c="red">{error}</Text>
+        </Group>
         : !hasRegisteredProducts ? <Text c="dimmed">製作品が登録されていません</Text>
         : materials.length === 0 ? <Text c="dimmed">必要素材はありません</Text>
         : <>
-          <Progress value={count / materials.length * 100} aria-label="調達進捗" size="sm" />
-          {resetNotice && <Text size="xs" c="dimmed" role="status">製作計画が変更されたため、調達済みチェックをリセットしました。</Text>}
-          {count === materials.length && <Text size="xs" role="status">すべての品目の調達が完了しました</Text>}
+          {completed === total ? (
+            <Group gap="xs" wrap="nowrap" align="flex-start" c="green" role="status">
+              <IconCircleCheck size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
+              <Text size="xs" c="green">すべての品目の調達が完了しました</Text>
+            </Group>
+          ) : resetNotice ? (
+            <Group gap="xs" wrap="nowrap" align="flex-start" c="dimmed" role="status">
+              <IconInfoCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
+              <Text size="xs" c="dimmed">製作計画が変更されたため、調達済みチェックをリセットしました。</Text>
+            </Group>
+          ) : null}
           <MaterialListControls view={view} onChange={setView} />
           <ScrollArea type="auto" scrollbars="y" className={styles.list}>
             {visible.length ? <MaterialList rows={visible} acquired={acquired} sort={view.sort} onSortChange={sort => setView(previous => ({ ...previous, sort }))} onToggle={onToggle} />
