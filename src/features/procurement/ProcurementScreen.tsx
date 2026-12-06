@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Group, Paper, Progress, ScrollArea, Stack, Text, Title } from "@mantine/core";
+import { Group, Paper, Progress, Stack, Text, Title } from "@mantine/core";
 import { IconCircleCheck, IconInfoCircle } from "@tabler/icons-react";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
 import { initialMaterialListView, selectMaterials } from "./materialListView";
@@ -48,22 +48,20 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
       {error ? <Progress.Root size="sm" role="progressbar" aria-label="調達進捗" aria-valuetext="算出できません" />
         : <Progress value={progress} aria-label="調達進捗" size="sm" />}
       <MaterialListControls view={view} onChange={setView} disabled={unavailable} />
-      <ScrollArea type="auto" scrollbars="y" offsetScrollbars="y" className={styles.list}>
-        <MaterialList
-          rows={visible}
-          acquired={acquired}
-          view={view}
-          disabled={unavailable}
-          onViewChange={setView}
-          onToggle={onToggle}
-          emptyState={error ? { kind: "error", message: error } : {
+      <MaterialList
+        rows={visible}
+        acquired={acquired}
+        view={view}
+        disabled={unavailable}
+        onViewChange={setView}
+        onToggle={onToggle}
+        emptyState={error ? { kind: "error", message: error } : {
             kind: "empty",
             message: !hasRegisteredProducts ? "製作品が登録されていません"
               : materials.length === 0 ? "必要素材はありません"
               : "条件に一致する素材がありません",
-          }}
-        />
-      </ScrollArea>
+        }}
+      />
     </Stack>
   </Paper>;
 }

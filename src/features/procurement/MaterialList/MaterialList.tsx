@@ -1,6 +1,6 @@
 "use client";
 
-import { Box, Checkbox, Text, UnstyledButton } from "@mantine/core";
+import { Box, Checkbox, ScrollArea, Text, UnstyledButton } from "@mantine/core";
 import { IconArrowDown, IconArrowUp, IconArrowsSort } from "@tabler/icons-react";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
 import { CopyIconButton } from "@/ui/CopyIconButton/CopyIconButton";
@@ -37,13 +37,14 @@ function SortHeader({ label, field, sort, disabled, onSortChange }: {
 
 export function MaterialList({ rows, acquired, view, disabled, emptyState, onViewChange, onToggle }: Props) {
   const sortProps = { sort: view.sort, disabled, onSortChange: (sort: MaterialSort) => onViewChange({ ...view, sort }) };
-  return <div role="table" aria-label="必要素材一覧">
+  return <div role="table" aria-label="必要素材一覧" className={styles.list}>
     <div role="row" className={styles.tableHeader}>
       <Box role="columnheader" aria-label="調達済み" className={styles.checkHeader} />
       <SortHeader label="アイテム名" field="name" {...sortProps} />
       <SortHeader label="カテゴリ" field="category" {...sortProps} />
       <SortHeader label="必要数量" field="quantity" {...sortProps} />
     </div>
+    <ScrollArea type="auto" scrollbars="y" scrollbarSize="var(--procurement-scrollbar-size)" offsetScrollbars="y" className={styles.listBody}>
     <div role="rowgroup">
       {rows.length === 0 && (
         <div role="row">
@@ -70,5 +71,6 @@ export function MaterialList({ rows, acquired, view, disabled, emptyState, onVie
       </div>;
     })}
     </div>
+    </ScrollArea>
   </div>;
 }
