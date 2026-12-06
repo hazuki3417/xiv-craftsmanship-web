@@ -1,12 +1,12 @@
 @media (min-width: 48em) and (min-height: 30em) {
-  .planning {
+  .workspace {
     flex: 1;
     min-height: 0;
   }
-  .planning > :not(.planningContent) {
+  .workspace > :not(.screenContent) {
     flex-shrink: 0;
   }
-  .planningContent:not([hidden]) {
+  .screenContent:not([hidden]) {
     flex: 1;
     min-height: 0;
     display: flex;

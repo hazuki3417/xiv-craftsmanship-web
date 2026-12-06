@@ -10,6 +10,7 @@ import { emptyPlanningState, type PlanningState } from "@/domain/planning/model"
 import { PLANNING_STORAGE_KEY, writePlanningSnapshot } from "@/infrastructure/storage/browserPlanningStore";
 import type { CraftCandidate } from "@/infrastructure/api/searchCrafts";
 import { loadRecipe } from "@/infrastructure/api/recipeGateway";
+import { nextProcurementResetNotice } from "./procurementProjection";
 
 export type WorkspaceStatus = "restoring" | "ready" | "blocked";
 export type DetailRequest = { readonly candidate: CraftCandidate; readonly status: "loading" | "fetchError" | "calculationError" };
@@ -22,6 +23,7 @@ export interface PlanningWorkspace {
   readonly plans: readonly CalculatedPlan[];
   readonly previewPlan: CalculatedPlan | null;
   readonly calculationError: string | null;
+  readonly procurementResetNotice?: boolean;
   readonly dispatch: (action: PlanningAction) => boolean;
   readonly searchRecipe: (recipeId: string, candidate?: CraftCandidate) => Promise<void>;
   readonly retryRestore: () => void;
@@ -37,6 +39,7 @@ export const usePlanningWorkspace = (): PlanningWorkspace => {
   const [error, setError] = useState<string | null>(null);
   const [recipes, setRecipes] = useState<Readonly<Record<string, Recipe>>>({});
   const [retryKey, setRetryKey] = useState(0);
+  const [procurementResetNotice, setProcurementResetNotice] = useState(false);
   const [detailRequest, setDetailRequest] = useState<DetailRequest | null>(null);
   const stateRef = useRef(state);
   const recipesRef = useRef<Readonly<Record<string, Recipe>>>({});
@@ -99,6 +102,7 @@ export const usePlanningWorkspace = (): PlanningWorkspace => {
       }
       stateRef.current = result.state;
       setState(result.state);
+      setProcurementResetNotice(false);
       installRecipes(fetched);
       statusRef.current = "ready";
       setStatus("ready");
@@ -130,6 +134,7 @@ export const usePlanningWorkspace = (): PlanningWorkspace => {
     if (current === next) return true;
     stateRef.current = next;
     setState(next);
+    setProcurementResetNotice(previous => nextProcurementResetNotice(current, next, previous));
     setError(null);
     return true;
   }, []);
@@ -203,7 +208,8 @@ export const usePlanningWorkspace = (): PlanningWorkspace => {
     status,
     error: error ?? calculationError,
     recipes,
-    plans: calculationError?.startsWith("登録済み") ? [] : plans,
+    plans: plans.length === state.registered.length ? plans : [],
+    procurementResetNotice,
     previewPlan,
     calculationError,
     dispatch,

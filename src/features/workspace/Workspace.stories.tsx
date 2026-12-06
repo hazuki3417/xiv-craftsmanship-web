@@ -8,6 +8,7 @@ import { emptyPlanningState, type PlanningState } from "@/domain/planning/model"
 import type { CraftSearch } from "@/infrastructure/api/searchCrafts";
 import type { PlanningWorkspace } from "./usePlanningWorkspace";
 import { WorkspaceView } from "./Workspace";
+import { nextProcurementResetNotice } from "./procurementProjection";
 
 const material: Recipe["materials"][number] = {
   itemId: "ore", itemName: "コバルト鉱", quantity: 2, usage: "material",
@@ -48,14 +49,22 @@ function createWorkspace(state: PlanningState): PlanningWorkspace {
 }
 
 function InteractiveWorkspace({ workspace }: { workspace: PlanningWorkspace }) {
-  const [state, setState] = useState(workspace.state);
+  const [{ state, notice }, setSession] = useState({ state: workspace.state, notice: false });
+  const dispatch: PlanningWorkspace["dispatch"] = action => {
+    setSession(previous => {
+      const next = planningReducer(previous.state, action);
+      return { state: next, notice: nextProcurementResetNotice(previous.state, next, previous.notice) };
+    });
+    return true;
+  };
   return <WorkspaceView search={search} workspace={{
     ...createWorkspace(state),
-    dispatch: action => { setState(previous => planningReducer(previous, action)); return true; },
+    procurementResetNotice: notice,
+    dispatch,
     searchRecipe: async id => {
-      if (id === recipe.recipeId) setState(previous => planningReducer(previous, {
+      if (id === recipe.recipeId) dispatch({
         type: "openPreview", product: { ...product, quantity: 1 },
-      }));
+      });
     },
   }} />;
 }
@@ -95,9 +104,9 @@ export const PlanningInteraction: Story = {
     await userEvent.type(quantity, "5");
     await userEvent.click(canvas.getByRole("button", { name: "製作リストに追加" }));
     await waitFor(() => expect(canvas.getByRole("button", { name: "製作リストから削除" })).toBeVisible());
-    await userEvent.click(canvas.getByText("コバルトインゴット", { exact: true }));
+    await userEvent.click(within(canvas.getByRole("region", { name: "計画画面" })).getByText("コバルトインゴット", { exact: true }));
     await waitFor(() => {
-      const collapsedOre = canvas.queryByText("コバルト鉱", { exact: true });
+      const collapsedOre = within(canvas.getByRole("region", { name: "計画画面" })).queryByText("コバルト鉱", { exact: true });
       if (collapsedOre) expect(collapsedOre).not.toBeVisible();
     });
     for (const segment of ["調達", "製作"]) {
@@ -110,12 +119,82 @@ export const PlanningInteraction: Story = {
     await expect(quantity).toHaveValue("5");
     await expect(searchInput).toHaveValue("コバルト");
     await waitFor(() => {
-      const ore = canvas.queryByText("コバルト鉱", { exact: true });
+      const ore = within(canvas.getByRole("region", { name: "計画画面" })).queryByText("コバルト鉱", { exact: true });
       if (ore) expect(ore).not.toBeVisible();
     });
-    await userEvent.click(canvas.getByText("コバルトインゴット", { exact: true }));
-    await waitFor(() => expect(canvas.getByText("コバルト鉱", { exact: true })).toBeVisible());
+    await userEvent.click(within(canvas.getByRole("region", { name: "計画画面" })).getByText("コバルトインゴット", { exact: true }));
+    await waitFor(() => expect(within(canvas.getByRole("region", { name: "計画画面" })).getByText("コバルト鉱", { exact: true })).toBeVisible());
     await userEvent.click(canvas.getByRole("button", { name: "製作リストから削除" }));
-    await waitFor(() => expect(canvas.getByText("製作品が登録されていません")).toBeVisible());
+    await waitFor(() => expect(within(canvas.getByRole("region", { name: "計画画面" })).getByText("製作品が登録されていません")).toBeVisible());
+  },
+};
+
+export const RegisteredProcurement: Story = {
+  tags: ["visual", "vrt"], args: { workspace: createWorkspace(registered), initialScreen: "materials" },
+};
+
+export const ProcurementInteraction: Story = {
+  tags: ["interaction"], args: { workspace: createWorkspace(registered) },
+  render: args => <InteractiveWorkspace workspace={args.workspace} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const selectScreen = async (name: string) => { await userEvent.click(canvas.getByText(name, { exact: true })); };
+    const materialQuantity = (name: string) => {
+      const table = within(canvas.getByRole("table", { name: "必要素材一覧" }));
+      const row = table.getByRole("checkbox", { name: `${name}を調達済みにする` }).closest('[role="row"]') as HTMLElement;
+      return within(row).getAllByRole("cell").at(-1);
+    };
+    await selectScreen("調達");
+    await expect(canvas.getByText("調達済み 0 / 2 品目")).toBeVisible();
+    await expect(materialQuantity("コバルトインゴット")).toHaveTextContent("15");
+    await expect(materialQuantity("コバルト鉱")).toHaveTextContent("16");
+    await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
+    await expect(canvas.getByText("調達済み 1 / 2 品目")).toBeVisible();
+    const searchInput = canvas.getByRole("textbox", { name: "素材名検索" });
+    await userEvent.type(searchInput, "コバルト鉱");
+    await userEvent.click(canvas.getByRole("button", { name: "必要数量" }));
+    await selectScreen("製作");
+    await selectScreen("調達");
+    await expect(searchInput).toHaveValue("コバルト鉱");
+    await expect(canvas.getByRole("columnheader", { name: "必要数量" })).toHaveAttribute("aria-sort", "ascending");
+    await expect(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })).toBeChecked();
+    await selectScreen("計画");
+    const input = canvas.getByLabelText("希望数量");
+    await userEvent.clear(input);
+    await userEvent.type(input, "6");
+    await selectScreen("調達");
+    await expect(searchInput).toHaveValue("コバルト鉱");
+    await expect(canvas.getByText("調達済み 0 / 2 品目")).toBeVisible();
+    await expect(canvas.getByText("調達済みチェックをリセットしました")).toBeVisible();
+    await expect(materialQuantity("コバルト鉱")).toHaveTextContent("18");
+    await expect(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })).not.toBeChecked();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
+    await expect(canvas.queryByText("調達済みチェックをリセットしました")).not.toBeInTheDocument();
+    await selectScreen("計画");
+    await userEvent.click(canvas.getByRole("button", { name: "製作リストから削除" }));
+    await selectScreen("調達");
+    await expect(within(canvas.getByRole("table")).getByText("製作品が登録されていません")).toBeVisible();
+    await expect(searchInput).toBeDisabled();
+  },
+};
+
+export const UnregisteredPreviewProcurement: Story = {
+  tags: ["interaction"], args: { workspace: createWorkspace(preview) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("調達", { exact: true }));
+    await expect(within(canvas.getByRole("table")).getByText("製作品が登録されていません")).toBeVisible();
+    await expect(canvas.getByText("調達済み 0 / 0 品目")).toBeVisible();
+  },
+};
+
+export const ProcurementCalculationError: Story = {
+  tags: ["interaction"], args: { workspace: { ...createWorkspace(registered), plans: [], calculationError: "計算に失敗しました", error: "計算に失敗しました" } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByText("調達", { exact: true }));
+    await expect(within(canvas.getByRole("table")).getByRole("alert")).toHaveTextContent("登録済み製作計画のBOMを計算できません");
+    await expect(canvas.getByText("調達済み - / - 品目")).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "素材名検索" })).toBeDisabled();
   },
 };

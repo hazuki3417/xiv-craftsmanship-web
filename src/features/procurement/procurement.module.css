@@ -1,0 +1,126 @@
+.panel {
+  width: 100%;
+  --copy-button-space: calc(1.5rem + var(--mantine-spacing-xs));
+}
+.content { min-width: 0; }
+.progressHeader {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--mantine-spacing-sm);
+  row-gap: var(--mantine-spacing-xs);
+}
+.progressTitle { grid-column: 1; grid-row: 1; }
+.progressCount { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; }
+.progressNotice {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 48em) {
+  .progressHeader { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .progressNotice { grid-column: 2; grid-row: 1; }
+  .progressCount { grid-column: 3; }
+}
+.filterControls {
+  container-type: inline-size;
+  container-name: procurement-filters;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--mantine-spacing-md);
+  row-gap: var(--mantine-spacing-xs);
+}
+.filterGroup {
+  flex: 0 1 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.filterGroup label { font-size: var(--mantine-font-size-xs); }
+@container procurement-filters (min-width: 32rem) {
+  .filterGroup { flex: 0 1 auto; }
+  .filterGroup + .filterGroup {
+    border-inline-start: 1px solid var(--mantine-color-default-border);
+    padding-inline-start: var(--mantine-spacing-md);
+  }
+}
+.list { --procurement-scrollbar-size: 0.75rem; min-width: 0; }
+.materialRow {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 7rem;
+  align-items: center;
+  column-gap: var(--mantine-spacing-xs);
+}
+.tableHeader {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) 7rem;
+  grid-template-areas: "check name quantity" "check category quantity";
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  padding-inline-end: var(--procurement-scrollbar-size);
+  padding-block: var(--mantine-spacing-xs);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+.checkHeader { grid-area: check; }
+.nameHeader { grid-area: name; }
+.categoryHeader { grid-area: category; }
+.sortHeader span { overflow-wrap: anywhere; }
+.sortHeader {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--mantine-color-text);
+  max-width: 100%;
+}
+.sortHeader:not(:disabled):hover { color: var(--mantine-color-blue-light-color); }
+.sortHeader:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 2px; }
+.sortHeader:disabled { color: var(--mantine-color-dimmed); cursor: default; }
+.sortHeader svg { flex-shrink: 0; }
+.quantityHeader { grid-area: quantity; justify-self: end; padding-inline-end: var(--copy-button-space); }
+.materialRow {
+  grid-template-areas: "check name quantity" "check category quantity";
+  padding-block: var(--mantine-spacing-xs);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+.emptyRow {
+  min-height: 8rem;
+  padding: var(--mantine-spacing-sm);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.materialRow > :first-child { grid-area: check; justify-self: center; }
+.itemName { grid-area: name; }
+.itemName, .quantity {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+}
+.copyValue { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.category { grid-area: category; overflow-wrap: anywhere; }
+.quantity { grid-area: quantity; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (min-width: 48em) {
+  .tableHeader, .materialRow {
+    grid-template-columns: 2rem minmax(0, 1fr) 7rem 9rem;
+  }
+  .tableHeader {
+    grid-template-areas: "check name category quantity";
+    padding-block: var(--mantine-spacing-xs);
+    border-bottom: 1px solid var(--mantine-color-default-border);
+  }
+  .materialRow { grid-template-areas: "check name category quantity"; }
+}
+@media (min-width: 48em) and (min-height: 30em) {
+  .panel, .content { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .content > :not(.list) { flex-shrink: 0; }
+  .list { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .tableHeader { flex-shrink: 0; }
+  .listBody { flex: 1; min-height: 0; }
+}
