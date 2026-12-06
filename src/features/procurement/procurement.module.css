@@ -2,6 +2,7 @@
   width: 100%;
   max-width: 60rem;
   margin-inline: auto;
+  --copy-button-space: calc(1.5rem + var(--mantine-spacing-xs));
 }
 .content { min-width: 0; }
 .progressHeader {
@@ -31,7 +32,7 @@
 }
 .tableHeader, .materialRow {
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) 5.5rem;
+  grid-template-columns: 2rem minmax(0, 1fr) 7rem;
   align-items: center;
   column-gap: var(--mantine-spacing-xs);
 }
@@ -59,7 +60,7 @@
 .sortHeader:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 2px; }
 .sortHeader:disabled { color: var(--mantine-color-dimmed); cursor: default; }
 .sortHeader svg { flex-shrink: 0; }
-.quantityHeader { justify-self: end; }
+.quantityHeader { justify-self: end; padding-inline-end: var(--copy-button-space); }
 .materialRow {
   grid-template-areas: "check name quantity" "check category quantity";
   padding-block: var(--mantine-spacing-xs);
@@ -74,13 +75,20 @@
   text-align: center;
 }
 .materialRow > :first-child { grid-area: check; }
-.itemName { grid-area: name; min-width: 0; overflow-wrap: anywhere; }
+.itemName { grid-area: name; }
+.itemName, .quantity {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-xs);
+  min-width: 0;
+}
+.copyValue { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .category { grid-area: category; overflow-wrap: anywhere; }
 .quantity { grid-area: quantity; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 @media (min-width: 48em) {
   .searchControls { grid-template-columns: minmax(0, 1fr) auto; }
   .tableHeader, .materialRow {
-    grid-template-columns: 4.5rem minmax(0, 1fr) 7rem 7rem;
+    grid-template-columns: 4.5rem minmax(0, 1fr) 7rem 9rem;
   }
   .tableHeader {
     display: grid;

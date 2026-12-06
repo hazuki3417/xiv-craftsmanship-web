@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Group, SegmentedControl, Stack } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
 import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader";
 import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell";
@@ -175,5 +175,30 @@ export const ResetNoticeInteraction: Story = {
     await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
     await waitFor(() => expect(canvas.queryByText(message)).not.toBeInTheDocument());
     await expect(canvas.getByText("調達済み 1 / 9 品目")).toBeVisible();
+  },
+};
+
+export const CopyMaterialValues: Story = {
+  tags: ["interaction"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const writeText = spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    try {
+      const name = canvas.getByRole("button", { name: "コバルトインゴットのアイテム名をコピー" });
+      await userEvent.click(name);
+      await waitFor(() => expect(writeText).toHaveBeenCalledWith("コバルトインゴット"));
+      await expect(name).toHaveAccessibleName("コバルトインゴットのアイテム名をコピー（コピー済み）");
+      await expect(canvas.getByRole("checkbox", { name: "コバルトインゴットを調達済みにする" })).toBeChecked();
+
+      const quantity = canvas.getByRole("button", { name: "アースシャードの必要数量をコピー" });
+      await userEvent.click(quantity);
+      await waitFor(() => expect(writeText).toHaveBeenCalledWith("1200"));
+      await expect(quantity).toHaveAccessibleName("アースシャードの必要数量をコピー（コピー済み）");
+      await expect(canvas.getByText("1,200")).toBeVisible();
+      await expect(canvas.getByText("調達済み 2 / 9 品目")).toBeVisible();
+      await waitFor(() => expect(quantity).toHaveAccessibleName("アースシャードの必要数量をコピー"), { timeout: 3000 });
+    } finally {
+      writeText.mockRestore();
+    }
   },
 };

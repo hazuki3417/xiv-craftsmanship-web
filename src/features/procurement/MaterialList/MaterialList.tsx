@@ -3,6 +3,7 @@
 import { Box, Checkbox, Text, UnstyledButton } from "@mantine/core";
 import { IconArrowDown, IconArrowUp, IconArrowsSort } from "@tabler/icons-react";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
+import { CopyIconButton } from "@/ui/CopyIconButton/CopyIconButton";
 import { categoryLabels, type MaterialSort } from "../materialListView";
 import styles from "../procurement.module.css";
 
@@ -49,9 +50,15 @@ export function MaterialList({ rows, acquired, sort, disabled, emptyState, onSor
       const done = acquired.has(row.itemId);
       return <div role="row" key={row.itemId} className={styles.materialRow}>
         <Box role="cell"><Checkbox aria-label={row.itemName + "を調達済みにする"} checked={done} disabled={disabled} onChange={() => onToggle(row.itemId)} /></Box>
-        <Text role="cell" c={done ? "dimmed" : undefined} className={styles.itemName}>{row.itemName}</Text>
+        <div role="cell" className={styles.itemName}>
+          <Text c={done ? "dimmed" : undefined} className={styles.copyValue}>{row.itemName}</Text>
+          <CopyIconButton value={row.itemName} label={row.itemName + "のアイテム名をコピー"} tooltip="アイテム名をコピー" disabled={disabled} />
+        </div>
         <Text role="cell" size="xs" c="dimmed" className={styles.category}>{categoryLabels[row.category]}</Text>
-        <Text role="cell" ta="right" className={styles.quantity} c={done ? "dimmed" : undefined}>{row.quantity.toLocaleString("ja-JP")}</Text>
+        <div role="cell" className={styles.quantity}>
+          <Text ta="right" c={done ? "dimmed" : undefined} className={styles.copyValue}>{row.quantity.toLocaleString("ja-JP")}</Text>
+          <CopyIconButton value={String(row.quantity)} label={row.itemName + "の必要数量をコピー"} tooltip="必要数量をコピー" disabled={disabled} />
+        </div>
       </div>;
     })}
     </div>

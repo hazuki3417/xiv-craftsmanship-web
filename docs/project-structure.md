@@ -34,6 +34,8 @@ src/
     application-shell/             # ヘッダー・共通レイアウト
     craft-planning/                # 検索・一覧・詳細・BOM・数量・スクロール
     workspace/                     # Segment切替・計画の状態所有
+    procurement/                   # 調達画面のStorybookプロトタイプ
+  ui/                              # 汎用UI（CopyIconButton）
   providers/                       # Mantineテーマ
   openapi/                         # 生成RESTクライアント
 ```
