@@ -1,12 +1,12 @@
 "use client";
 
-import { CloseButton, Combobox, Divider, Group, Loader, Paper, ScrollArea, Stack, Text, TextInput, Title, useCombobox } from "@mantine/core";
+import { CloseButton, Combobox, Divider, Group, Loader, Paper, ScrollArea, Stack, Text, TextInput, Title, useCombobox, type TextInputProps } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import styles from "./craftSearchPanel.module.css";
 import type { CraftCandidate, CraftSearch, CraftSearchResult } from "@/infrastructure/api/searchCrafts";
 
-type SearchState =
+export type SearchState =
   | { status: "idle" | "waiting" | "loading" | "error" }
   | ({ status: "success" } & CraftSearchResult);
 
@@ -17,7 +17,6 @@ export interface CraftSearchPanelProps {
 }
 
 export function CraftSearchPanel({ search, onSelect, registeredRecipeIds = [] }: CraftSearchPanelProps) {
-  const registered = new Set(registeredRecipeIds);
   const [query, setQuery] = useState("");
   const [composing, setComposing] = useState(false);
   const [result, setResult] = useState<SearchState>({ status: "idle" });
@@ -72,30 +71,59 @@ export function CraftSearchPanel({ search, onSelect, registeredRecipeIds = [] }:
   };
 
   return (
+    <CraftSearchPanelView
+      query={query}
+      result={result}
+      registeredRecipeIds={registeredRecipeIds}
+      combobox={combobox}
+      inputRef={input}
+      onClear={() => { updateQuery(""); input.current?.focus(); }}
+      onOptionSubmit={(id) => {
+        if (registeredRecipeIds.includes(id) || result.status !== "success") return;
+        combobox.closeDropdown();
+        const candidate = result.items.find((item) => item.recipeId === id);
+        if (candidate) onSelect(id, candidate);
+      }}
+      inputProps={{
+        onChange: (event) => updateQuery(event.currentTarget.value),
+        onCompositionStart: () => { invalidate(); setComposing(true); combobox.closeDropdown(); },
+        onCompositionEnd: (event) => { updateQuery(event.currentTarget.value); setComposing(false); wantsDropdown.current = !!event.currentTarget.value.trim(); },
+        onFocus: reopen,
+        onClick: reopen,
+        onBlur: () => { wantsDropdown.current = false; combobox.closeDropdown(); },
+        onKeyDown: (event) => { if (event.key === "Escape") wantsDropdown.current = false; if (event.key === "ArrowDown") reopen(); },
+      }}
+    />
+  );
+}
+
+interface CraftSearchPanelViewProps {
+  readonly query: string;
+  readonly result: SearchState;
+  readonly registeredRecipeIds?: readonly string[];
+  readonly combobox: ReturnType<typeof useCombobox>;
+  readonly inputRef?: Ref<HTMLInputElement>;
+  readonly inputProps?: Pick<TextInputProps, "onChange" | "onCompositionStart" | "onCompositionEnd" | "onFocus" | "onClick" | "onBlur" | "onKeyDown" | "readOnly">;
+  readonly onClear?: () => void;
+  readonly onOptionSubmit?: (id: string) => void;
+}
+
+export function CraftSearchPanelView({ query, result, registeredRecipeIds = [], combobox, inputRef, inputProps, onClear, onOptionSubmit }: CraftSearchPanelViewProps) {
+  const registered = new Set(registeredRecipeIds);
+  return (
     <Paper>
       <Stack>
         <Title order={2} size="h4">製作品検索</Title>
-        <Combobox store={combobox} onOptionSubmit={(id) => {
-          if (registered.has(id) || result.status !== "success") return;
-          combobox.closeDropdown();
-          const candidate = result.items.find((item) => item.recipeId === id);
-          if (candidate) onSelect(id, candidate);
-        }} middlewares={{ flip: true, shift: true, size: true }}>
+        <Combobox store={combobox} onOptionSubmit={onOptionSubmit} middlewares={{ flip: true, shift: true, size: true }}>
           <Combobox.Target>
             <TextInput
-              ref={input}
+              {...inputProps}
+              ref={inputRef}
               aria-label="アイテム名"
               placeholder="アイテム名"
               value={query}
               leftSection={<IconSearch size={14} aria-hidden />}
-              rightSection={query ? <CloseButton size="xs" aria-label="検索をクリア" onMouseDown={(event) => event.preventDefault()} onClick={() => { updateQuery(""); input.current?.focus(); }} /> : null}
-              onChange={(event) => updateQuery(event.currentTarget.value)}
-              onCompositionStart={() => { invalidate(); setComposing(true); combobox.closeDropdown(); }}
-              onCompositionEnd={(event) => { updateQuery(event.currentTarget.value); setComposing(false); wantsDropdown.current = !!event.currentTarget.value.trim(); }}
-              onFocus={reopen}
-              onClick={reopen}
-              onBlur={() => { wantsDropdown.current = false; combobox.closeDropdown(); }}
-              onKeyDown={(event) => { if (event.key === "Escape") wantsDropdown.current = false; if (event.key === "ArrowDown") reopen(); }}
+              rightSection={query ? <CloseButton size="xs" aria-label="検索をクリア" onMouseDown={(event) => event.preventDefault()} onClick={onClear} /> : null}
             />
           </Combobox.Target>
           <Combobox.Dropdown>

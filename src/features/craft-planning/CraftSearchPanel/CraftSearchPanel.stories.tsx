@@ -1,8 +1,8 @@
-import { Box } from "@mantine/core";
+import { Box, useCombobox } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import type { CraftSearch } from "@/infrastructure/api/searchCrafts";
-import { CraftSearchPanel } from "./CraftSearchPanel";
+import { CraftSearchPanel, CraftSearchPanelView, type SearchState } from "./CraftSearchPanel";
 
 const candidates = [
   { recipeId: "1", name: "コバルトインゴット", job: "鍛冶師", craftLevel: 42 },
@@ -19,49 +19,63 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = { tags: ["visual", "vrt"] };
+// Keep visual fixtures independent of debounce, input focus and asynchronous play.
+function OpenSearchSnapshot({ result, registeredRecipeIds }: { result: SearchState; registeredRecipeIds?: readonly string[] }) {
+  const combobox = useCombobox({ opened: true });
+  return <CraftSearchPanelView query="コバルト" result={result} registeredRecipeIds={registeredRecipeIds} combobox={combobox} inputProps={{ readOnly: true }} />;
+}
 
-const markVrtReady = (canvasElement: HTMLElement, storyId: string) => {
-  canvasElement.ownerDocument.documentElement.setAttribute("data-vrt-ready", storyId);
-};
+export const Default: Story = { tags: ["visual", "vrt"] };
 
 const typeQuery = async (canvasElement: HTMLElement) => {
   await userEvent.type(within(canvasElement).getByRole("textbox", { name: "アイテム名" }), "コバルト");
 };
 
 export const Results: Story = {
-  tags: ["visual", "vrt", "vrt-async"],
+  tags: ["visual", "vrt", "vrt-search-open"],
+  render: () => <OpenSearchSnapshot result={{ status: "success", items: candidates, hasMore: false }} />,
+};
+export const ResultsInteraction: Story = {
+  tags: ["interaction"],
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
     await waitFor(() => expect(within(canvasElement.ownerDocument.body).getByText("鍛冶師 · Lv. 42")).toBeVisible());
-    markVrtReady(canvasElement, "features-craftplanning-craftsearchpanel--results");
   },
 };
 export const Loading: Story = {
-  tags: ["visual", "vrt", "vrt-async"],
+  tags: ["visual", "vrt", "vrt-search-open"],
+  render: () => <OpenSearchSnapshot result={{ status: "loading" }} />,
+};
+export const LoadingInteraction: Story = {
+  tags: ["interaction"],
   args: { search: () => new Promise(() => {}) },
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
     await waitFor(() => expect(within(canvasElement.ownerDocument.body).getByText("検索中...")).toBeVisible());
-    markVrtReady(canvasElement, "features-craftplanning-craftsearchpanel--loading");
   },
 };
 export const Empty: Story = {
-  tags: ["visual", "vrt", "vrt-async"],
+  tags: ["visual", "vrt", "vrt-search-open"],
+  render: () => <OpenSearchSnapshot result={{ status: "success", items: [], hasMore: false }} />,
+};
+export const EmptyInteraction: Story = {
+  tags: ["interaction"],
   args: { search: async () => ({ items: [], hasMore: false }) },
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
     await waitFor(() => expect(within(canvasElement.ownerDocument.body).getByText("該当する製作品がありません")).toBeVisible());
-    markVrtReady(canvasElement, "features-craftplanning-craftsearchpanel--empty");
   },
 };
 export const SearchError: Story = {
-  tags: ["visual", "vrt", "vrt-async"],
+  tags: ["visual", "vrt", "vrt-search-open"],
+  render: () => <OpenSearchSnapshot result={{ status: "error" }} />,
+};
+export const SearchErrorInteraction: Story = {
+  tags: ["interaction"],
   args: { search: async () => { throw new Error("request failed"); } },
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
     await waitFor(() => expect(within(canvasElement.ownerDocument.body).getByText("検索に失敗しました")).toBeVisible());
-    markVrtReady(canvasElement, "features-craftplanning-craftsearchpanel--search-error");
   },
 };
 export const SelectionAndReopen: Story = {
@@ -93,14 +107,17 @@ const fiftyCandidates = Array.from({ length: 50 }, (_, index) => ({
 }));
 
 export const TruncatedResults: Story = {
-  tags: ["visual", "vrt", "vrt-async"],
+  tags: ["visual", "vrt", "vrt-search-open"],
+  render: () => <OpenSearchSnapshot result={{ status: "success", items: fiftyCandidates, hasMore: true }} />,
+};
+export const TruncatedResultsInteraction: Story = {
+  tags: ["interaction"],
   args: { search: async () => ({ items: fiftyCandidates, hasMore: true }) },
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     await waitFor(() => expect(body.getByText("検索結果の一部を表示しています")).toBeVisible());
     await expect(body.getAllByRole("option")).toHaveLength(50);
-    markVrtReady(canvasElement, "features-craftplanning-craftsearchpanel--truncated-results");
   },
 };
 
@@ -117,7 +134,11 @@ export const ExactlyAtLimit: Story = {
 };
 
 export const RegisteredCandidates: Story = {
-  tags: ["visual", "vrt", "vrt-async"],
+  tags: ["visual", "vrt", "vrt-search-open"],
+  render: () => <OpenSearchSnapshot result={{ status: "success", items: candidates, hasMore: false }} registeredRecipeIds={["1", "3"]} />,
+};
+export const RegisteredCandidatesInteraction: Story = {
+  tags: ["interaction"],
   args: { registeredRecipeIds: ["1", "3"] },
   play: async ({ canvasElement }) => {
     await typeQuery(canvasElement);
@@ -127,7 +148,6 @@ export const RegisteredCandidates: Story = {
       expect(registered).toHaveLength(2);
       for (const element of registered) expect(element).toBeVisible();
     });
-    markVrtReady(canvasElement, "features-craftplanning-craftsearchpanel--registered-candidates");
   },
 };
 export const RegisteredSelectionInteraction: Story = {
