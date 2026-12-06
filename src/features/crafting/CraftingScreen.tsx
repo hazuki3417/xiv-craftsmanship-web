@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Checkbox, CloseButton, Group, MultiSelect, Paper, Progress, ScrollArea, Stack, Text, TextInput, Title, UnstyledButton } from "@mantine/core";
-import { IconArrowDown, IconArrowUp, IconArrowsSort, IconCircleCheck, IconInfoCircle, IconSearch } from "@tabler/icons-react";
+import { ActionIcon, Checkbox, CloseButton, Group, MultiSelect, Paper, Progress, ScrollArea, Stack, Text, TextInput, Title, Tooltip, UnstyledButton } from "@mantine/core";
+import { IconArrowDown, IconArrowUp, IconArrowsSort, IconCircleCheck, IconInfoCircle, IconRotateCounterclockwise, IconSearch } from "@tabler/icons-react";
 import { CopyIconButton } from "@/ui/CopyIconButton/CopyIconButton";
 import { type CraftingRow, type CraftingSortField, initialCraftingListView, nextCraftingSort, progressLabels, progressOptions, roleLabels, roleOptions, selectCraftingRows } from "./craftingListView";
 import styles from "./crafting.module.css";
@@ -26,6 +26,7 @@ export function CraftingScreen({ rows, completedRecipeIds, hasRegisteredProducts
   const total = hasRegisteredProducts ? rows.length : 0;
   const count = hasRegisteredProducts ? rows.filter(row => completed.has(row.recipeId)).length : 0;
   const disabled = !!error || total === 0;
+  const isInitialSort = view.sorts.length === 1 && view.sorts[0].field === "stage" && view.sorts[0].direction === "asc";
   const visible = disabled ? [] : selectCraftingRows(rows, completed, view);
   const jobs = [...new Set(rows.map(row => row.job))].sort((a, b) => a.localeCompare(b, "ja"));
   const message = error ?? (!hasRegisteredProducts ? "製作品が登録されていません" : total === 0 ? "製作対象はありません" : "条件に一致する製作対象がありません");
@@ -50,15 +51,19 @@ export function CraftingScreen({ rows, completedRecipeIds, hasRegisteredProducts
             </Group>
           </div>
           <MultiSelect aria-label="ジョブの絞り込み" placeholder="すべての製作ジョブ" data={jobs} value={[...view.jobs]} onChange={values => setView(previous => ({ ...previous, jobs: values }))} disabled={disabled} clearable />
-          <Group justify="flex-end">
-            <Button variant="subtle" size="xs" disabled={disabled} onClick={() => setView(previous => ({ ...previous, sorts: initialCraftingListView.sorts }))}>初期ソートに戻す</Button>
-          </Group>
         </Stack>
         {/* biome-ignore lint/a11y/useSemanticElements: Responsive grid table needs an independently scrolling body. */}
         <div role="table" aria-label="製作対象一覧" className={styles.list}>
           {/* biome-ignore lint/a11y/useSemanticElements: Responsive grid table row. */}
           <div role="row" tabIndex={-1} className={styles.header}>
-            <div role="columnheader" aria-label="製作済み" className={styles.check} />
+            {/* biome-ignore lint/a11y/useSemanticElements: Responsive grid column header contains the sort reset action. */}
+            <div role="columnheader" aria-label="製作済み" className={styles.check}>
+              <Tooltip label="ソート順をリセット" events={{ hover: true, focus: true, touch: false }}>
+                <ActionIcon variant="subtle" color="gray" size={24} type="button" aria-label="ソート順をリセット" disabled={disabled || isInitialSort} onClick={() => setView(previous => ({ ...previous, sorts: initialCraftingListView.sorts }))}>
+                  <IconRotateCounterclockwise size={16} aria-hidden />
+                </ActionIcon>
+              </Tooltip>
+            </div>
             {columns.map(column => {
               const index = view.sorts.findIndex(sort => sort.field === column.field);
               const direction = view.sorts[index]?.direction;
