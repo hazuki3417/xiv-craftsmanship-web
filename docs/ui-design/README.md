@@ -12,10 +12,10 @@
 | --- | --- | --- |
 | [screen-structure.md](./screen-structure.md) | 画面分割、切替、レスポンシブ、全体レイアウト | 基本方針合意済み。詳細は継続検討 |
 | [craft-planning.md](./craft-planning.md) | 製作計画：検索・製作リスト・プレビュー・BOM・レシピ選択 | 基本方針とレシピ選択UI詳細に合意済み。実APIとの最終照合は未完了 |
-| [required-materials.md](./required-materials.md) | 必要素材：調達対象の確認 | 旧調達案の記録。現行Segmentは空であり、詳細UIは再検討する |
+| [required-materials.md](./required-materials.md) | 必要素材：調達対象の確認 | 調達画面の設計・本体実装完了（PR #36） |
 | [procurement-use-cases.md](./procurement-use-cases.md) | 調達ドメインを起点としたユースケース一覧・対応状況 | 初期12件を保持し、対応・対象外の判断理由を継続管理 |
 | [crafting-use-cases.md](./crafting-use-cases.md) | 製作ユースケースと対応範囲 | 2026-12-06合意 |
-| [crafting.md](./crafting.md) | 製作画面の仕様 | 基本仕様合意、Storybookレビュー中 |
+| [crafting.md](./crafting.md) | 製作画面の仕様 | UI確定・Storybook利用者レビュー完了。本体接続・CI/VRTは未完了 |
 | [required-materials-proposal.md](./required-materials-proposal.md) | 必要素材画面の一括設計の決定履歴 | レビュー済みの選択肢と採用理由・保留事項を記録 |
 | [frontend-implementation-plan.md](./frontend-implementation-plan.md) | フロント新規実装の基本方針 | 旧実装の流用を前提にしない再実装方針と移行の大枠 |
 | [frontend-architecture-proposal.md](./frontend-architecture-proposal.md) | フロント新規アーキテクチャ | ディレクトリ、依存方向、単一状態遷移・保存、隔離構築と切替の方針を採用 |
