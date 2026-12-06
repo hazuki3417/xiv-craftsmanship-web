@@ -217,7 +217,8 @@ export const RecipeMenuOpen: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getAllByRole("button", { name: /コバルトインゴットの製作レシピ/ })[0]);
-    await expect(await within(canvasElement.ownerDocument.body).findByRole("menuitem", { name: "甲冑師 · Lv. 42" })).toBeVisible();
+    const body = within(canvasElement.ownerDocument.body);
+    await waitFor(() => expect(body.getByRole("menuitem", { name: "甲冑師 · Lv. 42" })).toBeVisible());
   },
 };
 export const SharedRecipeInteraction: Story = {
@@ -228,7 +229,8 @@ export const SharedRecipeInteraction: Story = {
     await userEvent.click(canvas.getAllByText("コバルトインゴット", { exact: true })[1]);
     await expect(canvas.getAllByText("コバルト鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1);
     await userEvent.click(canvas.getAllByRole("button", { name: /コバルトインゴットの製作レシピ/ })[0]);
-    await userEvent.click(await body.findByRole("menuitem", { name: "甲冑師 · Lv. 42" }));
+    await waitFor(() => expect(body.getByRole("menuitem", { name: "甲冑師 · Lv. 42" })).toBeVisible());
+    await userEvent.click(body.getByRole("menuitem", { name: "甲冑師 · Lv. 42" }));
     await expect(canvas.getAllByRole("button", { name: /コバルトインゴットの製作レシピ: 甲冑師/ })).toHaveLength(2);
     await expect(canvas.getAllByText("鉄鉱", { exact: true }).filter(element => element.getClientRects().length > 0)).toHaveLength(1);
     const input = canvas.getByLabelText("希望数量");
