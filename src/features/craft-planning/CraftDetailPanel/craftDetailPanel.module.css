@@ -23,3 +23,16 @@
 @media (height < 30em) {
   .bom :global(.mantine-ScrollArea-viewport) { max-height: max(6rem, 45dvh); }
 }
+
+.breakdownTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  white-space: nowrap;
+  border-radius: var(--mantine-radius-default);
+  color: var(--mantine-color-dimmed);
+}
+.breakdownTrigger:hover { background: var(--mantine-color-default-hover); }
+.breakdownTrigger svg { flex-shrink: 0; }
+.expandedChevron { transform: rotate(180deg); }

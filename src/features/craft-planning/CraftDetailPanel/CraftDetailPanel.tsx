@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, type Ref } from "react";
-import { Accordion, Button, Loader, Divider, Group, Paper, ScrollArea, Stack, Text, Title } from "@mantine/core";
+import { useEffect, useId, useState, type Ref } from "react";
+import { Button, Collapse, Loader, Divider, Group, Paper, ScrollArea, Stack, Text, Title, UnstyledButton } from "@mantine/core";
+import { IconChevronDown } from "@tabler/icons-react";
 import type { CalculatedPlan } from "@/domain/bom/calculate";
 import type { Recipe } from "@/domain/bom/model";
 import type { EditorSelection, PlannedProduct } from "@/domain/planning/model";
@@ -32,9 +33,10 @@ export function CraftDetailPanel({
   mode, product, recipe, plan, bomViewportRef, request, error, onQuantityChange,
   onRecipeChange, onAdd, onRemove, initialBreakdownExpanded = false, initiallyCollapsedBomPaths, initiallyOpenRecipeMenuPath,
 }: CraftDetailPanelProps) {
-  const [expanded, setExpanded] = useState<string | null>(initialBreakdownExpanded ? "breakdown" : null);
+  const [expanded, setExpanded] = useState(initialBreakdownExpanded);
+  const breakdownId = useId();
   useEffect(() => {
-    if (mode === "none") setExpanded(null);
+    if (mode === "none") setExpanded(false);
   }, [mode]);
   const registered = mode === "registered";
   const selected = mode !== "none";
@@ -75,27 +77,26 @@ export function CraftDetailPanel({
         {!selected ? (
           <Text c="dimmed">製作品を選択してください</Text>
         ) : !ready || !product || !recipe || !plan ? null : (
-          <>
-            <QuantityEditor key={product.recipeId} quantity={product.quantity} onCommit={onQuantityChange} />
-            <Accordion variant="unstyled" value={expanded} onChange={setExpanded}>
-              <Accordion.Item value="breakdown">
-                <Accordion.Control>
-                  <Text size="xs" c="dimmed">計算内訳</Text>
-                </Accordion.Control>
-                <Accordion.Panel>
-                  <Stack gap="xs">
-                    {breakdown.map(([label, value, unit]) => (
-                      <Group key={label} justify="space-between" wrap="nowrap">
-                        <Text size="xs" c="dimmed">{label}</Text>
-                        <Text size="xs" style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{value.toLocaleString("ja-JP")}{unit}</Text>
-                      </Group>
-                    ))}
-                  </Stack>
-                </Accordion.Panel>
-              </Accordion.Item>
-            </Accordion>
-
-          </>
+          <div>
+            <QuantityEditor key={product.recipeId} quantity={product.quantity} onCommit={onQuantityChange}
+              action={
+                <UnstyledButton type="button" className={styles.breakdownTrigger} aria-expanded={expanded} aria-controls={breakdownId} onClick={() => setExpanded(previous => !previous)}>
+                  <Text size="xs" c="dimmed" component="span">計算内訳</Text>
+                  <IconChevronDown size={14} aria-hidden className={expanded ? styles.expandedChevron : undefined} />
+                </UnstyledButton>
+              }
+            />
+            <Collapse expanded={expanded} id={breakdownId}>
+              <Stack gap="xs" pt="xs">
+                {breakdown.map(([label, value, unit]) => (
+                  <Group key={label} justify="space-between" wrap="nowrap">
+                    <Text size="xs" c="dimmed">{label}</Text>
+                    <Text size="xs" style={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{value.toLocaleString("ja-JP")}{unit}</Text>
+                  </Group>
+                ))}
+              </Stack>
+            </Collapse>
+          </div>
         )}
         </Stack>
         {selected && !ready && (
