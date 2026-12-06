@@ -52,13 +52,13 @@
 .list { --procurement-scrollbar-size: 0.75rem; min-width: 0; }
 .materialRow {
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) 7rem;
+  grid-template-columns: 2rem minmax(0, 1fr) 8.5rem;
   align-items: center;
   column-gap: var(--mantine-spacing-xs);
 }
 .tableHeader {
   display: grid;
-  grid-template-columns: 2rem minmax(0, 1fr) 7rem;
+  grid-template-columns: 2rem minmax(0, 1fr) 8.5rem;
   grid-template-areas: "check name quantity" "check category quantity";
   align-items: center;
   gap: var(--mantine-spacing-xs);
@@ -66,21 +66,25 @@
   padding-block: var(--mantine-spacing-xs);
   border-bottom: 1px solid var(--mantine-color-default-border);
 }
-.checkHeader { grid-area: check; }
+.checkHeader { grid-area: check; display: flex; align-items: center; justify-content: center; }
+.nameHeader, .categoryHeader, .quantityHeader { display: flex; align-items: center; min-width: 0; }
 .nameHeader { grid-area: name; }
 .categoryHeader { grid-area: category; }
-.sortHeader span { overflow-wrap: anywhere; }
+.sortHeader span { margin: 0; line-height: inherit; overflow-wrap: anywhere; }
 .sortHeader {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
+  min-height: 1.5rem;
+  line-height: 1.25;
   color: var(--mantine-color-text);
   max-width: 100%;
 }
 .sortHeader:not(:disabled):hover { color: var(--mantine-color-blue-light-color); }
 .sortHeader:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 2px; }
 .sortHeader:disabled { color: var(--mantine-color-dimmed); cursor: default; }
-.sortHeader svg { flex-shrink: 0; }
+.sortHeader svg, .checkHeader svg { display: block; flex-shrink: 0; }
+.quantityHeader .sortHeader, .quantityHeader .sortHeader span { white-space: nowrap; flex-shrink: 0; overflow-wrap: normal; }
 .quantityHeader { grid-area: quantity; justify-self: end; padding-inline-end: var(--copy-button-space); }
 .materialRow {
   grid-template-areas: "check name quantity" "check category quantity";

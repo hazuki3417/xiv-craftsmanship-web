@@ -162,7 +162,7 @@ export const ProcurementInteraction: Story = {
     await selectScreen("製作");
     await selectScreen("調達");
     await expect(searchInput).toHaveValue("コバルト鉱");
-    await expect(canvas.getByRole("columnheader", { name: "必要数量" })).toHaveAttribute("aria-sort", "ascending");
+    await expect(canvas.getByRole("button", { name: "必要数量" })).toHaveAttribute("aria-description", "優先順位 2、昇順");
     await expect(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })).toBeChecked();
     await selectScreen("計画");
     const input = canvas.getByLabelText("希望数量");

@@ -1,11 +1,11 @@
 "use client";
 
 import type { Ref } from "react";
-import { Box, Checkbox, ScrollArea, Text, UnstyledButton } from "@mantine/core";
-import { IconArrowDown, IconArrowUp, IconArrowsSort } from "@tabler/icons-react";
+import { ActionIcon, Box, Checkbox, ScrollArea, Text, UnstyledButton } from "@mantine/core";
+import { IconArrowDown, IconArrowUp, IconArrowsSort, IconRotate } from "@tabler/icons-react";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
 import { CopyIconButton } from "@/ui/CopyIconButton/CopyIconButton";
-import { categoryLabels, nextMaterialSort, type MaterialListView, type MaterialSort, type MaterialSortField } from "../materialListView";
+import { categoryLabels, initialMaterialListView, nextMaterialSort, type MaterialListView, type MaterialSort, type MaterialSortField } from "../materialListView";
 import styles from "../procurement.module.css";
 
 interface Props {
@@ -19,32 +19,40 @@ interface Props {
   readonly onToggle: (itemId: string) => void;
 }
 
-function SortHeader({ label, field, sort, disabled, onSortChange }: {
+function SortHeader({ label, field, sorts, disabled, onSortChange }: {
   readonly label: string;
   readonly field: MaterialSortField;
-  readonly sort: MaterialSort;
+  readonly sorts: readonly MaterialSort[];
   readonly disabled: boolean;
-  readonly onSortChange: (sort: MaterialSort) => void;
+  readonly onSortChange: (sorts: readonly MaterialSort[]) => void;
 }) {
-  const ascending = sort === `${field}Asc`;
-  const descending = sort === `${field}Desc`;
+  const index = sorts.findIndex(sort => sort.field === field);
+  const direction = sorts[index]?.direction;
+  const ascending = direction === "asc";
+  const descending = direction === "desc";
   const Icon = ascending ? IconArrowUp : descending ? IconArrowDown : IconArrowsSort;
   const headerClass = field === "quantity" ? styles.quantityHeader : field === "category" ? styles.categoryHeader : styles.nameHeader;
-  return <Box role="columnheader" aria-sort={ascending ? "ascending" : descending ? "descending" : "none"} className={headerClass}>
-    <UnstyledButton type="button" disabled={disabled} className={styles.sortHeader} onClick={() => onSortChange(nextMaterialSort(sort, field))}>
+  return <Box role="columnheader" aria-label={label} aria-sort={index === 0 ? ascending ? "ascending" : "descending" : "none"} className={headerClass}>
+    <UnstyledButton type="button" disabled={disabled} className={styles.sortHeader} aria-label={label} aria-description={index >= 0 ? `優先順位 ${index + 1}、${ascending ? "昇順" : "降順"}` : "指定なし"} onClick={() => onSortChange(nextMaterialSort(sorts, field))}>
       <Text component="span" size="xs">{label}</Text><Icon size={14} aria-hidden="true" />
+      {index >= 0 && <Text component="span" size="xs" c="dimmed" aria-hidden>{index + 1}</Text>}
     </UnstyledButton>
   </Box>;
 }
 
 export function MaterialList({ rows, viewportRef, acquired, view, disabled, emptyState, onViewChange, onToggle }: Props) {
-  const sortProps = { sort: view.sort, disabled, onSortChange: (sort: MaterialSort) => onViewChange({ ...view, sort }) };
+  const sortProps = { sorts: view.sorts, disabled, onSortChange: (sorts: readonly MaterialSort[]) => onViewChange({ ...view, sorts }) };
+  const isInitialSort = view.sorts.length === 1 && view.sorts[0].field === "name" && view.sorts[0].direction === "asc";
   return (
     // biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout.
     <div role="table" aria-label="必要素材一覧" className={styles.list}>
     {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}
     <div role="row" tabIndex={-1} className={styles.tableHeader}>
-      <Box role="columnheader" aria-label="調達済み" className={styles.checkHeader} />
+      <Box role="columnheader" aria-label="調達済み" className={styles.checkHeader}>
+        <ActionIcon variant="subtle" color="gray" size={24} type="button" aria-label="ソート順をリセット" disabled={disabled || isInitialSort} onClick={() => onViewChange({ ...view, sorts: initialMaterialListView.sorts })}>
+          <IconRotate size={16} aria-hidden />
+        </ActionIcon>
+      </Box>
       <SortHeader label="アイテム名" field="name" {...sortProps} />
       <SortHeader label="カテゴリ" field="category" {...sortProps} />
       <SortHeader label="必要数量" field="quantity" {...sortProps} />
