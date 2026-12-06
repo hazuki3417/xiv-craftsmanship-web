@@ -18,7 +18,7 @@ const materials: RequiredMaterial[] = [
   { itemId: "ice", itemName: "アイスシャード", category: "crystal", quantity: 24 },
   { itemId: "long", itemName: "非常に長いアイテム名称の折り返しを確認するためのサンプル素材", category: "leaf", quantity: 9999 },
 ];
-function Prototype({ onToggle, onReturnToPlanning, ...args }: ProcurementScreenProps) {
+function Prototype({ onToggle, ...args }: ProcurementScreenProps) {
   const [acquired, setAcquired] = useState(args.acquiredItemIds);
   const [notice, setNotice] = useState(args.resetNotice);
   return <ApplicationShell header={<ApplicationHeader />} fitViewport>
@@ -32,7 +32,7 @@ function Prototype({ onToggle, onReturnToPlanning, ...args }: ProcurementScreenP
       </Group>
       <ProcurementScreen {...args} acquiredItemIds={acquired} resetNotice={notice}
         onToggle={id => { setAcquired(previous => previous.includes(id) ? previous.filter(item => item !== id) : [...previous, id]); setNotice(false); onToggle(id); }}
-        onReturnToPlanning={onReturnToPlanning} />
+        />
     </Stack>
   </ApplicationShell>;
 }
@@ -41,7 +41,7 @@ const meta = {
   component: ProcurementScreen,
   parameters: { layout: "fullscreen" },
   render: args => <Prototype {...args} />,
-  args: { materials, acquiredItemIds: ["ingot", "ice"], hasRegisteredProducts: true, onToggle: fn(), onReturnToPlanning: fn() },
+  args: { materials, acquiredItemIds: ["ingot", "ice"], hasRegisteredProducts: true, onToggle: fn() },
 } satisfies Meta<typeof ProcurementScreen>;
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -59,16 +59,18 @@ export const FiltersAndCheck: Story = {
     const canvas = within(canvasElement);
     const search = canvas.getByRole("textbox", { name: "素材名検索" });
     await userEvent.type(search, "コバルト");
-    await waitFor(() => expect(canvas.getByText("2 品目を表示")).toBeVisible());
+    await waitFor(() => expect(canvas.getAllByRole("row")).toHaveLength(3));
     await userEvent.click(canvas.getByText("末端素材", { selector: "label" }));
-    await waitFor(() => expect(canvas.getByText("1 品目を表示")).toBeVisible());
+    await waitFor(() => expect(canvas.getAllByRole("row")).toHaveLength(2));
     await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
     await expect(args.onToggle).toHaveBeenCalledWith("ore");
     await waitFor(() => expect(canvas.getByText("調達済み 3 / 9 品目")).toBeVisible());
     await userEvent.click(canvas.getByText("未調達", { selector: "label" }));
     await waitFor(() => expect(canvas.getByText("条件に一致する素材がありません")).toBeVisible());
-    await userEvent.click(canvas.getByRole("button", { name: "表示条件を解除" }));
-    await waitFor(() => expect(canvas.getByText("9 品目を表示")).toBeVisible());
+    await userEvent.click(canvas.getByText("すべて", { selector: "label" }));
+    await userEvent.click(canvas.getByText("末端素材", { selector: "label" }));
+    await userEvent.click(canvas.getByRole("button", { name: "検索をクリア" }));
+    await waitFor(() => expect(canvas.getAllByRole("row")).toHaveLength(10));
     await expect(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })).toBeChecked();
   },
 };
@@ -98,5 +100,22 @@ export const SortByColumn: Story = {
     await userEvent.click(nameButton);
     await expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
     await expect(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })).toBeChecked();
+  },
+};
+
+export const EmptyPlanInteraction: Story = {
+  tags: ["interaction"], args: EmptyPlan.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("製作品が登録されていません")).toBeVisible();
+    await expect(canvas.queryByRole("button", { name: "計画へ戻る" })).not.toBeInTheDocument();
+  },
+};
+export const ErrorInteraction: Story = {
+  tags: ["interaction"], args: Error.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("alert")).toHaveTextContent("素材データに不整合があります。");
+    await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
   },
 };

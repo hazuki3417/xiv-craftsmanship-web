@@ -45,21 +45,9 @@
   border-bottom: 1px solid var(--mantine-color-default-border);
 }
 .materialRow > :first-child { grid-area: check; }
-.itemName { grid-area: name; min-width: 0; }
-.nameText { overflow-wrap: anywhere; }
-.category { grid-area: category; padding-left: 2.25rem; overflow-wrap: anywhere; }
+.itemName { grid-area: name; min-width: 0; overflow-wrap: anywhere; }
+.category { grid-area: category; overflow-wrap: anywhere; }
 .quantity { grid-area: quantity; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.placeholderIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  flex-shrink: 0;
-  border-radius: var(--mantine-radius-sm);
-  background: var(--mantine-color-default-hover);
-  color: var(--mantine-color-dimmed);
-}
 @media (min-width: 48em) {
   .searchControls { grid-template-columns: minmax(0, 1fr) auto; }
   .tableHeader, .materialRow {
@@ -77,7 +65,6 @@
   .categoryHeader { display: block; }
   .checkHeaderLabel { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .materialRow { grid-template-areas: "check name category quantity"; }
-  .category { padding-left: 0; }
 }
 @media (min-width: 48em) and (min-height: 30em) {
   .panel, .content { display: flex; flex-direction: column; flex: 1; min-height: 0; }
