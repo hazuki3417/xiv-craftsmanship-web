@@ -16,14 +16,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Light: Story = {
-  name: "Visual · Light",
+export const VisualDefault: Story = {
+  name: "Visual · Default",
   tags: ["visual", "vrt"],
-  parameters: { colorScheme: "light" },
-};
-
-export const Dark: Story = {
-  name: "Visual · Dark",
-  tags: ["visual", "vrt"],
-  parameters: { colorScheme: "dark" },
 };

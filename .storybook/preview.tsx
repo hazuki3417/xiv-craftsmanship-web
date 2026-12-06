@@ -7,10 +7,10 @@ const preview: Preview = {
   globalTypes: {
     colorScheme: {
       description: "Color scheme",
-      toolbar: { icon: "paintbrush", items: ["light", "dark"] },
+      toolbar: { icon: "paintbrush", items: ["interactive", "light", "dark"] },
     },
   },
-  initialGlobals: { colorScheme: "light" },
+  initialGlobals: { colorScheme: "interactive" },
   parameters: {
     layout: "padded",
     options: {
@@ -30,9 +30,11 @@ const preview: Preview = {
     <MantineProvider
       theme={theme}
       defaultColorScheme="light"
-      forceColorScheme={context.parameters.colorScheme === "dark" || context.parameters.colorScheme === "light"
-        ? context.parameters.colorScheme
-        : context.globals.colorScheme === "dark" ? "dark" : "light"}
+      forceColorScheme={context.parameters.allowColorSchemeToggle
+        ? undefined
+        : context.globals.colorScheme === "dark" || context.globals.colorScheme === "light"
+          ? context.globals.colorScheme
+          : undefined}
     >
       <Story />
     </MantineProvider>

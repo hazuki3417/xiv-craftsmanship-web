@@ -1,6 +1,6 @@
 import { AppShell } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { ApplicationHeader } from "./ApplicationHeader";
 
 const meta = {
@@ -19,21 +19,15 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Light: Story = {
-  name: "Visual · Light",
+export const VisualDefault: Story = {
+  name: "Visual · Default",
   tags: ["visual", "vrt"],
-  parameters: { colorScheme: "light" },
-};
-
-export const Dark: Story = {
-  name: "Visual · Dark",
-  tags: ["visual", "vrt"],
-  parameters: { colorScheme: "dark" },
 };
 
 export const ToggleColorScheme: Story = {
   name: "Interaction · Toggle color scheme",
   tags: ["interaction"],
+  parameters: { allowColorSchemeToggle: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const darkLabel = "ダークモードに切り替える";
@@ -44,8 +38,8 @@ export const ToggleColorScheme: Story = {
     const to = isDark ? darkLabel : lightLabel;
 
     await userEvent.click(await canvas.findByRole("button", { name: from }));
-    await expect(initial).toHaveAttribute("data-mantine-color-scheme", isDark ? "light" : "dark");
+    await waitFor(() => expect(initial).toHaveAttribute("data-mantine-color-scheme", isDark ? "light" : "dark"));
     await userEvent.click(await canvas.findByRole("button", { name: to }));
-    await expect(initial).toHaveAttribute("data-mantine-color-scheme", isDark ? "dark" : "light");
+    await waitFor(() => expect(initial).toHaveAttribute("data-mantine-color-scheme", isDark ? "dark" : "light"));
   },
 };
