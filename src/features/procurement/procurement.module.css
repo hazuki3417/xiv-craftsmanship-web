@@ -26,18 +26,27 @@
   .progressCount { grid-column: 3; }
 }
 .filterControls {
+  container-type: inline-size;
+  container-name: procurement-filters;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: var(--mantine-spacing-lg);
+  column-gap: var(--mantine-spacing-md);
   row-gap: var(--mantine-spacing-xs);
 }
 .filterGroup {
-  flex: 0 1 auto;
+  flex: 0 1 100%;
   min-width: 0;
   max-width: 100%;
 }
 .filterGroup label { font-size: var(--mantine-font-size-xs); }
+@container procurement-filters (min-width: 32rem) {
+  .filterGroup { flex: 0 1 auto; }
+  .filterGroup + .filterGroup {
+    border-inline-start: 1px solid var(--mantine-color-default-border);
+    padding-inline-start: var(--mantine-spacing-md);
+  }
+}
 .materialRow {
   display: grid;
   grid-template-columns: 2rem minmax(0, 1fr) 7rem;
