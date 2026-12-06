@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Group, Menu, Stack, Text, Tree, UnstyledButton, useTree, type TreeNodeData, type RenderTreeNodePayload } from "@mantine/core";
 import { IconCheck, IconChevronDown, IconChevronRight } from "@tabler/icons-react";
 import type { Material, Recipe } from "@/domain/bom/model";
@@ -75,10 +75,19 @@ export interface BomTreeProps {
 }
 
 function MaterialTree({ recipe, plan, onRecipeChange }: BomTreeProps) {
-  const nodes = toBomNodes(recipe.materials, plan.materials);
-  const values = expandableValues(nodes);
+  // Mantine Tree initializes its controller when data changes. Keep the data
+  // reference stable across controller-only renders to avoid reinitialization loops.
+  const nodes = useMemo(
+    () => toBomNodes(recipe.materials, plan.materials),
+    [recipe.materials, plan.materials],
+  );
+  const values = useMemo(() => expandableValues(nodes), [nodes]);
   const signature = JSON.stringify(values);
-  const tree = useTree({ initialExpandedState: Object.fromEntries(values.map(value => [value, true])) });
+  const initialExpandedState = useMemo(
+    () => Object.fromEntries(values.map(value => [value, true])),
+    [values],
+  );
+  const tree = useTree({ initialExpandedState });
   const { setExpandedState } = tree;
   const appliedSignature = useRef(signature);
   // The controller setter may change identity on every render. Only reconcile when
