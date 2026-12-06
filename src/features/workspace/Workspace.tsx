@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import { Alert, Button, Group, Loader, SegmentedControl, Stack, Text } from "@mantine/core";
+import { Alert, Button, Group, Loader, Stack, Text } from "@mantine/core";
 import { CraftingScreen } from "@/features/crafting/CraftingScreen";
 import { projectCrafting } from "./craftingProjection";
 import { ProcurementScreen } from "@/features/procurement/ProcurementScreen";
@@ -11,6 +11,7 @@ import { ApplicationHeader } from "@/features/application-shell/ApplicationHeade
 import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell";
 import type { CraftSearch } from "@/infrastructure/api/searchCrafts";
 import styles from "./workspace.module.css";
+import { WorkflowStepper, type WorkspaceScreen } from "./WorkflowStepper";
 import { usePlanningWorkspace } from "./usePlanningWorkspace";
 
 export function Workspace() {
@@ -19,7 +20,7 @@ export function Workspace() {
 }
 
 export function WorkspaceView({ workspace, search, initialScreen = "planning" }: { readonly workspace: ReturnType<typeof usePlanningWorkspace>; readonly search?: CraftSearch; readonly initialScreen?: "planning" | "materials" | "crafting" }) {
-  const [screen, setScreen] = useState<string>(initialScreen);
+  const [screen, setScreen] = useState<WorkspaceScreen>(initialScreen);
   const { status, error } = workspace;
   const procurementViewport = useRef<HTMLDivElement>(null);
   const procurementScroll = useRef({ list: 0, document: 0 });
@@ -29,7 +30,7 @@ export function WorkspaceView({ workspace, search, initialScreen = "planning" }:
   const fitViewport = status === "ready";
   const procurement = projectProcurement(workspace.plans, workspace.state.registered.length);
   const crafting = projectCrafting(workspace.plans, workspace.state.registered.length, workspace.recipes);
-  const changeScreen = (next: string) => {
+  const changeScreen = (next: WorkspaceScreen) => {
     if (screen === "crafting" && next !== screen) {
       if (window.matchMedia(boundedQuery).matches) {
         craftingScroll.current.list = craftingViewport.current?.scrollTop ?? 0;
@@ -81,18 +82,7 @@ export function WorkspaceView({ workspace, search, initialScreen = "planning" }:
         )}
         {status === "ready" && (
           <>
-            <Group>
-              <SegmentedControl
-                value={screen}
-                onChange={changeScreen}
-                data={[
-                  { value: "planning", label: "計画" },
-                  { value: "materials", label: "調達" },
-                  { value: "crafting", label: "製作" },
-                ]}
-                aria-label="画面を選択"
-              />
-            </Group>
+            <WorkflowStepper screen={screen} onChange={changeScreen} />
             {showError && (
               <Alert color="red" title="処理を完了できませんでした" role="alert">{error}</Alert>
             )}

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Group, SegmentedControl, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader";
 import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell";
+import { WorkflowStepper } from "@/features/workspace/WorkflowStepper";
 import type { CraftingRow } from "./craftingListView";
 import { CraftingScreen, type CraftingScreenProps } from "./CraftingScreen";
 
@@ -20,7 +21,7 @@ function Prototype({ onToggle, ...args }: CraftingScreenProps) {
   const [notice, setNotice] = useState(args.resetNotice);
   return <ApplicationShell header={<ApplicationHeader />} fitViewport>
     <Stack gap="sm" style={{ flex: 1, minHeight: 0 }}>
-      <Group style={{ flexShrink: 0 }}><SegmentedControl aria-label="画面を選択" value="crafting" data={[{ value: "planning", label: "計画", disabled: true }, { value: "materials", label: "調達", disabled: true }, { value: "crafting", label: "製作" }]} /></Group>
+      <WorkflowStepper screen="crafting" />
       <CraftingScreen {...args} completedRecipeIds={completed} resetNotice={notice} onToggle={id => {
         setCompleted(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]);
         setNotice(false);

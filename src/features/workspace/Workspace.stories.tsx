@@ -414,3 +414,23 @@ export const BoundaryTableScrollInteraction: Story = {
     await expect(canvas.getByRole("region", { name: "必要素材のスクロール領域" }).scrollTop).toBeGreaterThan(0);
   },
 };
+
+export const WorkflowNavigationInteraction: Story = {
+  tags: ["interaction"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nav = within(canvas.getByRole("navigation", { name: "画面を選択" }));
+    for (const [label, number] of [["計画", "1"], ["調達", "2"], ["製作", "3"]]) {
+      await expect(nav.getByRole("button", { name: label })).toHaveTextContent(number);
+      await expect(nav.getByRole("button", { name: label })).toBeEnabled();
+    }
+    for (const label of ["製作", "計画", "調達", "製作"]) {
+      const button = nav.getByRole("button", { name: label });
+      await userEvent.click(button);
+      await expect(button).toHaveAttribute("aria-current", "step");
+      await expect(canvas.getByRole("region", { name: `${label}画面` })).toBeVisible();
+      await expect(nav.getAllByRole("button").filter(value => value.getAttribute("aria-current") === "step")).toHaveLength(1);
+      await expect(nav.getByRole("button", { name: "計画" })).toHaveTextContent("1");
+    }
+  },
+};

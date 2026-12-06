@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Group, SegmentedControl, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
 import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader";
 import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell";
+import { WorkflowStepper } from "@/features/workspace/WorkflowStepper";
 import { ProcurementScreen, type ProcurementScreenProps } from "./ProcurementScreen";
 
 const materials: RequiredMaterial[] = [
@@ -23,13 +24,7 @@ function Prototype({ onToggle, ...args }: ProcurementScreenProps) {
   const [notice, setNotice] = useState(args.resetNotice);
   return <ApplicationShell header={<ApplicationHeader />} fitViewport>
     <Stack gap="sm" style={{ flex: 1, minHeight: 0 }}>
-      <Group style={{ flexShrink: 0 }}>
-        <SegmentedControl aria-label="画面を選択" value="materials" data={[
-          { value: "planning", label: "計画", disabled: true },
-          { value: "materials", label: "調達" },
-          { value: "crafting", label: "製作", disabled: true },
-        ]} />
-      </Group>
+      <WorkflowStepper screen="materials" />
       <ProcurementScreen {...args} acquiredItemIds={acquired} resetNotice={notice}
         onToggle={id => { setAcquired(previous => previous.includes(id) ? previous.filter(item => item !== id) : [...previous, id]); setNotice(false); onToggle(id); }}
         />
