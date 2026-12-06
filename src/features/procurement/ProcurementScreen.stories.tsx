@@ -1,0 +1,74 @@
+import { useState } from "react";
+import { Group, SegmentedControl, Stack } from "@mantine/core";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import type { RequiredMaterial } from "@/domain/bom/aggregate";
+import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader";
+import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell";
+import { ProcurementScreen, type ProcurementScreenProps } from "./ProcurementScreen";
+
+const materials: RequiredMaterial[] = [
+  { itemId: "ingot", itemName: "コバルトインゴット", category: "intermediate", quantity: 12 },
+  { itemId: "ore", itemName: "コバルト鉱", category: "leaf", quantity: 24 },
+  { itemId: "iron", itemName: "鉄鉱", category: "leaf", quantity: 6 },
+  { itemId: "leather", itemName: "ボアレザー", category: "intermediate", quantity: 6 },
+  { itemId: "hide", itemName: "ボアの粗皮", category: "leaf", quantity: 12 },
+  { itemId: "fire", itemName: "ファイアシャード", category: "crystal", quantity: 18 },
+  { itemId: "earth", itemName: "アースシャード", category: "crystal", quantity: 1200 },
+  { itemId: "ice", itemName: "アイスシャード", category: "crystal", quantity: 24 },
+  { itemId: "long", itemName: "非常に長いアイテム名称の折り返しを確認するためのサンプル素材", category: "leaf", quantity: 9999 },
+];
+function Prototype({ onToggle, onReturnToPlanning, ...args }: ProcurementScreenProps) {
+  const [acquired, setAcquired] = useState(args.acquiredItemIds);
+  const [notice, setNotice] = useState(args.resetNotice);
+  return <ApplicationShell header={<ApplicationHeader />} fitViewport>
+    <Stack gap="xl" style={{ flex: 1, minHeight: 0 }}>
+      <Group style={{ flexShrink: 0 }}>
+        <SegmentedControl aria-label="画面を選択" value="materials" data={[
+          { value: "planning", label: "計画", disabled: true },
+          { value: "materials", label: "調達" },
+          { value: "crafting", label: "製作", disabled: true },
+        ]} />
+      </Group>
+      <ProcurementScreen {...args} acquiredItemIds={acquired} resetNotice={notice}
+        onToggle={id => { setAcquired(previous => previous.includes(id) ? previous.filter(item => item !== id) : [...previous, id]); setNotice(false); onToggle(id); }}
+        onReturnToPlanning={onReturnToPlanning} />
+    </Stack>
+  </ApplicationShell>;
+}
+const meta = {
+  title: "Features/Procurement/ProcurementScreen",
+  component: ProcurementScreen,
+  parameters: { layout: "fullscreen" },
+  render: args => <Prototype {...args} />,
+  args: { materials, acquiredItemIds: ["ingot", "ice"], hasRegisteredProducts: true, onToggle: fn(), onReturnToPlanning: fn() },
+} satisfies Meta<typeof ProcurementScreen>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+// Candidate visuals remain outside VRT until the design is approved.
+export const Default: Story = { tags: ["visual"] };
+export const EmptyPlan: Story = { tags: ["visual"], args: { materials: [], acquiredItemIds: [], hasRegisteredProducts: false } };
+export const AllDone: Story = { tags: ["visual"], args: { acquiredItemIds: materials.map(row => row.itemId) } };
+export const ResetNotice: Story = { tags: ["visual"], args: { acquiredItemIds: [], resetNotice: true } };
+export const Error: Story = { tags: ["visual"], args: { error: "素材データに不整合があります。", materials: [], acquiredItemIds: [] } };
+export const ManyMaterials: Story = { tags: ["visual"], args: { materials: Array.from({ length: 80 }, (_, index) => ({ ...materials[index % materials.length], itemId: "item-" + index, itemName: "素材 " + String(index + 1).padStart(2, "0") })), acquiredItemIds: [] } };
+export const FiltersAndCheck: Story = {
+  tags: ["interaction"],
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const search = canvas.getByRole("textbox", { name: "素材名検索" });
+    await userEvent.type(search, "コバルト");
+    await waitFor(() => expect(canvas.getByText("2 品目を表示")).toBeVisible());
+    await userEvent.click(canvas.getByText("末端素材", { selector: "label" }));
+    await waitFor(() => expect(canvas.getByText("1 品目を表示")).toBeVisible());
+    await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
+    await expect(args.onToggle).toHaveBeenCalledWith("ore");
+    await waitFor(() => expect(canvas.getByText("調達済み 3 / 9 品目")).toBeVisible());
+    await userEvent.click(canvas.getByText("未調達", { selector: "label" }));
+    await waitFor(() => expect(canvas.getByText("条件に一致する素材がありません")).toBeVisible());
+    await userEvent.click(canvas.getByRole("button", { name: "表示条件を解除" }));
+    await waitFor(() => expect(canvas.getByText("9 品目を表示")).toBeVisible());
+    await expect(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })).toBeChecked();
+  },
+};
