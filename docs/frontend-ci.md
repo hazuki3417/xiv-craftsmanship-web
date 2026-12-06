@@ -7,6 +7,10 @@
 - **今回対象外**は Storybookテスト連携、Playwright、VRT/Dockerテスト環境、およびCD。現時点で無理に同等化しない。
 - 既存テストは現在成功しているため維持する。CI構築を優先し、既存Lint違反の全面修正やアプリ改修はその後に進める。
 
+## ブランチ運用（2026-12-06更新）
+
+`develop` をデフォルト・開発基準、`main` をリリース用とする。CIは両方へのPRで変更対象に応じて実行する。Storybook Interaction/VRTとDocker buildは独立したCIとして維持する。VRT候補は明示した作業ブランチへPRを作成する。ECRへのデプロイは `main` に限定する。
+
 ## 目的と参考実装
 
 本リポジトリ直下にある Next.js フロントエンドに対して、PRごとの自動チェックと再現可能なローカル実行手順を用意する。
@@ -45,11 +49,11 @@ npm run build
 | `frontend-lint.yml` | PRで変更された `src` のTypeScriptファイルのみ `biome lint` | Biome lint（既存Lint違反は一旦ベースライン扱い） |
 | `frontend-build.yml` | `npm run build` | Next.js本番ビルド |
 
-- `main` 向けpull requestの `src/**`・ルート設定ファイル、CI設定またはDevbox設定変更で起動する。
+- `develop`（通常開発）および `main`（リリース）向けpull requestの `src/**`・ルート設定ファイル、CI設定またはDevbox設定変更で起動する。
 - `workflow_dispatch` から手動実行も可能。
 - `actions/checkout`、`actions/setup-node`、`npm ci` を使い、`package-lock.json` に依存するキャッシュを使用。
 - 権限は `contents: read` に限定し、pull request間の古い実行はキャンセルする。
-- 既存コードに大量のLint違反があるため、PRのLintゲートは**変更されたTypeScriptファイルに限定**する。git diffはPRのbase/head SHAを用い、削除済みファイルを除外する。workflow_dispatchでは直前のコミットとの差分を確認する。手元の `npm run check:lint` は引き続きソース全体を検査できる。
+- 既存コードに大量のLint違反があるため、PRのLintゲートは**変更されたTypeScriptファイルに限定**する。git diffはPRのbase/head SHAを用い、削除済みファイルを除外する。workflow_dispatchでは直前のコミットとの差分を確認する。手元の `npm run check:lint` は引き続きソース全体を検査できる。`npm run check:format` の既定比較元は `origin/develop` とし、リリース差分などは `BIOME_BASE_REF=origin/main` で上書きできる。
 - 変更された既存ファイルに過去から残るLint違反がある場合は、そのファイルを修正して合格させる。Lintルールを無効化したり既存テストを削除して通過させたりはしない。
 - デプロイやAWS認証・秘密情報へのアクセスは行わない。
 

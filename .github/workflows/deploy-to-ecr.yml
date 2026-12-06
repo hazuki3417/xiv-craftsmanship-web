@@ -17,6 +17,8 @@ env:
 
 jobs:
   deploy:
+    # The default branch is develop; manual dispatch must also select main.
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     permissions:
