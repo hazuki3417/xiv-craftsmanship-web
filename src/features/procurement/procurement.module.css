@@ -35,14 +35,26 @@
   color: var(--mantine-color-text);
   max-width: 100%;
 }
-.sortHeader:hover { color: var(--mantine-color-blue-light-color); }
+.sortHeader:not(:disabled):hover { color: var(--mantine-color-blue-light-color); }
 .sortHeader:focus-visible { outline: 2px solid var(--mantine-primary-color-filled); outline-offset: 2px; }
+.sortHeader:disabled { color: var(--mantine-color-dimmed); cursor: default; }
 .sortHeader svg { flex-shrink: 0; }
 .quantityHeader { justify-self: end; }
 .materialRow {
   grid-template-areas: "check name quantity" "check category quantity";
   padding-block: var(--mantine-spacing-xs);
   border-bottom: 1px solid var(--mantine-color-default-border);
+}
+.noticeRow {
+  padding-block: var(--mantine-spacing-xs);
+}
+.emptyRow {
+  min-height: 8rem;
+  padding: var(--mantine-spacing-sm);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
 }
 .materialRow > :first-child { grid-area: check; }
 .itemName { grid-area: name; min-width: 0; overflow-wrap: anywhere; }

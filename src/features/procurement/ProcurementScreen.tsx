@@ -23,7 +23,8 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
   const [view, setView] = useState(initialMaterialListView);
   const acquired = new Set(acquiredItemIds);
   const count = materials.filter(row => acquired.has(row.itemId)).length;
-  const visible = selectMaterials(materials, acquired, view);
+  const unavailable = !!error || !hasRegisteredProducts || materials.length === 0;
+  const visible = unavailable ? [] : selectMaterials(materials, acquired, view);
   const total = hasRegisteredProducts ? materials.length : 0;
   const completed = hasRegisteredProducts ? count : 0;
   const progress = total > 0 ? completed / total * 100 : 0;
@@ -35,30 +36,40 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
       </Group>
       {error ? <Progress.Root size="sm" role="progressbar" aria-label="調達進捗" aria-valuetext="算出できません" />
         : <Progress value={progress} aria-label="調達進捗" size="sm" />}
-      {error ? <Group gap="xs" wrap="nowrap" align="flex-start" c="red" role="alert">
-          <IconAlertCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
-          <Text size="xs" c="red">{error}</Text>
-        </Group>
-        : !hasRegisteredProducts ? <Text c="dimmed">製作品が登録されていません</Text>
-        : materials.length === 0 ? <Text c="dimmed">必要素材はありません</Text>
-        : <>
-          {completed === total ? (
+      <MaterialListControls view={view} onChange={setView} disabled={unavailable} />
+      <ScrollArea type="auto" scrollbars="y" className={styles.list}>
+        <MaterialList
+          rows={visible}
+          acquired={acquired}
+          sort={view.sort}
+          disabled={unavailable}
+          onSortChange={sort => setView(previous => ({ ...previous, sort }))}
+          onToggle={onToggle}
+          notice={!unavailable && completed === total ? (
             <Group gap="xs" wrap="nowrap" align="flex-start" c="green" role="status">
               <IconCircleCheck size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
               <Text size="xs" c="green">すべての品目の調達が完了しました</Text>
             </Group>
-          ) : resetNotice ? (
+          ) : !unavailable && resetNotice ? (
             <Group gap="xs" wrap="nowrap" align="flex-start" c="dimmed" role="status">
               <IconInfoCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
               <Text size="xs" c="dimmed">製作計画が変更されたため、調達済みチェックをリセットしました。</Text>
             </Group>
-          ) : null}
-          <MaterialListControls view={view} onChange={setView} />
-          <ScrollArea type="auto" scrollbars="y" className={styles.list}>
-            {visible.length ? <MaterialList rows={visible} acquired={acquired} sort={view.sort} onSortChange={sort => setView(previous => ({ ...previous, sort }))} onToggle={onToggle} />
-              : <Text c="dimmed" role="status">条件に一致する素材がありません</Text>}
-          </ScrollArea>
-        </>}
+          ) : undefined}
+          emptyContent={error ? (
+            <Group gap="xs" wrap="nowrap" align="flex-start" c="red" role="alert">
+              <IconAlertCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
+              <Text size="xs" c="red">{error}</Text>
+            </Group>
+          ) : (
+            <Text c="dimmed" role="status">
+              {!hasRegisteredProducts ? "製作品が登録されていません"
+                : materials.length === 0 ? "必要素材はありません"
+                : "条件に一致する素材がありません"}
+            </Text>
+          )}
+        />
+      </ScrollArea>
     </Stack>
   </Paper>;
 }

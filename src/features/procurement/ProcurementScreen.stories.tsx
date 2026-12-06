@@ -66,7 +66,9 @@ export const FiltersAndCheck: Story = {
     await expect(args.onToggle).toHaveBeenCalledWith("ore");
     await waitFor(() => expect(canvas.getByText("調達済み 3 / 9 品目")).toBeVisible());
     await userEvent.click(canvas.getByText("未調達", { selector: "label" }));
-    await waitFor(() => expect(canvas.getByText("条件に一致する素材がありません")).toBeVisible());
+    await waitFor(() => expect(within(canvas.getByRole("table")).getByText("条件に一致する素材がありません")).toBeVisible());
+    await expect(search).toBeEnabled();
+    await expect(canvas.getByRole("button", { name: "必要数量" })).toBeEnabled();
     await userEvent.click(canvas.getByText("すべて", { selector: "label" }));
     await userEvent.click(canvas.getByText("末端素材", { selector: "label" }));
     await userEvent.click(canvas.getByRole("button", { name: "検索をクリア" }));
@@ -111,8 +113,13 @@ export const EmptyPlanInteraction: Story = {
     await expect(canvas.getByText("調達済み 0 / 0 品目")).toBeVisible();
     await expect(canvas.getByRole("progressbar")).toBeVisible();
     await expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
-    await expect(canvas.getByText("製作品が登録されていません")).toBeVisible();
-    await expect(canvas.queryByRole("textbox", { name: "素材名検索" })).not.toBeInTheDocument();
+    await expect(within(canvas.getByRole("table")).getByText("製作品が登録されていません")).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "素材名検索" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "アイテム名" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "必要数量" })).toBeDisabled();
+    await expect(canvas.getByRole("checkbox", { name: "中間素材" })).toBeDisabled();
+    await expect(canvas.getByRole("radio", { name: "未調達" })).toBeDisabled();
+    await expect(canvas.getByRole("table")).toBeVisible();
     await expect(canvas.queryByRole("button", { name: "計画へ戻る" })).not.toBeInTheDocument();
   },
 };
@@ -126,8 +133,13 @@ export const ErrorInteraction: Story = {
     await expect(progress).toBeVisible();
     await expect(progress).not.toHaveAttribute("aria-valuenow");
     await expect(canvas.getByRole("alert")).toHaveTextContent("素材データに不整合があります。");
-    await expect(canvas.queryByRole("textbox", { name: "素材名検索" })).not.toBeInTheDocument();
-    await expect(canvas.queryByRole("table")).not.toBeInTheDocument();
+    await expect(canvas.getByRole("textbox", { name: "素材名検索" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "アイテム名" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "必要数量" })).toBeDisabled();
+    await expect(canvas.getByRole("checkbox", { name: "中間素材" })).toBeDisabled();
+    await expect(canvas.getByRole("radio", { name: "未調達" })).toBeDisabled();
+    await expect(canvas.getByRole("table")).toBeVisible();
+    await expect(within(canvas.getByRole("table")).getByRole("alert")).toBeVisible();
   },
 };
 
@@ -137,7 +149,7 @@ export const AllDoneInteraction: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("調達済み 9 / 9 品目")).toBeVisible();
     await expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
-    await expect(canvas.getByText("すべての品目の調達が完了しました")).toBeVisible();
+    await expect(within(canvas.getByRole("table")).getByText("すべての品目の調達が完了しました")).toBeVisible();
     await expect(canvas.getByRole("table")).toBeVisible();
     await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
     await waitFor(() => expect(canvas.queryByText("すべての品目の調達が完了しました")).not.toBeInTheDocument());
@@ -151,7 +163,7 @@ export const ResetNoticeInteraction: Story = {
     const message = "製作計画が変更されたため、調達済みチェックをリセットしました。";
     await expect(canvas.getByText("調達済み 0 / 9 品目")).toBeVisible();
     await expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
-    await expect(canvas.getByText(message)).toBeVisible();
+    await expect(within(canvas.getByRole("table")).getByText(message)).toBeVisible();
     await expect(canvas.getByRole("table")).toBeVisible();
     await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
     await waitFor(() => expect(canvas.queryByText(message)).not.toBeInTheDocument());
