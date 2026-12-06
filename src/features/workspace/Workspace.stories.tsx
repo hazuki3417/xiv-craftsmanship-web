@@ -355,6 +355,11 @@ export const BoundaryPlanningScrollInteraction: Story = {
     const bom = canvas.getByRole("region", { name: "必要素材の内訳" });
     const input = canvas.getByLabelText("希望数量");
     const top = input.getBoundingClientRect().top;
+    const checkGutter = (viewport: HTMLElement) => {
+      const padding = Number.parseFloat(win.getComputedStyle(viewport).paddingInlineEnd);
+      expect(padding).toBeGreaterThan(12);
+    };
+    checkGutter(bom);
     const page = canvasElement.ownerDocument.documentElement;
     await expect(bom.scrollHeight).toBeGreaterThan(bom.clientHeight);
     bom.scrollTop = 120;
@@ -365,6 +370,7 @@ export const BoundaryPlanningScrollInteraction: Story = {
     const list = canvas.getByRole("region", { name: "製作リストのスクロール領域" });
     const title = canvas.getByRole("heading", { name: "製作リスト" });
     const titleTop = title.getBoundingClientRect().top;
+    checkGutter(list);
     await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
     list.scrollTop = 120;
     await expect(list.scrollTop).toBeGreaterThan(0);

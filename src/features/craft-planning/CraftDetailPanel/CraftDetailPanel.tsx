@@ -8,6 +8,7 @@ import type { EditorSelection, PlannedProduct } from "@/domain/planning/model";
 import type { DetailRequest } from "@/features/workspace/usePlanningWorkspace";
 import { BomTree } from "../BomTree";
 import { QuantityEditor } from "../QuantityEditor";
+import scrollStyles from "@/ui/scrollArea.module.css";
 import styles from "./craftDetailPanel.module.css";
 
 export interface CraftDetailPanelProps {
@@ -109,7 +110,7 @@ export function CraftDetailPanel({
         {ready && recipe && plan && (
           <>
             <Divider />
-            <ScrollArea className={styles.bom} viewportRef={bomViewportRef} type="auto" scrollbars="y" viewportProps={{ "aria-label": "必要素材の内訳", role: "region", tabIndex: 0 }}>
+            <ScrollArea className={styles.bom} viewportRef={bomViewportRef} type="auto" scrollbars="y" scrollbarSize="var(--app-scrollbar-size)" classNames={{ root: scrollStyles.area, viewport: scrollStyles.viewport }} viewportProps={{ "aria-label": "必要素材の内訳", role: "region", tabIndex: 0 }}>
               <Stack>
                 {error && <Text c="red" size="xs" role="alert">{error}</Text>}
                 <BomTree recipe={recipe} plan={plan} onRecipeChange={onRecipeChange} initiallyCollapsedPaths={initiallyCollapsedBomPaths} initiallyOpenRecipeMenuPath={initiallyOpenRecipeMenuPath} />

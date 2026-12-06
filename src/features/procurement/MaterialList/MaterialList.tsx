@@ -6,6 +6,7 @@ import { IconArrowDown, IconArrowUp, IconArrowsSort, IconRotate } from "@tabler/
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
 import { CopyIconButton } from "@/ui/CopyIconButton/CopyIconButton";
 import { categoryLabels, initialMaterialListView, nextMaterialSort, type MaterialListView, type MaterialSort, type MaterialSortField } from "../materialListView";
+import scrollStyles from "@/ui/scrollArea.module.css";
 import styles from "../procurement.module.css";
 
 interface Props {
@@ -45,7 +46,7 @@ export function MaterialList({ rows, viewportRef, acquired, view, disabled, empt
   const isInitialSort = view.sorts.length === 1 && view.sorts[0].field === "name" && view.sorts[0].direction === "asc";
   return (
     // biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout.
-    <div role="table" aria-label="必要素材一覧" className={styles.list}>
+    <div role="table" aria-label="必要素材一覧" className={`${styles.list} ${scrollStyles.area}`}>
     {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}
     <div role="row" tabIndex={-1} className={styles.tableHeader}>
       <Box role="columnheader" aria-label="調達済み" className={styles.checkHeader}>
@@ -57,7 +58,7 @@ export function MaterialList({ rows, viewportRef, acquired, view, disabled, empt
       <SortHeader label="カテゴリ" field="category" {...sortProps} />
       <SortHeader label="必要数量" field="quantity" {...sortProps} />
     </div>
-    <ScrollArea type="auto" scrollbars="y" scrollbarSize="var(--procurement-scrollbar-size)" offsetScrollbars="y" viewportRef={viewportRef} viewportProps={{ role: "region", "aria-label": "必要素材のスクロール領域", tabIndex: 0 }} className={styles.listBody}>
+    <ScrollArea type="auto" scrollbars="y" scrollbarSize="var(--app-scrollbar-size)" classNames={{ root: scrollStyles.area, viewport: scrollStyles.viewport }} viewportRef={viewportRef} viewportProps={{ role: "region", "aria-label": "必要素材のスクロール領域", tabIndex: 0 }} className={styles.listBody}>
     {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}
     <div role="rowgroup">
       {rows.length === 0 && (

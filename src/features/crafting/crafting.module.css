@@ -1,4 +1,4 @@
-.panel { width: 100%; --craft-scrollbar: 0.75rem; --copy-space: calc(1.5rem + var(--mantine-spacing-xs)); }
+.panel { width: 100%; --copy-space: calc(1.5rem + var(--mantine-spacing-xs)); }
 .content { min-width: 0; }
 .progressHeader { border: 0; padding: 0; margin: 0; min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--mantine-spacing-xs); align-items: center; }
 .progressTitle { grid-area: 1 / 1; }
@@ -21,7 +21,7 @@
   padding-block: var(--mantine-spacing-xs);
   border-bottom: 1px solid var(--mantine-color-default-border);
 }
-.header { padding-inline-end: var(--craft-scrollbar); }
+.header { padding-inline-end: var(--app-scrollbar-gutter); }
 .header > [role="columnheader"] {
   display: flex;
   align-items: center;

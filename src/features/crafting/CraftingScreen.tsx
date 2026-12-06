@@ -5,6 +5,7 @@ import { ActionIcon, Checkbox, CloseButton, Group, MultiSelect, Paper, Progress,
 import { IconArrowDown, IconArrowUp, IconArrowsSort, IconCircleCheck, IconInfoCircle, IconRotate, IconSearch } from "@tabler/icons-react";
 import { CopyIconButton } from "@/ui/CopyIconButton/CopyIconButton";
 import { type CraftingRow, type CraftingSortField, initialCraftingListView, nextCraftingSort, progressLabels, progressOptions, roleLabels, roleOptions, selectCraftingRows } from "./craftingListView";
+import scrollStyles from "@/ui/scrollArea.module.css";
 import styles from "./crafting.module.css";
 
 export interface CraftingScreenProps {
@@ -54,7 +55,7 @@ export function CraftingScreen({ rows, completedRecipeIds, hasRegisteredProducts
           <MultiSelect aria-label="ジョブの絞り込み" placeholder="すべての製作ジョブ" data={jobs} value={[...view.jobs]} onChange={values => setView(previous => ({ ...previous, jobs: values }))} disabled={disabled} clearable />
         </Stack>
         {/* biome-ignore lint/a11y/useSemanticElements: Responsive grid table needs an independently scrolling body. */}
-        <div role="table" aria-label="製作対象一覧" className={styles.list}>
+        <div role="table" aria-label="製作対象一覧" className={`${styles.list} ${scrollStyles.area}`}>
           {/* biome-ignore lint/a11y/useSemanticElements: Responsive grid table row. */}
           <div role="row" tabIndex={-1} className={styles.header}>
             {/* biome-ignore lint/a11y/useSemanticElements: Responsive grid column header contains the sort reset action. */}
@@ -78,7 +79,7 @@ export function CraftingScreen({ rows, completedRecipeIds, hasRegisteredProducts
               );
             })}
           </div>
-          <ScrollArea type="auto" scrollbars="y" scrollbarSize="var(--craft-scrollbar)" offsetScrollbars="y" className={styles.body} viewportRef={viewportRef} viewportProps={{ role: "region", "aria-label": "製作対象のスクロール領域", tabIndex: 0 }}>
+          <ScrollArea type="auto" scrollbars="y" scrollbarSize="var(--app-scrollbar-size)" classNames={{ root: scrollStyles.area, viewport: scrollStyles.viewport }} className={styles.body} viewportRef={viewportRef} viewportProps={{ role: "region", "aria-label": "製作対象のスクロール領域", tabIndex: 0 }}>
             {/* biome-ignore lint/a11y/useSemanticElements: Grid rowgroup inside the scroll viewport. */}
             <div role="rowgroup">
               {visible.length === 0 ? (
