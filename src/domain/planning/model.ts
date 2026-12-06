@@ -17,6 +17,7 @@ export type EditorSelection =
 export interface PlanningState {
   readonly registered: readonly PlannedProduct[];
   readonly acquiredItemIds: readonly string[];
+  readonly completedRecipeIds: readonly string[];
   readonly planRevision: number;
   readonly editor: EditorSelection;
 }
@@ -24,6 +25,7 @@ export interface PlanningState {
 export const emptyPlanningState = (): PlanningState => ({
   registered: [],
   acquiredItemIds: [],
+  completedRecipeIds: [],
   planRevision: 0,
   editor: { mode: "none" },
 });

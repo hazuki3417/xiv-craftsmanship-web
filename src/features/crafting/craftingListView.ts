@@ -1,15 +1,6 @@
-export type CraftingRole = "product" | "intermediate";
+import type { CraftingRole, CraftingRow } from "@/domain/bom/aggregateCrafting";
+export type { CraftingRole, CraftingRow } from "@/domain/bom/aggregateCrafting";
 export type CraftingProgress = "pending" | "done";
-export interface CraftingRow {
-  readonly recipeId: string;
-  readonly itemName: string;
-  readonly job: string;
-  readonly craftLevel: number | null;
-  readonly roles: readonly CraftingRole[];
-  readonly stage: number;
-  readonly rounds: number;
-  readonly output: number;
-}
 export type CraftingSortField = "stage" | "name" | "job" | "level" | "rounds" | "output";
 export interface CraftingSort {
   readonly field: CraftingSortField;

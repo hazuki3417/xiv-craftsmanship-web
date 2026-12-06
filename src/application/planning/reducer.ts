@@ -17,6 +17,7 @@ export type PlanningAction =
   | { readonly type: "setRegisteredQuantity"; readonly recipeId: string; readonly quantity: number }
   | { readonly type: "selectRegisteredRecipe"; readonly recipeId: string; readonly itemId: string; readonly selectedRecipeId: string }
   | { readonly type: "toggleAcquired"; readonly itemId: string; readonly availableItemIds: readonly string[] }
+  | { readonly type: "toggleCompleted"; readonly recipeId: string; readonly availableRecipeIds: readonly string[] }
   | { readonly type: "restore"; readonly state: PlanningState };
 
 const changedPlan = (
@@ -27,6 +28,7 @@ const changedPlan = (
   ...state,
   registered,
   acquiredItemIds: [],
+  completedRecipeIds: [],
   planRevision: state.planRevision + 1,
   editor,
 });
@@ -45,7 +47,7 @@ const replaceProduct = (
   return changedPlan(state, updated);
 };
 
-/** All committed plan changes clear acquisition in the SAME pure transition. */
+/** All committed plan changes clear both progress sets in the SAME pure transition. */
 export const planningReducer = (
   state: PlanningState,
   action: PlanningAction,
@@ -105,6 +107,13 @@ export const planningReducer = (
             selectedRecipeIds: { ...product.selectedRecipeIds, [action.itemId]: action.selectedRecipeId },
           }))
         : state;
+    case "toggleCompleted": {
+      if (!action.availableRecipeIds.includes(action.recipeId)) return state;
+      const completed = new Set(state.completedRecipeIds);
+      if (completed.has(action.recipeId)) completed.delete(action.recipeId);
+      else completed.add(action.recipeId);
+      return { ...state, completedRecipeIds: [...completed] };
+    }
     case "toggleAcquired": {
       if (!action.availableItemIds.includes(action.itemId)) return state;
       const acquired = new Set(state.acquiredItemIds);

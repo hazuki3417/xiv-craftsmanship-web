@@ -10,7 +10,7 @@ const withAcquired = () => {
   let state = planningReducer(emptyPlanningState(), { type: "openPreview", product: product("recipe-a", 2) });
   state = planningReducer(state, { type: "addPreview" });
   state = planningReducer(state, { type: "toggleAcquired", itemId: "material-x", availableItemIds: ["material-x"] });
-  return state;
+  return planningReducer(state, { type: "toggleCompleted", recipeId: "recipe-a", availableRecipeIds: ["recipe-a"] });
 };
 
 describe("planningReducer", () => {
@@ -32,6 +32,7 @@ describe("planningReducer", () => {
     expect(invalid).toBe(state);
     const updated = planningReducer(state, { type: "setRegisteredQuantity", recipeId: "recipe-a", quantity: 3 });
     expect(updated.acquiredItemIds).toEqual([]);
+    expect(updated.completedRecipeIds).toEqual([]);
     expect(updated.planRevision).toBe(state.planRevision + 1);
     expect(updated.registered[0].quantity).toBe(3);
   });
@@ -42,6 +43,7 @@ describe("planningReducer", () => {
     const updated = planningReducer(preview, { type: "setPreviewQuantity", quantity: 8 });
     const selected = planningReducer(updated, { type: "selectPreviewRecipe", itemId: "part", recipeId: "part-recipe" });
     expect(selected.acquiredItemIds).toEqual(["material-x"]);
+    expect(selected.completedRecipeIds).toEqual(["recipe-a"]);
     expect(selected.registered).toEqual(state.registered);
     expect(selected.planRevision).toBe(state.planRevision);
     expect(selected.editor).toEqual({
@@ -55,6 +57,7 @@ describe("planningReducer", () => {
     const next = planningReducer(state, change);
     expect(next.registered[0].selectedRecipeIds.part).toBe("r2");
     expect(next.acquiredItemIds).toEqual([]);
+    expect(next.completedRecipeIds).toEqual([]);
     expect(planningReducer(next, change)).toBe(next);
     expect(planningReducer(state, { ...change, recipeId: "missing" })).toBe(state);
   });
@@ -64,6 +67,7 @@ describe("planningReducer", () => {
     const cleared = planningReducer(original, { type: "clearRegistered" });
     expect(cleared.registered).toEqual([]);
     expect(cleared.acquiredItemIds).toEqual([]);
+    expect(cleared.completedRecipeIds).toEqual([]);
     expect(cleared.editor).toEqual({ mode: "none" });
     expect(planningReducer(cleared, { type: "clearRegistered" })).toBe(cleared);
     const otherPreview = planningReducer(original, { type: "openPreview", product: product("recipe-b") });
@@ -78,6 +82,7 @@ describe("planningReducer", () => {
     expect(removed.registered).toEqual([]);
     expect(removed.editor).toEqual({ mode: "none" });
     expect(removed.acquiredItemIds).toEqual([]);
+    expect(removed.completedRecipeIds).toEqual([]);
   });
 
   it("will not acquire an item outside the current verified required-material set", () => {
@@ -86,6 +91,17 @@ describe("planningReducer", () => {
     const undone = planningReducer(state, { type: "toggleAcquired", itemId: "material-x", availableItemIds: ["material-x"] });
     expect(undone.acquiredItemIds).toEqual([]);
     expect(undone.planRevision).toBe(state.planRevision);
+  });
+
+  it("keeps completed and acquired states independent and rejects unknown recipes", () => {
+    const state = withAcquired();
+    expect(planningReducer(state, { type: "toggleCompleted", recipeId: "unknown", availableRecipeIds: ["recipe-a"] })).toBe(state);
+    const undone = planningReducer(state, { type: "toggleCompleted", recipeId: "recipe-a", availableRecipeIds: ["recipe-a"] });
+    expect(undone.completedRecipeIds).toEqual([]);
+    expect(undone.acquiredItemIds).toEqual(state.acquiredItemIds);
+    expect(undone.planRevision).toBe(state.planRevision);
+    const unacquired = planningReducer(state, { type: "toggleAcquired", itemId: "material-x", availableItemIds: ["material-x"] });
+    expect(unacquired.completedRecipeIds).toEqual(state.completedRecipeIds);
   });
 
   it("does not mutate previous registered plans or acquired IDs", () => {

@@ -16,7 +16,7 @@ export const readPlanningSnapshot = (storage: Pick<KeyValueStore, "getItem">): P
   return raw === null ? null : decodePlanningSnapshot(raw);
 };
 
-/** One key and one write for both plan and acquisition state. */
+/** One key and one write for the plan and both progress sets. Keep the existing key for v1 migration. */
 export const writePlanningSnapshot = (
   storage: Pick<KeyValueStore, "setItem">,
   state: PlanningState,
