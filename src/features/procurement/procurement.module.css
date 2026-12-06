@@ -45,9 +45,6 @@
   padding-block: var(--mantine-spacing-xs);
   border-bottom: 1px solid var(--mantine-color-default-border);
 }
-.noticeRow {
-  padding-block: var(--mantine-spacing-xs);
-}
 .emptyRow {
   min-height: 8rem;
   padding: var(--mantine-spacing-sm);

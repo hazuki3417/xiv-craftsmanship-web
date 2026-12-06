@@ -12,7 +12,6 @@ interface Props {
   readonly acquired: ReadonlySet<string>;
   readonly sort: MaterialSort;
   readonly disabled: boolean;
-  readonly notice?: ReactNode;
   readonly emptyContent: ReactNode;
   readonly onSortChange: (sort: MaterialSort) => void;
   readonly onToggle: (itemId: string) => void;
@@ -29,7 +28,7 @@ function SortHeader({ label, field, sort, disabled, onSortChange }: { readonly l
   </Box>;
 }
 
-export function MaterialList({ rows, acquired, sort, disabled, notice, emptyContent, onSortChange, onToggle }: Props) {
+export function MaterialList({ rows, acquired, sort, disabled, emptyContent, onSortChange, onToggle }: Props) {
   return <div role="table" aria-label="必要素材一覧">
     <div role="row" className={styles.tableHeader}>
       <Text role="columnheader" size="xs" c="dimmed" className={styles.checkHeader}><span className={styles.checkHeaderLabel}>調達済み</span></Text>
@@ -38,8 +37,7 @@ export function MaterialList({ rows, acquired, sort, disabled, notice, emptyCont
       <SortHeader label="必要数量" field="quantity" sort={sort} disabled={disabled} onSortChange={onSortChange} />
     </div>
     <div role="rowgroup">
-      {notice && <div role="row"><div role="cell" aria-colspan={4} className={styles.noticeRow}>{notice}</div></div>}
-      {rows.length === 0 && <div role="row"><div role="cell" aria-colspan={4} className={styles.emptyRow}>{emptyContent}</div></div>}
+      {rows.length === 0 && emptyContent != null && <div role="row"><div role="cell" aria-colspan={4} className={styles.emptyRow}>{emptyContent}</div></div>}
     {rows.map(row => {
       const done = acquired.has(row.itemId);
       return <div role="row" key={row.itemId} className={styles.materialRow}>

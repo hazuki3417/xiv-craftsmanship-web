@@ -36,6 +36,22 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
       </Group>
       {error ? <Progress.Root size="sm" role="progressbar" aria-label="調達進捗" aria-valuetext="算出できません" />
         : <Progress value={progress} aria-label="調達進捗" size="sm" />}
+      {error ? (
+        <Group gap="xs" wrap="nowrap" align="flex-start" c="red" role="alert">
+          <IconAlertCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
+          <Text size="xs" c="red">{error}</Text>
+        </Group>
+      ) : !unavailable && completed === total ? (
+        <Group gap="xs" wrap="nowrap" align="flex-start" c="green" role="status">
+          <IconCircleCheck size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
+          <Text size="xs" c="green">すべての品目の調達が完了しました</Text>
+        </Group>
+      ) : !unavailable && resetNotice ? (
+        <Group gap="xs" wrap="nowrap" align="flex-start" c="dimmed" role="status">
+          <IconInfoCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
+          <Text size="xs" c="dimmed">製作計画が変更されたため、調達済みチェックをリセットしました。</Text>
+        </Group>
+      ) : null}
       <MaterialListControls view={view} onChange={setView} disabled={unavailable} />
       <ScrollArea type="auto" scrollbars="y" className={styles.list}>
         <MaterialList
@@ -45,23 +61,7 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
           disabled={unavailable}
           onSortChange={sort => setView(previous => ({ ...previous, sort }))}
           onToggle={onToggle}
-          notice={!unavailable && completed === total ? (
-            <Group gap="xs" wrap="nowrap" align="flex-start" c="green" role="status">
-              <IconCircleCheck size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
-              <Text size="xs" c="green">すべての品目の調達が完了しました</Text>
-            </Group>
-          ) : !unavailable && resetNotice ? (
-            <Group gap="xs" wrap="nowrap" align="flex-start" c="dimmed" role="status">
-              <IconInfoCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
-              <Text size="xs" c="dimmed">製作計画が変更されたため、調達済みチェックをリセットしました。</Text>
-            </Group>
-          ) : undefined}
-          emptyContent={error ? (
-            <Group gap="xs" wrap="nowrap" align="flex-start" c="red" role="alert">
-              <IconAlertCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
-              <Text size="xs" c="red">{error}</Text>
-            </Group>
-          ) : (
+          emptyContent={error ? null : (
             <Text c="dimmed" role="status">
               {!hasRegisteredProducts ? "製作品が登録されていません"
                 : materials.length === 0 ? "必要素材はありません"
