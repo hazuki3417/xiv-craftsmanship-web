@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import { playwright } from "@vitest/browser-playwright";
+import { responsiveViewports } from "./.storybook/responsiveViewports";
 import { storybookTest } from "@storybook/addon-vitest/vitest-plugin";
 
 export default defineConfig({
@@ -14,7 +15,9 @@ export default defineConfig({
       enabled: true,
       headless: true,
       provider: playwright(),
-      instances: [{ browser: "chromium" }],
+      instances: Object.values(responsiveViewports).map(({ name, width, height }) => ({
+        browser: "chromium" as const, name: `chromium-${name}`, viewport: { width, height },
+      })),
     },
     setupFiles: [".storybook/vitest.setup.ts"],
   },

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Stack } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader";
 import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell";
 import { WorkflowStepper } from "@/features/workspace/WorkflowStepper";
@@ -152,5 +152,85 @@ export const CompactHeaderLayoutInteraction: Story = {
       await expect(rect.right).toBeLessThanOrEqual(bounds.right + 1);
       await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth + 1);
     }
+  },
+};
+
+export const CopyCraftingValuesInteraction: Story = {
+  tags: ["interaction"],
+  args: LongNamesAndLargeQuantities.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const row = canvas.getByRole("checkbox", { name: /非常に長い名称.*木工師/ }).closest('[role="row"]');
+    if (!(row instanceof HTMLElement)) throw new Error("Missing crafting row");
+    const cells = within(row);
+    const writeText = spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
+    try {
+      for (const [label, value] of [
+        ["アイテム名", boundaryRows[0].itemName], ["製作回数", "332667"], ["完成数量", "998001"],
+      ]) {
+        const button = cells.getByRole("button", { name: new RegExp(label + "をコピー$") });
+        await userEvent.click(button);
+        await waitFor(() => expect(writeText).toHaveBeenLastCalledWith(value));
+        await expect(button).toHaveAccessibleName(new RegExp("コピー済み"));
+      }
+      await expect(cells.getByRole("checkbox")).not.toBeChecked();
+      await expect(canvas.getByText("製作済み 0 / 8 品目")).toBeVisible();
+    } finally {
+      writeText.mockRestore();
+    }
+  },
+};
+
+export const JobAndRoleFiltersInteraction: Story = {
+  tags: ["interaction"], args: LongNamesAndLargeQuantities.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    const table = within(canvas.getByRole("table", { name: "製作対象一覧" }));
+    const jobs = canvas.getByRole("textbox", { name: "ジョブの絞り込み" });
+    for (const job of ["木工師", "鍛冶師"]) {
+      await userEvent.click(jobs);
+      await userEvent.click(await body.findByRole("option", { name: job, exact: true }));
+    }
+    await userEvent.keyboard("{Escape}");
+    await expect(table.getAllByRole("checkbox")).toHaveLength(2);
+    const roles = within(canvas.getByRole("group", { name: "区分の絞り込み" }));
+    await userEvent.click(roles.getByRole("checkbox", { name: "中間素材" }));
+    await expect(table.getAllByRole("checkbox")).toHaveLength(1);
+    await expect(table.getByRole("checkbox", { name: /木工師/ })).toBeVisible();
+    await userEvent.click(roles.getByRole("checkbox", { name: "完成品" }));
+    await expect(table.getByText("条件に一致する製作対象がありません")).toBeVisible();
+    await userEvent.click(roles.getByRole("checkbox", { name: "中間素材" }));
+    await expect(table.getAllByRole("checkbox")).toHaveLength(2);
+    await userEvent.click(jobs);
+    await userEvent.keyboard("{Backspace}{Backspace}{Escape}");
+    await expect(table.getAllByRole("checkbox")).toHaveLength(8);
+    await expect(canvas.getByText("製作済み 0 / 8 品目")).toBeVisible();
+  },
+};
+
+export const EmptyPlanInteraction: Story = {
+  tags: ["interaction"], args: EmptyPlan.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = within(canvas.getByRole("table", { name: "製作対象一覧" }));
+    await expect(table.getByText("製作品が登録されていません")).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "製作対象検索" })).toBeDisabled();
+    await expect(canvas.getByRole("textbox", { name: "ジョブの絞り込み" })).toBeDisabled();
+    for (const button of table.getAllByRole("button")) await expect(button).toBeDisabled();
+    await expect(table.queryByRole("checkbox")).not.toBeInTheDocument();
+    await expect(canvas.getByText("製作済み 0 / 0 品目")).toBeVisible();
+  },
+};
+
+export const AllDoneInteraction: Story = {
+  tags: ["interaction"], args: AllDone.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("製作完了")).toBeVisible();
+    await expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
+    await userEvent.click(canvas.getByRole("checkbox", { name: /コバルトキュイラス.*製作済み/ }));
+    await expect(canvas.queryByText("製作完了")).not.toBeInTheDocument();
+    await expect(canvas.getByText("製作済み 5 / 6 品目")).toBeVisible();
   },
 };

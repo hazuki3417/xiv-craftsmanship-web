@@ -101,6 +101,8 @@ export const PlanningInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
+    const back = canvas.queryByRole("button", { name: "製作リストへ戻る" });
+    if (back) await userEvent.click(back);
     const searchInput = canvas.getByRole("textbox", { name: "アイテム名" });
     await userEvent.type(searchInput, "コバルト");
     await waitFor(() => expect(body.getByRole("option", { name: /コバルトキュイラス/ })).toBeVisible());
@@ -376,6 +378,17 @@ export const BoundaryPlanningScrollInteraction: Story = {
     await expect(list.scrollTop).toBeGreaterThan(0);
     await expect(title.getBoundingClientRect().top).toBe(titleTop);
     await expect(page.scrollHeight).toBeLessThanOrEqual(page.clientHeight + 1);
+    if (compact) {
+      const button = Array.from(list.querySelectorAll<HTMLButtonElement>("button[data-recipe-id]")).find(row => {
+        const rect = row.getBoundingClientRect();
+        const bounds = list.getBoundingClientRect();
+        return rect.top >= bounds.top && rect.bottom <= bounds.bottom;
+      });
+      if (!button) throw new Error("No visible product row");
+      await userEvent.click(button);
+      await userEvent.click(canvas.getByRole("button", { name: "製作リストへ戻る" }));
+      await expect(Math.abs(list.scrollTop - 120)).toBeLessThanOrEqual(1);
+    }
   },
 };
 
