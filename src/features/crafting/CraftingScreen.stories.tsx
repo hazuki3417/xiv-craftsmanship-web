@@ -1,0 +1,83 @@
+import { useState } from "react";
+import { Group, SegmentedControl, Stack } from "@mantine/core";
+import type { Meta, StoryObj } from "@storybook/nextjs-vite";
+import { expect, fn, userEvent, within } from "storybook/test";
+import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader";
+import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell";
+import { type CraftingRow } from "./craftingListView";
+import { CraftingScreen, type CraftingScreenProps } from "./CraftingScreen";
+
+const rows: CraftingRow[] = [
+  { recipeId: "armor", itemName: "コバルトキュイラス", job: "甲冑師", craftLevel: 45, roles: ["product"], stage: 3, rounds: 2, output: 2 },
+  { recipeId: "ingot", itemName: "コバルトインゴット", job: "鍛冶師", craftLevel: 42, roles: ["intermediate"], stage: 1, rounds: 12, output: 24 },
+  { recipeId: "leather", itemName: "ボアレザー", job: "革細工師", craftLevel: 33, roles: ["intermediate"], stage: 1, rounds: 6, output: 6 },
+  { recipeId: "plate", itemName: "コバルトプレート", job: "甲冑師", craftLevel: 43, roles: ["intermediate"], stage: 2, rounds: 4, output: 4 },
+  { recipeId: "gloves", itemName: "コバルトガントレット", job: "甲冑師", craftLevel: 44, roles: ["product"], stage: 3, rounds: 3, output: 3 },
+  { recipeId: "ingot-alt", itemName: "コバルトインゴット", job: "甲冑師", craftLevel: 42, roles: ["intermediate"], stage: 1, rounds: 4, output: 8 },
+];
+function Prototype({ onToggle, ...args }: CraftingScreenProps) {
+  const [completed, setCompleted] = useState(args.completedRecipeIds);
+  const [notice, setNotice] = useState(args.resetNotice);
+  return <ApplicationShell header={<ApplicationHeader />} fitViewport>
+    <Stack gap="xl" style={{ flex: 1, minHeight: 0 }}>
+      <Group style={{ flexShrink: 0 }}><SegmentedControl aria-label="画面を選択" value="crafting" data={[{ value: "planning", label: "計画", disabled: true }, { value: "materials", label: "調達", disabled: true }, { value: "crafting", label: "製作" }]} /></Group>
+      <CraftingScreen {...args} completedRecipeIds={completed} resetNotice={notice} onToggle={id => {
+        setCompleted(previous => previous.includes(id) ? previous.filter(value => value !== id) : [...previous, id]);
+        setNotice(false);
+        onToggle(id);
+      }} />
+    </Stack>
+  </ApplicationShell>;
+}
+const meta = {
+  title: "Features/Crafting/CraftingScreen",
+  component: CraftingScreen,
+  parameters: { layout: "fullscreen" },
+  render: args => <Prototype {...args} />,
+  args: { rows, completedRecipeIds: ["leather"], hasRegisteredProducts: true, onToggle: fn() },
+} satisfies Meta<typeof CraftingScreen>;
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = { tags: ["visual", "vrt"] };
+export const EmptyPlan: Story = { tags: ["visual", "vrt"], args: { rows: [], completedRecipeIds: [], hasRegisteredProducts: false } };
+export const AllDone: Story = { tags: ["visual", "vrt"], args: { completedRecipeIds: rows.map(row => row.recipeId) } };
+export const ResetNotice: Story = { tags: ["visual", "vrt"], args: { completedRecipeIds: [], resetNotice: true } };
+export const CalculationError: Story = { tags: ["visual", "vrt"], args: { rows: [], completedRecipeIds: [], error: "製作対象を計算できません" } };
+export const ManyRecipes: Story = { tags: ["visual", "vrt"], args: { rows: Array.from({ length: 80 }, (_, index) => ({ ...rows[index % rows.length], recipeId: `recipe-${index}`, itemName: index === 0 ? "非常に長い名称を持つ製作アイテムの表示確認" : `製作アイテム ${index + 1}` })), completedRecipeIds: [] } };
+export const SortInteraction: Story = {
+  tags: ["interaction"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = within(canvas.getByRole("table", { name: "製作対象一覧" }));
+    const stage = table.getByRole("button", { name: "工程" });
+    const rounds = table.getByRole("button", { name: "製作回数" });
+    await expect(stage).toHaveAttribute("aria-description", "優先順位 1、昇順");
+    await userEvent.click(rounds);
+    await expect(rounds).toHaveAttribute("aria-description", "優先順位 2、昇順");
+    await userEvent.click(stage);
+    await expect(stage).toHaveAttribute("aria-description", "優先順位 1、降順");
+    await userEvent.click(stage);
+    await expect(stage).toHaveAttribute("aria-description", "指定なし");
+    await expect(rounds).toHaveAttribute("aria-description", "優先順位 1、昇順");
+    await userEvent.click(canvas.getByRole("button", { name: "初期ソートに戻す" }));
+    await expect(stage).toHaveAttribute("aria-description", "優先順位 1、昇順");
+    await expect(rounds).toHaveAttribute("aria-description", "指定なし");
+  },
+};
+export const FilterAndCheckInteraction: Story = {
+  tags: ["interaction"],
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const search = canvas.getByRole("textbox", { name: "製作対象検索" });
+    await userEvent.type(search, "コバルトインゴット");
+    const table = within(canvas.getByRole("table", { name: "製作対象一覧" }));
+    await expect(table.getAllByRole("row")).toHaveLength(3);
+    await userEvent.click(table.getByRole("checkbox", { name: "コバルトインゴット（鍛冶師・Lv. 42）を製作済みにする" }));
+    await expect(args.onToggle).toHaveBeenCalledWith("ingot");
+    await expect(table.getByRole("checkbox", { name: "コバルトインゴット（甲冑師・Lv. 42）を製作済みにする" })).not.toBeChecked();
+    await expect(canvas.getByText("製作済み 2 / 6 品目")).toBeVisible();
+    await userEvent.click(within(canvas.getByRole("group", { name: "製作状態の絞り込み" })).getByRole("checkbox", { name: "製作済み" }));
+    await expect(table.getAllByRole("row")).toHaveLength(2);
+  },
+};
