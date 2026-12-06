@@ -131,6 +131,12 @@ export const CompactHeaderLayoutInteraction: Story = {
     const table = within(canvas.getByRole("table", { name: "製作対象一覧" }));
     const header = table.getAllByRole("row")[0];
     const labels = ["工程","アイテム名","ジョブ","Lv.","製作回数","完成数量"];
+    if (canvasElement.ownerDocument.defaultView?.matchMedia("(width < 48em)").matches) {
+      const name = table.getByRole("button", { name: "アイテム名" }).closest('[role="columnheader"]');
+      const stage = table.getByRole("button", { name: "工程" }).closest('[role="columnheader"]');
+      if (!name || !stage) throw new Error("Missing column header");
+      await expect(name.getBoundingClientRect().bottom).toBeLessThanOrEqual(stage.getBoundingClientRect().top);
+    }
     const height = header.getBoundingClientRect().height;
     for (const label of labels) {
       if (label !== "工程") await userEvent.click(table.getByRole("button", { name: label }));

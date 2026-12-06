@@ -73,14 +73,13 @@
   .body { flex: 1; min-height: 0; }
 }
 
-/* Compact: split metadata into thirds, quantities into halves; no narrow stage column. */
+/* Compact: full-width item name, followed by the five detail columns. */
 @media (width < 48em) {
   .header, .row {
-    grid-template-columns: 1.5rem repeat(6, minmax(0, 1fr));
+    grid-template-columns: 1.5rem minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 0.8fr) repeat(2, minmax(0, 1.7fr));
     grid-template-areas:
-      "check name name name name name name"
-      "check stage stage job job level level"
-      "check rounds rounds rounds output output output";
+      "check name name name name name"
+      "check stage job level rounds output";
     column-gap: 4px;
     row-gap: 4px;
   }
@@ -88,7 +87,9 @@
   .header .stage { justify-content: flex-start; }
   .sortHeader { gap: 2px; }
   .sortHeader svg { width: 12px; height: 12px; }
-  .sortHeader span { white-space: nowrap; overflow-wrap: normal; }
+  .sortHeader span { white-space: normal; overflow-wrap: anywhere; }
+  .header .rounds .sortHeader, .header .output .sortHeader { flex-shrink: 1; white-space: normal; }
+  .header .rounds .sortHeader span:first-child, .header .output .sortHeader span:first-child { flex-shrink: 1; white-space: normal; overflow-wrap: anywhere; }
   .header .rounds, .header .output { justify-content: flex-end; }
   .row .rounds, .row .output { gap: 4px; }
 }
