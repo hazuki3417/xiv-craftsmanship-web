@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Alert, Button, Group, Loader, SegmentedControl, Stack, Text } from "@mantine/core";
+import { ProcurementScreen } from "@/features/procurement/ProcurementScreen";
+import { projectProcurement } from "./procurementProjection";
 import { CraftPlanningScreen } from "@/features/craft-planning/CraftPlanningScreen";
 import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader";
 import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell";
@@ -17,9 +19,33 @@ export function Workspace() {
 export function WorkspaceView({ workspace, search }: { readonly workspace: ReturnType<typeof usePlanningWorkspace>; readonly search?: CraftSearch }) {
   const [screen, setScreen] = useState("planning");
   const { status, error } = workspace;
+  const procurementViewport = useRef<HTMLDivElement>(null);
+  const procurementScroll = useRef({ list: 0, document: 0 });
+  const boundedQuery = "(min-width: 48em) and (min-height: 30em)";
+  const fitViewport = status === "ready" && screen !== "crafting";
+  const procurement = projectProcurement(workspace.plans, workspace.state.registered.length);
+  const changeScreen = (next: string) => {
+    if (screen === "materials" && next !== screen) {
+      if (window.matchMedia(boundedQuery).matches) {
+        procurementScroll.current.list = procurementViewport.current?.scrollTop ?? 0;
+      } else {
+        procurementScroll.current.document = window.scrollY;
+      }
+    }
+    setScreen(next);
+  };
+  useLayoutEffect(() => {
+    if (status !== "ready" || screen !== "materials") return;
+    if (window.matchMedia(boundedQuery).matches) {
+      procurementViewport.current?.scrollTo({ top: procurementScroll.current.list });
+    } else {
+      window.scrollTo({ top: procurementScroll.current.document });
+    }
+  }, [screen, status]);
+  const showError = error && (screen !== "materials" || error !== workspace.calculationError);
   return (
-    <ApplicationShell header={<ApplicationHeader />} fitViewport={status === "ready" && screen === "planning"}>
-      <Stack gap="xl" className={status === "ready" && screen === "planning" ? styles.planning : undefined}>
+    <ApplicationShell header={<ApplicationHeader />} fitViewport={fitViewport}>
+      <Stack gap="xl" className={fitViewport ? styles.workspace : undefined}>
         {status === "restoring" && (
           <Group role="status"><Loader size="sm" /><Text>製作計画を復元しています…</Text></Group>
         )}
@@ -37,7 +63,7 @@ export function WorkspaceView({ workspace, search }: { readonly workspace: Retur
             <Group>
               <SegmentedControl
                 value={screen}
-                onChange={setScreen}
+                onChange={changeScreen}
                 data={[
                   { value: "planning", label: "計画" },
                   { value: "materials", label: "調達" },
@@ -46,11 +72,24 @@ export function WorkspaceView({ workspace, search }: { readonly workspace: Retur
                 aria-label="画面を選択"
               />
             </Group>
-            {error && (
+            {showError && (
               <Alert color="red" title="処理を完了できませんでした" role="alert">{error}</Alert>
             )}
-            <div hidden={screen !== "planning"} className={styles.planningContent}>
+            <div role="region" aria-label="計画画面" hidden={screen !== "planning"} className={styles.screenContent}>
               <CraftPlanningScreen workspace={workspace} visible={screen === "planning"} search={search} />
+            </div>
+            <div role="region" aria-label="調達画面" hidden={screen !== "materials"} className={styles.screenContent}>
+              <ProcurementScreen
+                materials={procurement.materials}
+                acquiredItemIds={workspace.state.acquiredItemIds}
+                hasRegisteredProducts={workspace.state.registered.length > 0}
+                resetNotice={workspace.procurementResetNotice}
+                error={procurement.error}
+                viewportRef={procurementViewport}
+                onToggle={itemId => {
+                  if (!procurement.error) workspace.dispatch({ type: "toggleAcquired", itemId, availableItemIds: procurement.materials.map(row => row.itemId) });
+                }}
+              />
             </div>
           </>
         )}

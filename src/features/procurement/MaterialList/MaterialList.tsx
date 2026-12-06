@@ -1,5 +1,6 @@
 "use client";
 
+import type { Ref } from "react";
 import { Box, Checkbox, ScrollArea, Text, UnstyledButton } from "@mantine/core";
 import { IconArrowDown, IconArrowUp, IconArrowsSort } from "@tabler/icons-react";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
@@ -9,6 +10,7 @@ import styles from "../procurement.module.css";
 
 interface Props {
   readonly rows: readonly RequiredMaterial[];
+  readonly viewportRef?: Ref<HTMLDivElement>;
   readonly acquired: ReadonlySet<string>;
   readonly view: MaterialListView;
   readonly disabled: boolean;
@@ -35,7 +37,7 @@ function SortHeader({ label, field, sort, disabled, onSortChange }: {
   </Box>;
 }
 
-export function MaterialList({ rows, acquired, view, disabled, emptyState, onViewChange, onToggle }: Props) {
+export function MaterialList({ rows, viewportRef, acquired, view, disabled, emptyState, onViewChange, onToggle }: Props) {
   const sortProps = { sort: view.sort, disabled, onSortChange: (sort: MaterialSort) => onViewChange({ ...view, sort }) };
   return <div role="table" aria-label="必要素材一覧" className={styles.list}>
     <div role="row" className={styles.tableHeader}>
@@ -44,7 +46,7 @@ export function MaterialList({ rows, acquired, view, disabled, emptyState, onVie
       <SortHeader label="カテゴリ" field="category" {...sortProps} />
       <SortHeader label="必要数量" field="quantity" {...sortProps} />
     </div>
-    <ScrollArea type="auto" scrollbars="y" scrollbarSize="var(--procurement-scrollbar-size)" offsetScrollbars="y" className={styles.listBody}>
+    <ScrollArea type="auto" scrollbars="y" scrollbarSize="var(--procurement-scrollbar-size)" offsetScrollbars="y" viewportRef={viewportRef} viewportProps={{ role: "region", "aria-label": "必要素材のスクロール領域", tabIndex: 0 }} className={styles.listBody}>
     <div role="rowgroup">
       {rows.length === 0 && (
         <div role="row">

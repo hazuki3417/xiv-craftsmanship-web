@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type Ref } from "react";
 import { Group, Paper, Progress, Stack, Text, Title } from "@mantine/core";
 import { IconCircleCheck, IconInfoCircle } from "@tabler/icons-react";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
@@ -15,11 +15,12 @@ export interface ProcurementScreenProps {
   readonly hasRegisteredProducts: boolean;
   readonly resetNotice?: boolean;
   readonly error?: string;
+  readonly viewportRef?: Ref<HTMLDivElement>;
   readonly onToggle: (itemId: string) => void;
 }
 
-/** Presentation-only prototype. The workspace will own plan and persistence. */
-export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredProducts, resetNotice, error, onToggle }: ProcurementScreenProps) {
+/** Presentation and transient list controls; the workspace owns plan and persistence. */
+export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredProducts, resetNotice, error, viewportRef, onToggle }: ProcurementScreenProps) {
   const [view, setView] = useState(initialMaterialListView);
   const acquired = new Set(acquiredItemIds);
   const count = materials.filter(row => acquired.has(row.itemId)).length;
@@ -50,6 +51,7 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
       <MaterialListControls view={view} onChange={setView} disabled={unavailable} />
       <MaterialList
         rows={visible}
+        viewportRef={viewportRef}
         acquired={acquired}
         view={view}
         disabled={unavailable}
