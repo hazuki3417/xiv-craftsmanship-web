@@ -154,11 +154,11 @@ export const AllDoneInteraction: Story = {
     const canvas = within(canvasElement);
     await expect(canvas.getByText("調達済み 9 / 9 品目")).toBeVisible();
     await expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "100");
-    await expect(canvas.getByText("すべての品目の調達が完了しました")).toBeVisible();
-    await expect(within(canvas.getByRole("table")).queryByText("すべての品目の調達が完了しました")).not.toBeInTheDocument();
+    await expect(within(canvas.getByRole("group", { name: "調達状況" })).getByText("調達完了")).toBeVisible();
+    await expect(within(canvas.getByRole("table")).queryByText("調達完了")).not.toBeInTheDocument();
     await expect(canvas.getByRole("table")).toBeVisible();
     await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
-    await waitFor(() => expect(canvas.queryByText("すべての品目の調達が完了しました")).not.toBeInTheDocument());
+    await waitFor(() => expect(canvas.queryByText("調達完了")).not.toBeInTheDocument());
     await expect(canvas.getByText("調達済み 8 / 9 品目")).toBeVisible();
   },
 };
@@ -166,10 +166,10 @@ export const ResetNoticeInteraction: Story = {
   tags: ["interaction"], args: ResetNotice.args,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const message = "製作計画が変更されたため、調達済みチェックをリセットしました。";
+    const message = "調達済みチェックをリセットしました";
     await expect(canvas.getByText("調達済み 0 / 9 品目")).toBeVisible();
     await expect(canvas.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
-    await expect(canvas.getByText(message)).toBeVisible();
+    await expect(within(canvas.getByRole("group", { name: "調達状況" })).getByText(message)).toBeVisible();
     await expect(within(canvas.getByRole("table")).queryByText(message)).not.toBeInTheDocument();
     await expect(canvas.getByRole("table")).toBeVisible();
     await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));

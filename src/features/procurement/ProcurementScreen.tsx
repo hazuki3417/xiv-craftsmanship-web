@@ -30,23 +30,23 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
   const progress = total > 0 ? completed / total * 100 : 0;
   return <Paper className={styles.panel}>
     <Stack className={styles.content}>
-      <Group justify="space-between" wrap="wrap">
-        <Title order={2} size="h4">必要素材</Title>
-        <Text size="xs" role="status">調達済み {error ? "-" : completed} / {error ? "-" : total} 品目</Text>
-      </Group>
+      <div className={styles.progressHeader} role="group" aria-label="調達状況">
+        <Title order={2} size="h4" className={styles.progressTitle}>必要素材</Title>
+        {!unavailable && completed === total ? (
+          <Group className={styles.progressNotice} gap="xs" wrap="nowrap" align="center" c="green" role="status">
+            <IconCircleCheck size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
+            <Text size="xs" c="green">調達完了</Text>
+          </Group>
+        ) : !unavailable && resetNotice ? (
+          <Group className={styles.progressNotice} gap="xs" wrap="nowrap" align="center" c="dimmed" role="status">
+            <IconInfoCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
+            <Text size="xs" c="dimmed">調達済みチェックをリセットしました</Text>
+          </Group>
+        ) : null}
+        <Text className={styles.progressCount} size="xs" role="status">調達済み {error ? "-" : completed} / {error ? "-" : total} 品目</Text>
+      </div>
       {error ? <Progress.Root size="sm" role="progressbar" aria-label="調達進捗" aria-valuetext="算出できません" />
         : <Progress value={progress} aria-label="調達進捗" size="sm" />}
-      {!unavailable && completed === total ? (
-        <Group gap="xs" wrap="nowrap" align="flex-start" c="green" role="status">
-          <IconCircleCheck size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
-          <Text size="xs" c="green">すべての品目の調達が完了しました</Text>
-        </Group>
-      ) : !unavailable && resetNotice ? (
-        <Group gap="xs" wrap="nowrap" align="flex-start" c="dimmed" role="status">
-          <IconInfoCircle size={16} aria-hidden="true" style={{ flexShrink: 0 }} />
-          <Text size="xs" c="dimmed">製作計画が変更されたため、調達済みチェックをリセットしました。</Text>
-        </Group>
-      ) : null}
       <MaterialListControls view={view} onChange={setView} disabled={unavailable} />
       <ScrollArea type="auto" scrollbars="y" className={styles.list}>
         <MaterialList

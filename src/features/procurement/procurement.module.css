@@ -4,6 +4,26 @@
   margin-inline: auto;
 }
 .content { min-width: 0; }
+.progressHeader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--mantine-spacing-sm);
+  row-gap: var(--mantine-spacing-xs);
+}
+.progressTitle { grid-column: 1; grid-row: 1; }
+.progressCount { grid-column: 2; grid-row: 1; justify-self: end; text-align: right; }
+.progressNotice {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 48em) {
+  .progressHeader { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .progressNotice { grid-column: 2; grid-row: 1; }
+  .progressCount { grid-column: 3; }
+}
 .searchControls {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
