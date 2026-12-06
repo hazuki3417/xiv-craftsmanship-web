@@ -48,7 +48,7 @@ export function ProcurementScreen({ materials, acquiredItemIds, hasRegisteredPro
       {error ? <Progress.Root size="sm" role="progressbar" aria-label="調達進捗" aria-valuetext="算出できません" />
         : <Progress value={progress} aria-label="調達進捗" size="sm" />}
       <MaterialListControls view={view} onChange={setView} disabled={unavailable} />
-      <ScrollArea type="auto" scrollbars="y" className={styles.list}>
+      <ScrollArea type="auto" scrollbars="y" offsetScrollbars="y" className={styles.list}>
         <MaterialList
           rows={visible}
           acquired={acquired}
