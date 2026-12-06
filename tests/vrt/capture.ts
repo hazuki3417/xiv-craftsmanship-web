@@ -3,10 +3,15 @@ import { expect, type Page } from "@playwright/test";
 type Story = { id: string; tags?: string[] };
 type Viewport = { name: string; width: number; height: number };
 
-export async function captureStory(page: Page, story: Story, viewport: Viewport) {
+export const colorSchemes = ["light", "dark"] as const;
+type ColorScheme = (typeof colorSchemes)[number];
+
+export async function captureStory(page: Page, story: Story, viewport: Viewport, colorScheme: ColorScheme) {
   await page.setViewportSize({ width: viewport.width, height: viewport.height });
-  await page.goto(`/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story`);
+  await page.emulateMedia({ colorScheme });
+  await page.goto(`/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story&globals=colorScheme:${colorScheme}`);
   await expect(page.locator("#storybook-root")).toBeAttached();
+  await expect(page.locator("html")).toHaveAttribute("data-mantine-color-scheme", colorScheme);
   if (story.tags?.includes("vrt-modal") || story.tags?.includes("vrt-drawer")) {
     await expect(page.getByRole("dialog")).toBeVisible();
   } else if (story.tags?.includes("vrt-menu")) {
@@ -24,7 +29,7 @@ export async function captureStory(page: Page, story: Story, viewport: Viewport)
       });
     }));
   });
-  await expect(page).toHaveScreenshot(`${story.id}--${viewport.name}.png`, {
+  await expect(page).toHaveScreenshot(`${story.id}--${viewport.name}--${colorScheme}.png`, {
     animations: "disabled", caret: "hide", fullPage: true,
   });
 }

@@ -4,6 +4,13 @@ import { MantineProvider } from "@mantine/core";
 import { theme } from "../src/providers/theme";
 
 const preview: Preview = {
+  globalTypes: {
+    colorScheme: {
+      description: "Color scheme",
+      toolbar: { icon: "paintbrush", items: ["light", "dark"] },
+    },
+  },
+  initialGlobals: { colorScheme: "light" },
   parameters: {
     layout: "padded",
     options: {
@@ -23,7 +30,9 @@ const preview: Preview = {
     <MantineProvider
       theme={theme}
       defaultColorScheme="light"
-      forceColorScheme={context.parameters.colorScheme === "dark" ? "dark" : context.parameters.colorScheme === "light" ? "light" : undefined}
+      forceColorScheme={context.parameters.colorScheme === "dark" || context.parameters.colorScheme === "light"
+        ? context.parameters.colorScheme
+        : context.globals.colorScheme === "dark" ? "dark" : "light"}
     >
       <Story />
     </MantineProvider>
