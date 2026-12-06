@@ -420,8 +420,10 @@ export const WorkflowNavigationInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const nav = within(canvas.getByRole("navigation", { name: "画面を選択" }));
-    for (const [label, number] of [["計画", "1"], ["調達", "2"], ["製作", "3"]]) {
-      await expect(nav.getByRole("button", { name: label })).toHaveTextContent(number);
+    for (const label of ["計画", "調達", "製作"]) {
+      await expect(nav.getByRole("button", { name: label })).toHaveTextContent(label);
+      await expect(nav.getByRole("button", { name: label }).textContent?.trim()).toBe(label);
+      await expect(nav.getByRole("button", { name: label }).querySelector("svg")).toBeInTheDocument();
       await expect(nav.getByRole("button", { name: label })).toBeEnabled();
     }
     for (const label of ["製作", "計画", "調達", "製作"]) {
@@ -430,7 +432,7 @@ export const WorkflowNavigationInteraction: Story = {
       await expect(button).toHaveAttribute("aria-current", "step");
       await expect(canvas.getByRole("region", { name: `${label}画面` })).toBeVisible();
       await expect(nav.getAllByRole("button").filter(value => value.getAttribute("aria-current") === "step")).toHaveLength(1);
-      await expect(nav.getByRole("button", { name: "計画" })).toHaveTextContent("1");
+      await expect(nav.getByRole("button", { name: "計画" }).textContent?.trim()).toBe("計画");
     }
   },
 };

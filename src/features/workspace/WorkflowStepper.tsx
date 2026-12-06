@@ -1,12 +1,13 @@
 "use client";
 
 import { Stepper } from "@mantine/core";
+import { IconClipboardList, IconPackage, IconHammer } from "@tabler/icons-react";
 import styles from "./workflowStepper.module.css";
 
 const steps = [
-  { value: "planning", label: "計画" },
-  { value: "materials", label: "調達" },
-  { value: "crafting", label: "製作" },
+  { value: "planning", label: "計画", Icon: IconClipboardList },
+  { value: "materials", label: "調達", Icon: IconPackage },
+  { value: "crafting", label: "製作", Icon: IconHammer },
 ] as const;
 export type WorkspaceScreen = typeof steps[number]["value"];
 
@@ -24,9 +25,9 @@ export function WorkflowStepper({ screen, onChange }: {
         steps: styles.steps, step: styles.step, stepIcon: styles.icon,
         stepLabel: styles.label, stepBody: styles.body, separator: styles.separator, content: styles.content,
       }}>
-        {steps.map((step, index) => (
+        {steps.map(step => (
           <Stepper.Step key={step.value} label={step.label}
-            icon={index + 1} completedIcon={index + 1}
+            icon={<step.Icon size={18} aria-hidden />} completedIcon={<step.Icon size={18} aria-hidden />}
             aria-label={step.label} aria-current={screen === step.value ? "step" : undefined}
             disabled={!onChange && screen !== step.value}
           />

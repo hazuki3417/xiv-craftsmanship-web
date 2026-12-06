@@ -14,13 +14,12 @@
 .step[aria-current="step"]:not(:disabled):hover { background: var(--mantine-primary-color-light); }
 .step .icon {
   border: 0;
-  background: var(--mantine-color-default-hover);
-  color: var(--mantine-color-dimmed);
-  font-size: var(--mantine-font-size-xs);
+  background: transparent;
+  color: inherit;
 }
 .step[aria-current="step"] .icon {
-  background: var(--mantine-primary-color-filled);
-  color: var(--mantine-color-white);
+  background: transparent;
+  color: inherit;
 }
 .body { margin-inline-start: 4px; }
 .label { font-size: var(--mantine-font-size-sm); font-weight: 500; white-space: nowrap; }
