@@ -25,6 +25,13 @@ Next.js App Router・React・TypeScriptを使用する。UIはMantineを第一�
 - CIは`npm run test:unit`、`npm run check:type`、変更TSのBiome Lint、`npm run build`。必要に応じてDocker buildも確認する。
 - formatter/linterは**Biome**。旧ドキュメントにあったESLint/Prettierを現行ツールとして案内しない。
 
+## ブランチ運用
+
+- `develop` はデフォルトかつ開発の基準ブランチ。機能開発・不具合修正・保守ブランチは原則 `develop` から作成し、PRも `develop` に向ける。
+- `main` はリリース用。通常のリリースは `develop` → `main` のPRとし、直接の開発コミットは行わない。
+- VRT候補PRは通常の開発PRではなく、画像生成対象の作業ブランチへ向ける。承認済み画像を含めてから開発PRをマージする。
+- 両基準ブランチ向けのCIを確認し、明示的な承認後にマージする。
+
 ## 開発・レビュー
 
 機能的にまとまった単位でDraft PRを作る。UI・状態・APIの境界の変更は仕様と設計判断を併せて説明し、CIを確認してから明示的なマージ承認を得る。

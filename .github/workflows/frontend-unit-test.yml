@@ -2,7 +2,7 @@ name: CI / Frontend Unit Tests
 
 on:
   pull_request:
-    branches: [main]
+    branches: [develop, main]
     paths:
       - "src/**"
       - "public/**"

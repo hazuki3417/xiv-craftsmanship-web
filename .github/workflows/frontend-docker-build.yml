@@ -2,7 +2,7 @@ name: CI / Frontend Docker Build
 
 on:
   pull_request:
-    branches: [main]
+    branches: [develop, main]
     paths:
       - "docker/**"
       - ".dockerignore"

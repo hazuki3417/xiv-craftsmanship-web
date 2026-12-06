@@ -2,15 +2,17 @@ name: CI / Storybook Visual Regression
 
 on:
   pull_request:
-    branches: [main]
+    branches: [develop, main]
     paths:
       - "src/**"
       - ".storybook/**"
       - "tests/vrt/**"
+      - "scripts/vrt/**"
       - "playwright.vrt.config.ts"
       - "compose.yaml"
       - "package.json"
       - "package-lock.json"
+      - ".github/workflows/storybook-vrt.yml"
   workflow_dispatch:
     inputs:
       mode:

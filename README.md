@@ -35,4 +35,4 @@ REST APIの生成クライアントは今後の接続に備えて維持してい
 
 ## CI
 
-`main` 向けPRで単体テスト・TypeScript型チェック・変更ファイルのLint・ビルドを実行します。詳細は [フロントエンドCI・テスト環境](docs/frontend-ci.md) を参照してください。
+通常の開発PRはデフォルトブランチ `develop`、リリースPRは `develop` → `main` を対象にします。両ブランチ向けPRで変更対象に応じたCI（単体テスト・型チェック・Lint・ビルド・Docker・Storybook Interaction/VRT）を実行します。詳細は [フロントエンドCI・テスト環境](docs/frontend-ci.md) を参照してください。
