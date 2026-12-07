@@ -13,13 +13,14 @@ interface Options {
 /** Scroll positions are transient view state, never part of the saved plan. */
 export function usePlanningScroll({ state, visible, requestId }: Options) {
   const compact = useMediaQuery("(width < 48em)");
-  const bounded = useMediaQuery("(min-width: 48em) and (min-height: 30em)");
+  const bounded = useMediaQuery("(min-height: 30em)");
   const [showDetail, setShowDetail] = useState(state.editor.mode !== "none");
   const listPane = useRef<HTMLElement>(null);
   const detailPane = useRef<HTMLElement>(null);
   const listViewport = useRef<HTMLDivElement>(null);
   const bomViewport = useRef<HTMLDivElement>(null);
   const listPosition = useRef(0);
+  const listViewportPosition = useRef(0);
   const pendingAdded = useRef<string | null>(null);
   const pendingNavigation = useRef<"list" | "detail" | null>(null);
   const previous = useRef({ state, compact, requestId });
@@ -27,7 +28,10 @@ export function usePlanningScroll({ state, visible, requestId }: Options) {
     : state.editor.mode === "preview" ? state.editor.product.recipeId : undefined;
 
   const openDetail = () => {
-    if (compact && !showDetail) listPosition.current = window.scrollY;
+    if (compact && !showDetail) {
+      if (bounded) listViewportPosition.current = listViewport.current?.scrollTop ?? 0;
+      else listPosition.current = window.scrollY;
+    }
     pendingNavigation.current = "detail";
     setShowDetail(true);
     if (showDetail && visible) {
@@ -60,6 +64,7 @@ export function usePlanningScroll({ state, visible, requestId }: Options) {
     }
     if (cleared) {
       listPosition.current = 0;
+      listViewportPosition.current = 0;
       listViewport.current?.scrollTo({ top: 0 });
     }
     if (!requestId && state.editor.mode === "none" && (oldEditor.mode !== "none" || old.requestId)) {
@@ -70,7 +75,10 @@ export function usePlanningScroll({ state, visible, requestId }: Options) {
       setShowDetail(!!requestId || state.editor.mode !== "none");
       pendingNavigation.current = !requestId && state.editor.mode === "none" ? "list" : "detail";
     } else if (!requestId && !old.requestId && state.editor.mode !== "none" && (selectedId !== oldId || (state.editor.mode === "preview" && oldEditor.mode !== "preview"))) {
-      if (compact && !showDetail) listPosition.current = window.scrollY;
+      if (compact && !showDetail) {
+      if (bounded) listViewportPosition.current = listViewport.current?.scrollTop ?? 0;
+      else listPosition.current = window.scrollY;
+    }
       pendingNavigation.current = "detail";
       setShowDetail(true);
     }
@@ -83,7 +91,8 @@ export function usePlanningScroll({ state, visible, requestId }: Options) {
       } else if (compact) window.scrollTo({ top: 0 });
       pendingNavigation.current = null;
     } else if (pendingNavigation.current === "list" && (!compact || !showDetail)) {
-      if (compact) window.scrollTo({ top: listPosition.current });
+      if (compact && bounded) listViewport.current?.scrollTo({ top: listViewportPosition.current });
+      else if (compact) window.scrollTo({ top: listPosition.current });
       pendingNavigation.current = null;
     }
     if (pendingAdded.current && (!compact || !showDetail)) {
@@ -92,7 +101,7 @@ export function usePlanningScroll({ state, visible, requestId }: Options) {
         .find((element) => element.dataset.recipeId === pendingAdded.current);
       if (row?.getClientRects().length) {
         const rect = row.getBoundingClientRect();
-        if (bounded && viewport) {
+        if (viewport && viewport.scrollHeight > viewport.clientHeight) {
           const bounds = viewport.getBoundingClientRect();
           if (rect.bottom > bounds.bottom) viewport.scrollTop += rect.bottom - bounds.bottom;
           else if (rect.top < bounds.top) viewport.scrollTop += rect.top - bounds.top;

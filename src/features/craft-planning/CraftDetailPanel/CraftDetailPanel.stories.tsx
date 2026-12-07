@@ -45,8 +45,14 @@ export const QuantityInteraction: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const input = canvas.getByLabelText("希望数量");
-    await expect(canvas.getByRole("button", { name: "計算内訳" })).toHaveAttribute("aria-expanded", "false");
+    const trigger = canvas.getByRole("button", { name: "計算内訳" });
+    const inputRect = input.getBoundingClientRect();
+    const triggerRect = trigger.getBoundingClientRect();
+    await expect(Math.abs((inputRect.top + inputRect.height / 2) - (triggerRect.top + triggerRect.height / 2))).toBeLessThanOrEqual(1);
+    await expect(triggerRect.right).toBeLessThanOrEqual(inputRect.left);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
     await userEvent.click(canvas.getByRole("button", { name: "計算内訳" }));
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await waitFor(() => expect(canvas.getByText("2個", { exact: true })).toBeVisible());
     await userEvent.clear(input);
     await userEvent.type(input, "12");
@@ -55,6 +61,9 @@ export const QuantityInteraction: Story = {
     await userEvent.clear(input);
     await userEvent.tab();
     await expect(input).toHaveValue("12");
+    await userEvent.click(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await waitFor(() => expect(canvas.getByText("0個", { exact: true })).not.toBeVisible());
   },
 };
 export const UnselectedInteraction: Story = {

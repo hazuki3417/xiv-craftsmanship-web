@@ -3,6 +3,7 @@
 import { CloseButton, Combobox, Divider, Group, Loader, Paper, ScrollArea, Stack, Text, TextInput, Title, useCombobox, type TextInputProps } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import { useEffect, useRef, useState, type Ref } from "react";
+import scrollStyles from "@/ui/scrollArea.module.css";
 import styles from "./craftSearchPanel.module.css";
 import type { CraftCandidate, CraftSearch, CraftSearchResult } from "@/infrastructure/api/searchCrafts";
 
@@ -137,7 +138,7 @@ export function CraftSearchPanelView({ query, result, registeredRecipeIds = [], 
               {result.status === "success" && (result.items.length === 0 ? (
                 <Combobox.Empty><Text size="xs" c="dimmed" ta="center" role="status">該当する製作品がありません</Text></Combobox.Empty>
               ) : (
-                <ScrollArea.Autosize mah="min(240px, 40dvh)" type="auto">
+                <ScrollArea.Autosize mah="min(240px, 40dvh)" type="auto" scrollbars="y" scrollbarSize="var(--app-scrollbar-size)" classNames={{ root: `${scrollStyles.area} ${scrollStyles.dropdown}`, viewport: scrollStyles.viewport }}>
                   {result.items.map((item) => (
                     <Combobox.Option key={item.recipeId} value={item.recipeId} disabled={registered.has(item.recipeId)} className={styles.option}>
                       <Stack gap={0}>
@@ -154,8 +155,8 @@ export function CraftSearchPanelView({ query, result, registeredRecipeIds = [], 
             </Combobox.Options>
             {result.status === "success" && result.hasMore && (
               <>
-                <Divider my="xs" />
-                <Text size="xs" c="dimmed" ta="center" role="status">検索結果の一部を表示しています</Text>
+                <Divider mt="xs" />
+                <Text py="xs" size="xs" c="dimmed" ta="center" role="status">検索結果の一部を表示しています</Text>
               </>
             )}
           </Combobox.Dropdown>

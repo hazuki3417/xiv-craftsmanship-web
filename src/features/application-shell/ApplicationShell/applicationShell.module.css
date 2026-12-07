@@ -1,6 +1,7 @@
 /* Short windows fall back to document scrolling instead of clipping controls. */
-@media (min-width: 48em) and (min-height: 30em) {
+@media (min-height: 30em) {
   .viewportMain {
+    min-height: 100dvh;
     height: 100dvh;
     display: flex;
     flex-direction: column;

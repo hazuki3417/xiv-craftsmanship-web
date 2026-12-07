@@ -2,9 +2,8 @@ import { classifyMaterial } from "@/domain/bom/classify";
 import type { Material, MaterialUsage, Recipe } from "@/domain/bom/model";
 
 /**
- * Validate the agreed future GET /recipe/{recipeId} contract at the boundary.
- * This accepts unknown JSON, not the generated client type: that type is still
- * based on the old API and does not declare the mandatory classification flags.
+ * Validate unknown GET /recipe/{recipeId} JSON against the agreed contract.
+ * Runtime checks remain necessary even when the client is generated.
  */
 export class RecipeContractError extends Error {
   constructor(message: string) {
@@ -48,8 +47,8 @@ const parseRecipe = (input: unknown, path: string, depth: number): Recipe => {
     recipeId: stringAt(value.recipeId, `${path}.recipeId`),
     itemId: stringAt(value.itemId, `${path}.itemId`),
     job: stringAt(value.job, `${path}.job`),
-    ...(value.itemName !== undefined ? { itemName: stringAt(value.itemName, `${path}.itemName`) } : {}),
-    ...(value.craftLevel !== undefined ? { craftLevel: positiveIntegerAt(value.craftLevel, `${path}.craftLevel`) } : {}),
+    itemName: stringAt(value.itemName, `${path}.itemName`),
+    craftLevel: positiveIntegerAt(value.craftLevel, `${path}.craftLevel`),
     pieces: positiveIntegerAt(value.pieces, `${path}.pieces`),
     materials: arrayAt(value.materials, `${path}.materials`)
       .map((child, index) => parseMaterial(child, `${path}.materials[${index}]`, depth + 1)),

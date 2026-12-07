@@ -1,4 +1,4 @@
-@media (min-width: 48em) and (min-height: 30em) {
+@media (min-height: 30em) {
   .workspace {
     flex: 1;
     min-height: 0;

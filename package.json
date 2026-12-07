@@ -25,7 +25,8 @@
     "test:interaction": "vitest run --config vitest.storybook.config.ts",
     "test:visual": "playwright test --config=playwright.vrt.config.ts",
     "test:visual:update": "playwright test --config=playwright.vrt.config.ts --update-snapshots",
-    "test:visual:report": "playwright show-report ./tests/vrt/report"
+    "test:visual:report": "playwright show-report ./tests/vrt/report",
+    "dev:mock": "node scripts/dev-mock.mjs"
   },
   "dependencies": {
     "@mantine/core": "^8.3.18",
@@ -56,7 +57,9 @@
     "@playwright/test": "^1.62.1",
     "@storybook/addon-vitest": "^10.5.10",
     "@vitest/browser-playwright": "^4.1.11",
-    "playwright": "^1.62.1"
+    "playwright": "^1.62.1",
+    "msw": "^2.15.0",
+    "@faker-js/faker": "^10.6.0"
   },
   "engines": {
     "node": ">=24.0.0 <25"

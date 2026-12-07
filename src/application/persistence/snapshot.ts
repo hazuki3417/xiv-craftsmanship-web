@@ -5,7 +5,7 @@ import {
   type PlanningState,
 } from "@/domain/planning/model";
 
-export const PLANNING_SCHEMA_VERSION = 1;
+export const PLANNING_SCHEMA_VERSION = 2;
 
 export class InvalidPlanningSnapshotError extends Error {
   constructor(message: string) {
@@ -64,7 +64,7 @@ export const decodePlanningSnapshot = (json: string): PlanningState => {
     throw new InvalidPlanningSnapshotError("Invalid JSON");
   }
   const data = object(parsed);
-  if (data.schemaVersion !== PLANNING_SCHEMA_VERSION) {
+  if (data.schemaVersion !== 1 && data.schemaVersion !== PLANNING_SCHEMA_VERSION) {
     throw new InvalidPlanningSnapshotError("Unknown schema version");
   }
   if (typeof data.planRevision !== "number" ||
@@ -83,6 +83,15 @@ export const decodePlanningSnapshot = (json: string): PlanningState => {
   if (new Set(acquiredItemIds).size !== acquiredItemIds.length) {
     throw new InvalidPlanningSnapshotError("Duplicate acquired itemId");
   }
+  // Version 1 predates crafting progress. Keep its plan and acquisitions.
+  const rawCompleted = data.schemaVersion === 1 ? [] : data.completedRecipeIds;
+  if (!Array.isArray(rawCompleted)) {
+    throw new InvalidPlanningSnapshotError("Invalid completed recipes");
+  }
+  const completedRecipeIds = (rawCompleted as unknown[]).map(identifier);
+  if (new Set(completedRecipeIds).size !== completedRecipeIds.length) {
+    throw new InvalidPlanningSnapshotError("Duplicate completed recipeId");
+  }
   const selectedEditor = editor(data.editor);
   if (selectedEditor.mode === "registered" && !recipeIds.includes(selectedEditor.recipeId)) {
     throw new InvalidPlanningSnapshotError("Selected registered recipe is missing");
@@ -90,6 +99,7 @@ export const decodePlanningSnapshot = (json: string): PlanningState => {
   return {
     registered,
     acquiredItemIds,
+    completedRecipeIds,
     planRevision: data.planRevision,
     editor: selectedEditor,
   };
@@ -101,5 +111,6 @@ export const encodePlanningSnapshot = (state: PlanningState): string =>
     planRevision: state.planRevision,
     registered: state.registered,
     acquiredItemIds: state.acquiredItemIds,
+    completedRecipeIds: state.completedRecipeIds,
     editor: state.editor,
   });

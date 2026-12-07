@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
-import { initialMaterialListView, nextMaterialSort, selectMaterials } from "./materialListView";
+import { initialMaterialListView, nextMaterialSort, selectMaterials, type MaterialSort } from "./materialListView";
 
 const rows: RequiredMaterial[] = [
   { itemId: "b", itemName: "コバルト鉱", category: "leaf", quantity: 12 },
@@ -23,16 +23,16 @@ describe("selectMaterials", () => {
   it("filters completed items", () => {
     expect(selectMaterials(rows, acquired, { ...initialMaterialListView, progress: ["done"] }).map(row => row.itemId)).toEqual(["a"]);
   });
-  it("sorts quantities both ways and stabilizes equal names by item ID", () => {
-    const asc = selectMaterials(rows, acquired, { ...initialMaterialListView, sort: "quantityAsc" });
-    const desc = selectMaterials(rows, acquired, { ...initialMaterialListView, sort: "quantityDesc" });
+  it("sorts quantities both ways and preserves source order for equal keys", () => {
+    const asc = selectMaterials(rows, acquired, { ...initialMaterialListView, sorts: [{ field: "quantity", direction: "asc" }] });
+    const desc = selectMaterials(rows, acquired, { ...initialMaterialListView, sorts: [{ field: "quantity", direction: "desc" }] });
     expect(asc.map(row => row.quantity)).toEqual([6, 12, 12, 12]);
     expect(desc.map(row => row.quantity)).toEqual([12, 12, 12, 6]);
     expect(desc.filter(row => row.itemName === "コバルト鉱").map(row => row.itemId)).toEqual(["b", "d"]);
   });
   it("sorts names both ways", () => {
     const asc = selectMaterials(rows, acquired, initialMaterialListView);
-    const desc = selectMaterials(rows, acquired, { ...initialMaterialListView, sort: "nameDesc" });
+    const desc = selectMaterials(rows, acquired, { ...initialMaterialListView, sorts: [{ field: "name", direction: "desc" }] });
     expect(asc[0].itemName).toBe(desc[desc.length - 1].itemName);
     expect(desc[0].itemName).toBe(asc[asc.length - 1].itemName);
   });
@@ -43,41 +43,63 @@ describe("selectMaterials", () => {
     expect(selectMaterials(rows, acquired, { ...initialMaterialListView, categories: ["intermediate", "crystal"] }).map(row => row.itemId).sort()).toEqual(["a", "c"]);
   });
   it("keeps sort order unchanged when acquired status changes", () => {
-    for (const sort of ["none", "nameAsc", "nameDesc", "quantityAsc", "quantityDesc", "categoryAsc", "categoryDesc"] as const) {
-      const view = { ...initialMaterialListView, sort };
+    const cases: readonly (readonly MaterialSort[])[] = [
+      [], [{ field: "name", direction: "asc" }], [{ field: "quantity", direction: "desc" }],
+      [{ field: "category", direction: "asc" }, { field: "quantity", direction: "desc" }],
+    ];
+    for (const sorts of cases) {
+      const view = { ...initialMaterialListView, sorts };
       expect(selectMaterials(rows, new Set(["c"]), view)).toEqual(selectMaterials(rows, acquired, view));
     }
   });
   it("sorts categories in agreed order both ways with stable ties", () => {
-    expect(selectMaterials(rows, acquired, { ...initialMaterialListView, sort: "categoryAsc" }).map(row => row.itemId)).toEqual(["a", "b", "d", "c"]);
-    expect(selectMaterials(rows, acquired, { ...initialMaterialListView, sort: "categoryDesc" }).map(row => row.itemId)).toEqual(["c", "b", "d", "a"]);
+    expect(selectMaterials(rows, acquired, { ...initialMaterialListView, sorts: [{ field: "category", direction: "asc" }] }).map(row => row.itemId)).toEqual(["a", "b", "d", "c"]);
+    expect(selectMaterials(rows, acquired, { ...initialMaterialListView, sorts: [{ field: "category", direction: "desc" }] }).map(row => row.itemId)).toEqual(["c", "b", "d", "a"]);
   });
 });
 
 describe("nextMaterialSort", () => {
   it("cycles ascending, descending and none for every sortable column", () => {
     for (const field of ["name", "category", "quantity"] as const) {
-      expect(nextMaterialSort("none", field)).toBe(`${field}Asc`);
-      expect(nextMaterialSort(`${field}Asc`, field)).toBe(`${field}Desc`);
-      expect(nextMaterialSort(`${field}Desc`, field)).toBe("none");
+      const asc = nextMaterialSort([], field);
+      expect(asc).toEqual([{ field, direction: "asc" }]);
+      const desc = nextMaterialSort(asc, field);
+      expect(desc).toEqual([{ field, direction: "desc" }]);
+      expect(nextMaterialSort(desc, field)).toEqual([]);
     }
   });
-  it("starts ascending when a different column is selected", () => {
-    expect(nextMaterialSort("nameAsc", "quantity")).toBe("quantityAsc");
-    expect(nextMaterialSort("quantityDesc", "category")).toBe("categoryAsc");
-    expect(nextMaterialSort("categoryDesc", "name")).toBe("nameAsc");
+  it("appends, reverses in place and compacts priorities when removed", () => {
+    const first = initialMaterialListView.sorts;
+    const second = nextMaterialSort(first, "category");
+    const third = nextMaterialSort(second, "quantity");
+    expect(third.map(sort => sort.field)).toEqual(["name", "category", "quantity"]);
+    const reversed = nextMaterialSort(third, "name");
+    expect(reversed[0]).toEqual({ field: "name", direction: "desc" });
+    expect(nextMaterialSort(reversed, "name")).toEqual(third.slice(1));
+    expect(first).toEqual([{ field: "name", direction: "asc" }]);
+  });
+  it("uses secondary and tertiary keys before preserving source order", () => {
+    const extra: RequiredMaterial[] = [
+      { itemId: "z", itemName: "同名", category: "leaf", quantity: 2 },
+      { itemId: "y", itemName: "同名", category: "leaf", quantity: 9 },
+      { itemId: "x", itemName: "同名", category: "leaf", quantity: 9 },
+      { itemId: "w", itemName: "別名", category: "leaf", quantity: 9 },
+      { itemId: "v", itemName: "同名", category: "intermediate", quantity: 1 },
+    ];
+    const sorts: MaterialSort[] = [{ field: "category", direction: "asc" }, { field: "quantity", direction: "desc" }, { field: "name", direction: "asc" }];
+    expect(selectMaterials(extra, new Set(), { ...initialMaterialListView, sorts }).map(row => row.itemId)).toEqual(["v", "y", "x", "w", "z"]);
   });
 });
 
 describe("unsorted material selection", () => {
   it("preserves source order without mutating the source", () => {
-    const result = selectMaterials(rows, acquired, { ...initialMaterialListView, sort: "none" });
+    const result = selectMaterials(rows, acquired, { ...initialMaterialListView, sorts: [] });
     expect(result.map(row => row.itemId)).toEqual(["b", "a", "c", "d"]);
     expect(result).not.toBe(rows);
     expect(rows.map(row => row.itemId)).toEqual(["b", "a", "c", "d"]);
   });
   it("preserves source order while applying filters", () => {
-    const result = selectMaterials(rows, acquired, { ...initialMaterialListView, sort: "none", query: "コバルト", categories: ["leaf", "intermediate"], progress: ["pending", "done"] });
+    const result = selectMaterials(rows, acquired, { ...initialMaterialListView, sorts: [], query: "コバルト", categories: ["leaf", "intermediate"], progress: ["pending", "done"] });
     expect(result.map(row => row.itemId)).toEqual(["b", "a", "d"]);
   });
 });

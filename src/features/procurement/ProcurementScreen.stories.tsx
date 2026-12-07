@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Group, SegmentedControl, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import type { RequiredMaterial } from "@/domain/bom/aggregate";
 import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader";
 import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell";
+import { WorkflowStepper } from "@/features/workspace/WorkflowStepper";
 import { ProcurementScreen, type ProcurementScreenProps } from "./ProcurementScreen";
 
 const materials: RequiredMaterial[] = [
@@ -22,14 +23,8 @@ function Prototype({ onToggle, ...args }: ProcurementScreenProps) {
   const [acquired, setAcquired] = useState(args.acquiredItemIds);
   const [notice, setNotice] = useState(args.resetNotice);
   return <ApplicationShell header={<ApplicationHeader />} fitViewport>
-    <Stack gap="xl" style={{ flex: 1, minHeight: 0 }}>
-      <Group style={{ flexShrink: 0 }}>
-        <SegmentedControl aria-label="画面を選択" value="materials" data={[
-          { value: "planning", label: "計画", disabled: true },
-          { value: "materials", label: "調達" },
-          { value: "crafting", label: "製作", disabled: true },
-        ]} />
-      </Group>
+    <Stack gap="sm" style={{ flex: 1, minHeight: 0 }}>
+      <WorkflowStepper screen="materials" />
       <ProcurementScreen {...args} acquiredItemIds={acquired} resetNotice={notice}
         onToggle={id => { setAcquired(previous => previous.includes(id) ? previous.filter(item => item !== id) : [...previous, id]); setNotice(false); onToggle(id); }}
         />
@@ -95,36 +90,40 @@ export const SortByColumn: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const table = within(canvas.getByRole("table", { name: "必要素材一覧" }));
-    const nameHeader = table.getByRole("columnheader", { name: "アイテム名" });
-    const quantityHeader = table.getByRole("columnheader", { name: "必要数量" });
-    const nameButton = within(nameHeader).getByRole("button");
-    const quantityButton = within(quantityHeader).getByRole("button");
+    const name = table.getByRole("button", { name: "アイテム名" });
+    const quantity = table.getByRole("button", { name: "必要数量" });
+    const category = table.getByRole("button", { name: "カテゴリ" });
+    const reset = table.getByRole("button", { name: "ソート順をリセット" });
     const quantities = () => table.getAllByRole("row").slice(1).map(row => Number(within(row).getAllByRole("cell").at(-1)?.textContent?.replaceAll(",", "")));
-    await expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
-    await userEvent.click(nameButton);
-    await expect(nameHeader).toHaveAttribute("aria-sort", "descending");
-    await userEvent.click(nameButton);
-    await expect(nameHeader).toHaveAttribute("aria-sort", "none");
-    await expect(quantities()).toEqual(materials.map(row => row.quantity));
-    await userEvent.click(nameButton);
-    await expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
-    await userEvent.click(quantityButton);
-    await expect(quantityHeader).toHaveAttribute("aria-sort", "ascending");
-    await expect(nameHeader).toHaveAttribute("aria-sort", "none");
+    await expect(reset).toBeDisabled();
+    await expect(name).toHaveAttribute("aria-description", "優先順位 1、昇順");
+    await userEvent.click(quantity);
+    await expect(quantity).toHaveAttribute("aria-description", "優先順位 2、昇順");
+    await userEvent.click(category);
+    await expect(category).toHaveAttribute("aria-description", "優先順位 3、昇順");
+    await userEvent.click(name);
+    await userEvent.click(name);
+    await expect(quantity).toHaveAttribute("aria-description", "優先順位 1、昇順");
+    await expect(category).toHaveAttribute("aria-description", "優先順位 2、昇順");
     await expect(quantities()).toEqual([6, 6, 12, 12, 18, 24, 24, 1200, 9999]);
-    await userEvent.click(quantityButton);
-    await expect(quantityHeader).toHaveAttribute("aria-sort", "descending");
+    await userEvent.click(quantity);
     await expect(quantities()).toEqual([9999, 1200, 24, 24, 18, 12, 12, 6, 6]);
-    await userEvent.click(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" }));
-    await expect(quantities()).toEqual([9999, 1200, 24, 24, 18, 12, 12, 6, 6]);
-    await userEvent.click(quantityButton);
-    await expect(quantityHeader).toHaveAttribute("aria-sort", "none");
+    await userEvent.click(quantity);
+    await userEvent.click(category);
+    await userEvent.click(category);
     await expect(quantities()).toEqual(materials.map(row => row.quantity));
-    await userEvent.click(quantityButton);
-    await expect(quantityHeader).toHaveAttribute("aria-sort", "ascending");
-    await userEvent.click(nameButton);
-    await expect(nameHeader).toHaveAttribute("aria-sort", "ascending");
-    await expect(canvas.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })).toBeChecked();
+    const search = canvas.getByRole("textbox", { name: "素材名検索" });
+    await userEvent.type(search, "コバルト");
+    const filter = within(canvas.getByRole("group", { name: "カテゴリの絞り込み" })).getByRole("checkbox", { name: "中間素材" });
+    await userEvent.click(filter);
+    const checkbox = table.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" });
+    await userEvent.click(checkbox);
+    await userEvent.click(reset);
+    await expect(reset).toBeDisabled();
+    await expect(search).toHaveValue("コバルト");
+    await expect(filter).not.toBeChecked();
+    await expect(checkbox).toBeChecked();
+    await expect(name).toHaveAttribute("aria-description", "優先順位 1、昇順");
   },
 };
 
@@ -140,6 +139,7 @@ export const EmptyPlanInteraction: Story = {
     await expect(canvas.getByRole("textbox", { name: "素材名検索" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "アイテム名" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "必要数量" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "ソート順をリセット" })).toBeDisabled();
     await expect(within(canvas.getByRole("group", { name: "カテゴリの絞り込み" })).getByRole("checkbox", { name: "中間素材" })).toBeDisabled();
     await expect(within(canvas.getByRole("group", { name: "調達状態の絞り込み" })).getByRole("checkbox", { name: "未調達" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "カテゴリ" })).toBeDisabled();
@@ -161,6 +161,7 @@ export const ErrorInteraction: Story = {
     await expect(canvas.getByRole("textbox", { name: "素材名検索" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "アイテム名" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "必要数量" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "ソート順をリセット" })).toBeDisabled();
     await expect(within(canvas.getByRole("group", { name: "カテゴリの絞り込み" })).getByRole("checkbox", { name: "中間素材" })).toBeDisabled();
     await expect(within(canvas.getByRole("group", { name: "調達状態の絞り込み" })).getByRole("checkbox", { name: "未調達" })).toBeDisabled();
     await expect(canvas.getByRole("button", { name: "カテゴリ" })).toBeDisabled();
@@ -235,6 +236,9 @@ export const SortByCategory: Story = {
   play: async ({ canvasElement }) => {
     const table = within(within(canvasElement).getByRole("table"));
     const category = table.getByRole("button", { name: "カテゴリ" });
+    const name = table.getByRole("button", { name: "アイテム名" });
+    await userEvent.click(name);
+    await userEvent.click(name);
     const categories = () => table.getAllByRole("row").slice(1).map(row => within(row).getAllByRole("cell")[2].textContent);
     const names = () => table.getAllByRole("row").slice(1).map(row => within(row).getAllByRole("cell")[1].textContent);
     await expect(table.queryByRole("button", { name: "調達済み" })).not.toBeInTheDocument();
@@ -250,5 +254,30 @@ export const SortByCategory: Story = {
     await expect(names()).toEqual(materials.map(row => row.itemName));
     await userEvent.click(category);
     await expect(table.getByRole("columnheader", { name: "カテゴリ" })).toHaveAttribute("aria-sort", "ascending");
+  },
+};
+
+export const CompactHeaderLayoutInteraction: Story = {
+  tags: ["interaction"],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const table = within(canvas.getByRole("table", { name: "必要素材一覧" }));
+    const header = table.getAllByRole("row")[0];
+    const labels = ["アイテム名","カテゴリ","必要数量"];
+    const height = header.getBoundingClientRect().height;
+    for (const label of labels) {
+      if (label !== "アイテム名") await userEvent.click(table.getByRole("button", { name: label }));
+    }
+    await expect(Math.abs(header.getBoundingClientRect().height - height)).toBeLessThanOrEqual(1);
+    for (const label of labels) {
+      const button = table.getByRole("button", { name: label });
+      const cell = button.closest('[role="columnheader"]');
+      if (!cell) throw new Error("Missing column header");
+      const bounds = cell.getBoundingClientRect();
+      const rect = button.getBoundingClientRect();
+      await expect(rect.left).toBeGreaterThanOrEqual(bounds.left - 1);
+      await expect(rect.right).toBeLessThanOrEqual(bounds.right + 1);
+      await expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth + 1);
+    }
   },
 };

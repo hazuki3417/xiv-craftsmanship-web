@@ -21,6 +21,8 @@ export const sampleRecipe = {
           recipeId: "recipe-part",
           itemId: "crafted-part",
           job: "Craft",
+          itemName: "Crafted Part",
+          craftLevel: 20,
           pieces: 3,
           materials: [
             {

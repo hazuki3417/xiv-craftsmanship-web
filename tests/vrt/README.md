@@ -3,7 +3,7 @@
 The structure follows `hazuki3417/memoria-web` `develop` as of 2026-12-03.
 
 - `.storybook/responsiveViewports.ts` defines Compact 375×812, Medium 1024×768, Wide 1440×900.
-- `vitest.storybook.config.ts` and `.storybook/vitest.setup.ts` run Storybook play interactions in Chromium.
+- `vitest.storybook.config.ts` and `.storybook/vitest.setup.ts` run Storybook play interactions in Chromium at all three shared responsive viewports. Visual themes remain covered by VRT, not duplicated in interaction tests.
 - `tests/vrt/storybook.spec.mts` discovers opt-in `vrt` Storybook entries. `capture.ts` records every target in all three viewports and both light/dark color schemes.
 - `playwright.vrt.config.ts` starts Storybook and defines browser, locale, snapshot, and reporting policy.
 - `compose.yaml` isolates VRT within a fixed Playwright image and Node.js 24.

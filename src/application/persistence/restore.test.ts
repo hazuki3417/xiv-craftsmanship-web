@@ -11,6 +11,7 @@ const fixture = validateRecipe(sampleRecipe);
 const state = (): PlanningState => ({
   registered: [{ recipeId: "recipe-root", quantity: 3, selectedRecipeIds: {} }],
   acquiredItemIds: ["crafted-part"],
+  completedRecipeIds: ["recipe-part"],
   planRevision: 4,
   editor: { mode: "registered", recipeId: "recipe-root" },
 });
@@ -29,7 +30,19 @@ describe("planning snapshot and restore", () => {
     const encoded = encodePlanningSnapshot(state());
     expect(decodePlanningSnapshot(encoded)).toEqual(state());
     expect(encoded).not.toContain("crafted-part-itemName");
-    expect(JSON.parse(encoded).schemaVersion).toBe(1);
+    expect(JSON.parse(encoded).schemaVersion).toBe(2);
+  });
+
+  it("reads version 1 without losing the plan or acquisitions", () => {
+    const old = JSON.parse(encodePlanningSnapshot(state()));
+    old.schemaVersion = 1;
+    delete old.completedRecipeIds;
+    expect(decodePlanningSnapshot(JSON.stringify(old))).toEqual({ ...state(), completedRecipeIds: [] });
+  });
+
+  it("drops completed recipe IDs outside the reconstructed plan", async () => {
+    const result = await restorePlanningSession(encodePlanningSnapshot({ ...state(), completedRecipeIds: ["recipe-part", "unknown"] }), async () => fixture);
+    expect(result).toEqual({ status: "ready", state: state(), shouldPersist: true });
   });
 
   it("rejects corrupt, unknown-version, duplicate, or invalid quantity data", () => {
@@ -68,6 +81,7 @@ describe("planning snapshot and restore", () => {
     if (result.status !== "ready") return;
     expect(result.state.registered).toHaveLength(1);
     expect(result.state.acquiredItemIds).toEqual([]);
+    expect(result.state.completedRecipeIds).toEqual([]);
     expect(result.state.planRevision).toBe(full.planRevision + 1);
     expect(result.shouldPersist).toBe(true);
   });
@@ -85,6 +99,7 @@ describe("planning snapshot and restore", () => {
     const save = (next: PlanningState) => writePlanningSnapshot(s, next);
     const after = dispatchAndPersist(before, { type: "setRegisteredQuantity", recipeId: "recipe-root", quantity: 4 }, save);
     expect(after.acquiredItemIds).toEqual([]);
+    expect(after.completedRecipeIds).toEqual([]);
     expect(s.setItem).toHaveBeenCalledTimes(1);
     expect(readPlanningSnapshot(s)).toEqual(after);
     expect(dispatchAndPersist(after, { type: "setRegisteredQuantity", recipeId: "recipe-root", quantity: 4 }, save)).toBe(after);

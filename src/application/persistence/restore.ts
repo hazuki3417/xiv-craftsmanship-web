@@ -1,4 +1,5 @@
 import { calculatePlan } from "@/domain/bom/calculate";
+import { aggregateCrafting } from "@/domain/bom/aggregateCrafting";
 import { aggregateMaterials } from "@/domain/bom/aggregate";
 import type { Recipe } from "@/domain/bom/model";
 import { emptyPlanningState, type PlannedProduct, type PlanningState } from "@/domain/planning/model";
@@ -29,6 +30,7 @@ export const restorePlanningSession = async (
 
   const registered: PlannedProduct[] = [];
   const plans: ReturnType<typeof calculatePlan>[] = [];
+  const recipes: Record<string, Recipe> = Object.create(null);
   try {
     for (const product of snapshot.registered) {
       const recipe = await loadRecipe(product.recipeId);
@@ -41,6 +43,7 @@ export const restorePlanningSession = async (
         });
         registered.push(product);
         plans.push(calculated);
+        recipes[product.recipeId] = recipe;
       } catch {
         // Authoritative recipe data cannot reconstruct this saved registration.
         // Do not substitute a different intermediate recipe.
@@ -77,15 +80,28 @@ export const restorePlanningSession = async (
   const acquiredItemIds = changedPlan
     ? []
     : snapshot.acquiredItemIds.filter((itemId) => validItems.has(itemId));
+  // A combined crafting graph can be invalid even if the individual BOMs are valid.
+  // In that case keep the saved intent; the crafting projection will show an error.
+  let completedRecipeIds: readonly string[] = changedPlan ? [] : snapshot.completedRecipeIds;
+  if (!changedPlan) {
+    try {
+      const validRecipes = new Set(aggregateCrafting(plans, recipes).map(row => row.recipeId));
+      completedRecipeIds = completedRecipeIds.filter(id => validRecipes.has(id));
+    } catch {
+      // Do not discard progress merely because the combined projection failed.
+    }
+  }
   const state: PlanningState = {
     ...snapshot,
     registered,
     acquiredItemIds,
+    completedRecipeIds,
     editor,
     planRevision: changedPlan ? snapshot.planRevision + 1 : snapshot.planRevision,
   };
   const shouldPersist = changedPlan ||
     acquiredItemIds.length !== snapshot.acquiredItemIds.length ||
+    completedRecipeIds.length !== snapshot.completedRecipeIds.length ||
     JSON.stringify(editor) !== JSON.stringify(snapshot.editor);
   return { status: "ready", state, shouldPersist };
 };

@@ -3,18 +3,22 @@ import type { ItemCategory } from "@/domain/bom/model";
 
 export type ProgressFilter = "pending" | "done";
 export type MaterialSortField = "name" | "category" | "quantity";
-export type MaterialSort = "none" | `${MaterialSortField}${"Asc" | "Desc"}`;
+export interface MaterialSort {
+  readonly field: MaterialSortField;
+  readonly direction: "asc" | "desc";
+}
 
-export function nextMaterialSort(sort: MaterialSort, field: MaterialSortField): MaterialSort {
-  if (sort === `${field}Asc`) return `${field}Desc`;
-  if (sort === `${field}Desc`) return "none";
-  return `${field}Asc`;
+export function nextMaterialSort(sorts: readonly MaterialSort[], field: MaterialSortField): readonly MaterialSort[] {
+  const existing = sorts.find(sort => sort.field === field);
+  if (!existing) return [...sorts, { field, direction: "asc" }];
+  if (existing.direction === "asc") return sorts.map(sort => sort.field === field ? { ...sort, direction: "desc" } : sort);
+  return sorts.filter(sort => sort.field !== field);
 }
 export interface MaterialListView {
   readonly query: string;
   readonly progress: readonly ProgressFilter[];
   readonly categories: readonly ItemCategory[];
-  readonly sort: MaterialSort;
+  readonly sorts: readonly MaterialSort[];
 }
 
 export const progressLabels: Record<ProgressFilter, string> = {
@@ -27,7 +31,7 @@ export const progressOptions = ["pending", "done"] as const;
 export const categoryOptions = ["intermediate", "leaf", "crystal"] as const;
 
 export const initialMaterialListView: MaterialListView = {
-  query: "", progress: progressOptions, categories: categoryOptions, sort: "nameAsc",
+  query: "", progress: progressOptions, categories: categoryOptions, sorts: [{ field: "name", direction: "asc" }],
 };
 
 const collator = new Intl.Collator("ja");
@@ -40,11 +44,13 @@ export function selectMaterials(rows: readonly RequiredMaterial[], acquired: Rea
     view.categories.includes(row.category) &&
     view.progress.includes(acquired.has(row.itemId) ? "done" : "pending"),
   );
-  if (view.sort === "none") return filtered;
   return filtered.sort((a, b) => {
-    const primary = view.sort.startsWith("name") ? compareName(a, b)
-      : view.sort.startsWith("quantity") ? a.quantity - b.quantity
-      : categoryOptions.indexOf(a.category) - categoryOptions.indexOf(b.category);
-    return (view.sort.endsWith("Asc") ? primary : -primary) || compareName(a, b) || (a.itemId < b.itemId ? -1 : a.itemId > b.itemId ? 1 : 0);
+    for (const sort of view.sorts) {
+      const comparison = sort.field === "name" ? compareName(a, b)
+        : sort.field === "quantity" ? a.quantity - b.quantity
+        : categoryOptions.indexOf(a.category) - categoryOptions.indexOf(b.category);
+      if (comparison !== 0) return sort.direction === "asc" ? comparison : -comparison;
+    }
+    return 0;
   });
 }
