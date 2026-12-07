@@ -68,14 +68,27 @@ export const mockCatalog: readonly MockRecipe[] = [ingotA, ingotB, leather, plat
 export function findMockRecipe(id: string): MockRecipe | undefined {
   return mockCatalog.find(row => row.recipeId === id);
 }
-const collator = new Intl.Collator("ja");
+// PostgreSQL UTF-8 COLLATE "C" compares encoded bytes, not locale weights.
+export function compareCatalogNames(a: string, b: string): number {
+  const encoder = new TextEncoder();
+  const left = encoder.encode(a);
+  const right = encoder.encode(b);
+  for (let i = 0; i < Math.min(left.length, right.length); i++) {
+    if (left[i] !== right[i]) return left[i] - right[i];
+  }
+  return left.length - right.length;
+}
 const jobOrder = ["木工師", "鍛冶師", "甲冑師", "彫金師", "革細工師", "裁縫師", "錬金術師", "調理師"];
+const jobRank = (job: string) => {
+  const index = jobOrder.indexOf(job === "皮細工師" ? "革細工師" : job);
+  return index < 0 ? jobOrder.length : index;
+};
 const rank = (name: string, query: string) => name === query ? 0 : name.startsWith(query) ? 1 : 2;
 export function searchMockCatalog(input: string) {
   const query = input.trim();
   const matches = mockCatalog.filter(row => query !== "" && row.itemName.includes(query)).sort((a, b) =>
-    rank(a.itemName, query) - rank(b.itemName, query) || collator.compare(a.itemName, b.itemName) ||
-    a.craftLevel - b.craftLevel || jobOrder.indexOf(a.job) - jobOrder.indexOf(b.job) ||
+    rank(a.itemName, query) - rank(b.itemName, query) || compareCatalogNames(a.itemName, b.itemName) ||
+    a.craftLevel - b.craftLevel || jobRank(a.job) - jobRank(b.job) ||
     (a.recipeId < b.recipeId ? -1 : a.recipeId > b.recipeId ? 1 : 0));
   return { items: matches.slice(0, 50).map(row => ({
     recipeId: row.recipeId, itemId: row.itemId, name: row.itemName, job: row.job, craftLevel: row.craftLevel, pieces: row.pieces, itemLevel: null,
