@@ -27,12 +27,11 @@ describe("mock API contract", () => {
   });
   it("uses UTF-8 byte ordering rather than locale collation", () => {
     const names = ["😀", "Ａ", "ア", "あ", "a", "A", "ｱ", "𠀀"];
-    expect(names.sort(compareCatalogNames)).toEqual(["A", "a", "あ", "ア", "Ａ", "ｱ", "𠀀", "😀"]);
+    expect(names.sort(compareCatalogNames)).toEqual(["A", "a", "あ", "ア", "Ａ", "ｱ", "😀", "𠀀"]);
     expect(searchMockCatalog("コバルト").items.map(row => row.name)).toEqual([
       "コバルトインゴット", "コバルトインゴット", "コバルトガントレット",
       "コバルトキュイラス", "コバルトハンマー", "コバルトプレート",
-      "境界中間素材・非常に長い名称を持つ高品質な強化用複合合金インゴット",
-    ].filter(name => name.includes("コバルト")));
+    ]);
     expect(searchMockCatalog("こばると").items).toEqual([]);
     expect(searchMockCatalog("%").items).toEqual([]);
     expect(searchMockCatalog("_").items).toEqual([]);
