@@ -4,7 +4,7 @@ FFXIVの製作計画と必要素材の管理を支援するWebアプリケーシ
 
 ## 現在の開発状況
 
-計画・調達・製作のUIと本体接続を実装しています。バックエンドとの接続に加え、独立したモックモードでも本体を確認できます。
+計画・調達・製作の3画面を実装し、実API・DBと接続済みです。公開済みGHCRイメージによるSmoke Testと主要ユーザーフローのE2E Testを提供します。独立したモックモードでも本体を確認できます。サービス公開先の構築・検証は別工程です。
 
 既決仕様は [UI設計](docs/ui-design/README.md) と [BOM計算仕様](docs/bom-calculation-spec.md) を参照してください。
 
@@ -39,10 +39,12 @@ API契約は [schemas/openapi.json](schemas/openapi.json) を正本とし、`npm
 | `npm run check:type` | TypeScript型チェック |
 | `npm run check:lint` | Biome Lint |
 | `npm run storybook` | Storybook |
+| `npm run test:interaction` | Storybook Interaction Test |
+| `npm run test:visual` | Storybook VRT（承認済み画像との比較） |
 
 REST APIはリポジトリ内のOpenAPI契約を基準に生成します。APIとの素材分類フラグの契約を維持します。フロントで属性を推測補完しません。
 
-旧GraphQL・フォーム等の未使用直接依存を削除済みです。React Flowは製作画面の設計まで、Axios・React Query・Orvalは生成RESTクライアントの見直しまで維持します。これまでの要件・ADR・開発履歴は削除しません。
+依存関係は利用実態を確認してから変更します。不要依存の棚卸しは[未決定事項](docs/open-questions.md)を参照してください。
 
 ## CI
 
@@ -50,4 +52,12 @@ REST APIはリポジトリ内のOpenAPI契約を基準に生成します。API�
 
 ## 3層結合テスト
 
-公開済み GHCR イメージを用いる手動起動・疎通確認手順は [3層結合テスト環境](docs/integration-testing.md) を参照してください。
+公開済みGHCRイメージを使う3層のSmoke TestとPlaywright E2E Testを提供します。Smokeは手動、E2Eは手動およびdevelop向けPR・developへのpushでテスト関連ファイルに差分がある場合のみ自動実行します。通常の機能改修やイメージ更新に連動したE2E自動実行は行いません。タグの既定値は各層developです。実行手順・受入観点は [3層結合テスト環境](docs/integration-testing.md) を参照してください。
+
+## イメージ公開とデプロイ
+
+開発用GHCRイメージはdevelopから手動公開します。mainへのpushによる公開とmainからの手動公開、PRでのビルド検証は既存設定を維持します。詳細は [デプロイメントガイド](docs/deployment.md) を参照してください。
+
+## ドキュメント
+
+現行の仕様・設計・手順を正本とします。[ドキュメント目次](docs/README.md)から参照してください。

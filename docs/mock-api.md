@@ -1,4 +1,4 @@
-# モックAPI開発環境（2026-12-06）
+# モックAPI開発環境
 
 ## 正本と責務
 
@@ -41,6 +41,6 @@ http://localhost:3001 を開く。スクリプトがMSW workerをpublicへコピ
 
 境界3製品を登録し希望数量をそれぞれ999にすると、長い名称・大きな数値・大量一覧・深いBOMを同時に確認できる。StorybookのFeatures/Workspace/Boundary...では同じモックカタログから実BOMを計算した登録済み状態を表示する。BoundaryPlanningManyProductsは83製品を一括登録済みの状態。visual/vrtとinteractionは分離する。VRTは承認後にベースラインを登録する。
 
-バックエンドは本契約を基準に実装し、DBの分類算出、検索照合・順位、実データの一貫性を別途検証する。
+DBの分類算出、検索照合・順位、実データの一貫性はAPIのDataset Integrationと[3層結合テスト](./integration-testing.md)で検証する。
 
 検索順位の名称比較は実APIと同じUTF-8バイト順（PostgreSQL C照合順）とする。ロケール依存の比較は使わない。
