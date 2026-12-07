@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: frontend-typecheck-${{ github.event.pull_request.number || github.ref }}
+  group: frontend-typecheck-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
