@@ -41,6 +41,12 @@ docker compose -p craftsmanship-integration -f compose.integration.yaml down -v 
 
 Linux でブラウザのシステム依存関係が不足する場合は install に --with-deps を追加する。失敗時も調査後に down を実行する。ポートを変更する場合は Smoke と Playwright で同じ INTEGRATION_WEB_PORT を使用する。
 
-GitHub Actions の CI / Integration E2E を手動実行すると、依存関係のインストール、既存 Smoke Test による起動・疎通確認、ブラウザテスト、診断レポートの保存、コンテナの後片付けを順に実行する。タグ指定と GHCR 権限は Smoke と共通。既存 CI / Integration Smoke は単独で引き続き実行できる。新規ワークフローの初回手動実行には develop へのマージが必要。
+GitHub Actions の CI / Integration E2E を実行すると、依存関係のインストール、既存 Smoke Test による起動・疎通確認、ブラウザテスト、診断レポートの保存、コンテナの後片付けを順に実行する。タグ指定と GHCR 権限は Smoke と共通。既存 CI / Integration Smoke は単独で引き続き実行できる。手動実行では各イメージタグを指定できる。
 
-PR やイメージ公開に連動した自動実行はまだ行わない。
+develop への push で以下のいずれかが変更された場合のみ E2E を自動実行する（マージによる push も含む）。
+
+- `tests/integration/**`
+- `playwright.integration.config.ts`
+- `.github/workflows/integration-e2e.yml`
+
+自動実行時のイメージタグは全層 develop。手動実行も引き続き可能。PR の作成・更新、アプリケーションコードのみの変更、イメージ公開に連動した自動実行はまだ行わない。テストとアプリケーションを同時に変更した場合も、公開済みイメージを検証するため、変更前のイメージを使用する可能性がある。Smoke の単独ワークフローは手動実行のままとする。
