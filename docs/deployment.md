@@ -65,4 +65,4 @@ GitHub ActionsのECRデプロイはリリース用 `main` のpush（既存の対
 
 ## GHCRイメージ公開
 
-`develop` / `main` のpushと同ブランチからの手動実行では、Lint・型・単体・Build・Storybook Interaction/VRTの成功後にGHCRへ公開する。PRではビルド検証のみ。通常のAPIアクセスは同一オリジンのNext.jsプロキシを経由するため、公開イメージのビルド時に接続先を埋め込まず、実行時の `API_URL` で設定する。SHAタグと `develop` / `latest` の別名を用意し、結合テストはdigest固定を推奨する（SHAタグは再実行で更新され得る）。パッケージ可視性・参照権限はGHCR側で管理する。既存ECR公開・本番環境は変更しない。
+`main` のpushと `develop` / `main` からの手動実行では、Lint・型・単体・Build・Storybook Interaction/VRTの成功後にGHCRへ公開する。PRではビルド検証のみ。通常のAPIアクセスは同一オリジンのNext.jsプロキシを経由するため、公開イメージのビルド時に接続先を埋め込まず、実行時の `API_URL` で設定する。SHAタグと `develop`（最後に公開した開発用イメージ）/ `latest` の別名を用意し、結合テストはdigest固定を推奨する（SHAタグは再実行で更新され得る）。パッケージ可視性・参照権限はGHCR側で管理する。既存ECR公開・本番環境は変更しない。

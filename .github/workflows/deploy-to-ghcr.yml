@@ -12,7 +12,7 @@ on:
       - 'package*.json'
       - 'next.config.mjs'
   push:
-    branches: [develop, main]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
