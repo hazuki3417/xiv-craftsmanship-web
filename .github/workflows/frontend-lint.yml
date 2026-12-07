@@ -4,17 +4,14 @@ on:
   pull_request:
     branches: [develop, main]
     paths:
-      - "src/**"
-      - "public/**"
-      - ".storybook/**"
-      - "*.json"
-      - "*.mjs"
-      - "*.js"
-      - "*.ts"
-      - ".dockerignore"
-      - ".gitignore"
-      - "devbox.json"
-      - ".github/workflows/**"
+      - "src/**/*.ts"
+      - "src/**/*.tsx"
+      - "biome.json"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/frontend-lint.yml"
+      - "!**/*.md"
+      - "!**/*.mdx"
   workflow_call:
   workflow_dispatch:
 

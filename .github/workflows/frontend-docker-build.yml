@@ -9,7 +9,10 @@ on:
       - "package.json"
       - "package-lock.json"
       - "next.config.mjs"
+      - "tsconfig.json"
       - ".github/workflows/frontend-docker-build.yml"
+      - "!**/*.md"
+      - "!**/*.mdx"
   workflow_dispatch:
 
 permissions:

@@ -6,15 +6,15 @@ on:
     paths:
       - "src/**"
       - "public/**"
-      - ".storybook/**"
-      - "*.json"
-      - "*.mjs"
-      - "*.js"
-      - "*.ts"
-      - ".dockerignore"
-      - ".gitignore"
-      - "devbox.json"
-      - ".github/workflows/**"
+      - "next.config.mjs"
+      - "tsconfig.json"
+      - "package.json"
+      - "package-lock.json"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - ".github/workflows/frontend-build.yml"
+      - "!**/*.md"
+      - "!**/*.mdx"
   workflow_call:
   workflow_dispatch:
 

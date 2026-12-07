@@ -4,18 +4,19 @@ on:
   pull_request:
     branches: [develop, main]
     paths:
-      - "src/**"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - "**/*.js"
+      - "**/*.mjs"
+      - "**/*.jsx"
+      - "**/*.mts"
       - "schemas/**"
-      - "public/**"
-      - ".storybook/**"
-      - "*.json"
-      - "*.mjs"
-      - "*.js"
-      - "*.ts"
-      - ".dockerignore"
-      - ".gitignore"
-      - "devbox.json"
-      - ".github/workflows/**"
+      - "tsconfig.json"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/frontend-typecheck.yml"
+      - "!**/*.md"
+      - "!**/*.mdx"
   workflow_call:
   workflow_dispatch:
 
