@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("実データの製作品を検索し、レシピ詳細と必要素材を表示する", async ({ page }) => {
   await page.goto("/");
-  const input = page.getByLabel("アイテム名", { exact: true });
+  const input = page.getByRole("textbox", { name: "アイテム名", exact: true });
   await expect(input).toBeVisible();
 
   const searchResponse = page.waitForResponse((response) => {
