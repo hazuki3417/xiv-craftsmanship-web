@@ -1,13 +1,31 @@
 # フロントエンドCI・テスト環境
 
-## 整備方針（2026-12-01更新）
+## 導入時の整備方針（2026-12-01の履歴）
 
 - [memoria-web](https://github.com/hazuki3417/memoria-web) は**参考実装**であり、設定・構造をそのまま一致させることは目的としない。最終的には類似する開発環境を目指しつつ、本リポジトリ固有の構成と必要性を優先する。
 - **今回整備する範囲**は GitHub Actions、Vitest、TypeScript、Biome、Devbox およびローカル実行手順の基本的なCI・テスト基盤。
 - **今回対象外**は Storybookテスト連携、Playwright、VRT/Dockerテスト環境、およびCD。現時点で無理に同等化しない。
 - 既存テストは現在成功しているため維持する。CI構築を優先し、既存Lint違反の全面修正やアプリ改修はその後に進める。
 
-## ブランチ運用（2026-12-06更新）
+## 現行のテスト戦略（2026-12-07）
+
+| 検証 | 責務・実行環境 | 実行条件 |
+| --- | --- | --- |
+| 型チェック・Lint・Build | TypeScript・Biome・Next.js、静的検証と本番ビルド | develop/main向けPRの対象差分、手動、GHCR公開前 |
+| Unit | Vitest、Domain/Application/Infrastructure・表示用純粋関数 | 同上 |
+| Interaction | Storybook play、Chromium、共有3画面幅 | develop/main向けPRの対象差分、手動、GHCR公開前 |
+| VRT | Storybookのopt-in Story、3画面幅×2テーマ、承認済みPNG比較 | develop/main向けPRの対象差分、手動、GHCR公開前 |
+| Docker Build | コンテナビルド検証 | develop/main向けPRのDocker関連差分、手動 |
+| Smoke | 公開済みWeb/API/DBの起動・疎通・代表API応答 | 手動 |
+| E2E | 実ブラウザ・実API・実DBの主要ユーザーフロー、保存復元 | develop向けPR / developへのpushでE2E関連差分がある場合、手動 |
+
+VRTの候補生成と承認は [VRTガイド](../tests/vrt/README.md) を参照。E2Eの対象パス、タグ、受入条件は [3層結合テスト環境](./integration-testing.md) を正本とする。E2Eでは個別ロジックの組合せ・UI単体操作・見た目を網羅し直さない。実際の層間接続とブラウザ永続化を検証する。2026-12-07のPR #46で主要3シナリオの成功を確認。
+
+開発用GHCR公開は手動。イメージ公開に連動するE2E実行やリポジトリ間の自動実行連携は対象外。mainの既存公開設定は維持し、デプロイ環境の整備・公開先での検証は別工程とする。
+
+以下の導入時の方針・検証履歴は変更経緯として保持する。現行設定と矛盾する場合は本節・ワークフロー本体を優先する。
+
+## ブランチ運用（2026-12-07更新）
 
 `develop` をデフォルト・開発基準、`main` をリリース用とする。CIは両方へのPRで変更対象に応じて実行する。Storybook Interaction/VRTとDocker buildは独立したCIとして維持する。VRT候補は明示した作業ブランチへPRを作成する。ECRへのデプロイは `main` に限定する。
 
@@ -40,7 +58,7 @@ npm run build
 
 ## GitHub Actions
 
-以下のワークフローをそれぞれ独立したCIジョブとして設ける。
+基本CIの4ワークフローを以下に示す。Storybook・Docker・結合テスト等の追加CIは上の現行テスト戦略を参照する。
 
 | ワークフロー | 実行 | 目的 |
 | --- | --- | --- |
@@ -57,7 +75,7 @@ npm run build
 - 変更された既存ファイルに過去から残るLint違反がある場合は、そのファイルを修正して合格させる。Lintルールを無効化したり既存テストを削除して通過させたりはしない。
 - デプロイやAWS認証・秘密情報へのアクセスは行わない。
 
-## スコープ・注意点
+## 導入時のスコープ・注意点（2026-12-01の履歴）
 
 - 今回は **CIとユニットテスト実行基盤** を整備する。E2E、ブラウザVRT、Storybookテストの自動実行、CD、Terraform/EC2/Docker Composeは対象外。
 - CIは追加した時点で合格が保証されるわけではない。既存コードの型エラー、lint指摘、テスト失敗や本番ビルドの問題があれば、実装修正PRで対応する。

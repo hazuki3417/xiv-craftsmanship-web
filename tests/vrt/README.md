@@ -9,7 +9,7 @@ The structure follows `hazuki3417/memoria-web` `develop` as of 2026-12-03.
 - `compose.yaml` isolates VRT within a fixed Playwright image and Node.js 24.
 - CI includes independent Storybook interaction and VRT workflows.
 
-Playwright **does not run end-to-end user journeys** in this project: its only role is to capture and compare Storybook canvases.
+This VRT suite only captures and compares Storybook canvases. Application E2E uses a separate Playwright configuration and real published Web/API/DB images; see [integration testing](../../docs/integration-testing.md).
 
 ## Usage
 
@@ -33,4 +33,4 @@ No baseline is accepted automatically. Request candidates using `/vrt baseline <
 
 The Storybook color scheme global controls visual captures. Its default `interactive` mode leaves the provider unforced, while VRT explicitly sets light/dark and checks the applied Mantine color scheme. Stories testing theme switching use `allowColorSchemeToggle` to keep the provider unforced. Visual stories should not duplicate light/dark variants because VRT covers both automatically.
 
-No app E2E tests are introduced. Browser-based interaction tests run only against isolated Storybook components.
+Storybook interaction tests run against isolated stories, not the real three-layer environment. Do not duplicate their exhaustive UI checks or VRT captures in application E2E.

@@ -11,11 +11,11 @@
 | 文書 | 対象 | 現在の状態 |
 | --- | --- | --- |
 | [screen-structure.md](./screen-structure.md) | 画面分割、切替、レスポンシブ、全体レイアウト | 基本方針合意済み。詳細は継続検討 |
-| [craft-planning.md](./craft-planning.md) | 製作計画：検索・製作リスト・プレビュー・BOM・レシピ選択 | 基本方針とレシピ選択UI詳細に合意済み。実APIとの最終照合は未完了 |
+| [craft-planning.md](./craft-planning.md) | 製作計画：検索・製作リスト・プレビュー・BOM・レシピ選択 | 基本方針・UI実装済み。実APIによる主要フロー確認済み |
 | [required-materials.md](./required-materials.md) | 必要素材：調達対象の確認 | 調達画面の設計・本体実装完了（PR #36） |
 | [procurement-use-cases.md](./procurement-use-cases.md) | 調達ドメインを起点としたユースケース一覧・対応状況 | 初期12件を保持し、対応・対象外の判断理由を継続管理 |
 | [crafting-use-cases.md](./crafting-use-cases.md) | 製作ユースケースと対応範囲 | 2026-12-06合意 |
-| [crafting.md](./crafting.md) | 製作画面の仕様 | UI確定・Storybook利用者レビュー完了。本体接続実装済み、CI/VRT・本体UI確認待ち |
+| [crafting.md](./crafting.md) | 製作画面の仕様 | UI確定・本体接続済み。実データによる製作集計・進捗復元のE2E確認済み |
 | [required-materials-proposal.md](./required-materials-proposal.md) | 必要素材画面の一括設計の決定履歴 | レビュー済みの選択肢と採用理由・保留事項を記録 |
 | [frontend-implementation-plan.md](./frontend-implementation-plan.md) | フロント新規実装の基本方針 | 旧実装の流用を前提にしない再実装方針と移行の大枠 |
 | [frontend-architecture-proposal.md](./frontend-architecture-proposal.md) | フロント新規アーキテクチャ | ディレクトリ、依存方向、単一状態遷移・保存、隔離構築と切替の方針を採用 |
@@ -45,8 +45,8 @@
 - **末端素材（ドメイン上の説明）**：製作で生成できず、店売りや採集など製作以外の手段で手に入れるアイテム。
 - **クリスタル**：アイテムではあるが、中間素材・末端素材のいずれでもない独立した分類。製作時に消費するコスト（製造における電力に相当）として捉える。
 - **製作可能性・クリスタルの判定方針**：スクレイピングデータのDB取り込み完了後、`recipes.item_id` への参照有無を `isCraftable: boolean`、`item_tree.type=crystal` による使用有無を `isCrystal: boolean` としてアイテム単位で算出・保持する。クリスタルは中間／末端に振り分けない。DB未収録レシピが存在する可能性は残る。異なる用途で同じアイテムが登録された場合などはデータ不整合として検証する。
-- **API公開方針（A案採用）**：DBから算出した `isCraftable: boolean` と `isCrystal: boolean` をそのまま返し、APIで `category` を確定しない。具体的には既存の `GET /recipe/{recipeId}` に含まれる再帰的な `Material` に2属性を必須追加する。[I/F契約（PR #24）](https://github.com/hazuki3417/xiv-craftsmanship-web/blob/docs/domain-material-classification/docs/api-item-attributes-contract.md)に記録。DB/APIの実装は後回し。
-- **既存BOMとの差分の解消状況**：分類の修正案は [Draft PR #24](https://github.com/hazuki3417/xiv-craftsmanship-web/pull/24) でマージ済み仕様へ反映中（未マージ）。詳細は[整合性レビュー](./domain-alignment-review.md)を参照。
+- **API公開方針（A案採用）**：DBから算出した `isCraftable: boolean` と `isCrystal: boolean` をそのまま返し、APIで `category` を確定しない。具体的には既存の `GET /recipe/{recipeId}` に含まれる再帰的な `Material` に2属性を必須追加する。[I/F契約（PR #24）](https://github.com/hazuki3417/xiv-craftsmanship-web/blob/docs/domain-material-classification/docs/api-item-attributes-contract.md)に記録。DB/APIの実装・接続は2026-12-07までに完了し、代表データで結合検証済み。
+- **既存BOMとの差分の解消状況**：分類の修正案は [Draft PR #24](https://github.com/hazuki3417/xiv-craftsmanship-web/pull/24) で仕様化し、後続の実装・結合検証へ引き継いだ。詳細は[整合性レビュー](./domain-alignment-review.md)を参照。
 
 **この合意は用語と目的の定義であり、購入／採集／自作を選択する機能、店売り有無の判定、所持数管理などを新たに実装すると決めたものではない。**
 
@@ -56,7 +56,7 @@
 - **推奨案**: 提案中の選択肢であり、合意した仕様ではない。
 - **未決定**: 意図的に判断を保留している事項。
 - 変更するときは理由とトレードオフを記録し、設計PRでレビューする。
-- 本Draft PRは設計作業の継続記録先とする。マージやアプリ実装は別途承認・計画する。
+- 設計変更はPRで記録し、実装・マージは承認された範囲で進める。
 
 ## 主要な判断の経緯
 
@@ -96,7 +96,7 @@
 
 - 文書内のレイアウト例・ダミーの製品名や数量は仕様値ではない。
 - 本文の「合意済み」と「未決定」を混同しない。
-- 画面の見た目を議論している段階であり、APIのレスポンス項目や実装済みのUIを保証するものではない。
+- 設計判断の履歴と現行実装の状況を区別する。実行結果は[結合テストガイド](../integration-testing.md)とCIを参照する。
 
 ### UI/UX設計原則の補足（2026-12-04合意）
 
@@ -112,4 +112,4 @@
 
 - Mantine Treeの標準インデント・開閉アイコンで階層を表現する。ガイド線は不採用。
 - 業務上の関係に基づきデータ構造を設計し、UIライブラリ固有形式への変換は表示側に閉じる。
-- 調達・製作は空Segmentとし、旧調達画面のUIは撤去する。ドメイン処理は保持する。
+- 当時は調達・製作を空Segmentとし、旧調達画面のUIを撤去した。後続で両画面を実装し、2026-12-07までに3画面の本体接続・実データ結合検証を完了した。

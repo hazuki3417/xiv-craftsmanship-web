@@ -4,10 +4,7 @@
 
 ## 概要
 
-このプロジェクトは以下の環境へのデプロイを想定しています：
-
-- AWS ECS
-- Kubernetes
+2026-12-07時点ではGHCRへのイメージ公開とDocker Composeによる3層結合テストを整備済みです。実際のサービス提供用デプロイ環境は未構築・未検証です。既存のAWS CDK/ECR関連設定は別工程で調査し、デプロイ方式を確定します。
 
 ## ビルド
 
@@ -25,29 +22,14 @@ docker build -f docker/develop/xiv-craftsmanship-web/Dockerfile -t xiv-craftsman
 
 ## デプロイメント手順
 
-### AWS ECS
-
-1. ECRにDockerイメージをプッシュ
-2. タスク定義の更新
-3. サービスの更新
-
-詳細な手順は AWS ECS のドキュメントを参照してください。
-
-### Kubernetes
-
-1. イメージレジストリへのプッシュ
-2. マニフェストファイルの適用
-
-```bash
-kubectl apply -f k8s/
-```
+既存のECR公開は後述の条件で実行されます。イメージ公開はサービスへのデプロイ完了を意味しません。実行環境、ネットワーク、シークレット、公開経路、ロールバックの確定および公開先でのSmoke Testは今後のデプロイ工程で扱います。現時点では未整備のKubernetesマニフェスト等を実行手順として案内しません。
 
 ## ローカルでのDocker実行
 
-開発時の動作確認用にDockerコンテナを実行する場合：
+Web単体のローカル起動例（Docker Desktop上でホスト側8080にAPIが起動している場合）。Linux等ではホストへの接続方法を環境に合わせる。3層の実動作確認は[結合テスト手順](./integration-testing.md)を使用する。
 
 ```bash
-docker run -p 3000:3000 xiv-craftsmanship-web
+docker run -p 127.0.0.1:3000:3000 -e API_URL=http://host.docker.internal:8080 xiv-craftsmanship-web
 ```
 
 ## 環境変数
@@ -65,4 +47,4 @@ GitHub ActionsのECRデプロイはリリース用 `main` のpush（既存の対
 
 ## GHCRイメージ公開
 
-`main` のpushと `develop` / `main` からの手動実行では、Lint・型・単体・Build・Storybook Interaction/VRTの成功後にGHCRへ公開する。PRではビルド検証のみ。通常のAPIアクセスは同一オリジンのNext.jsプロキシを経由するため、公開イメージのビルド時に接続先を埋め込まず、実行時の `API_URL` で設定する。SHAタグと `develop`（最後に公開した開発用イメージ）/ `latest` の別名を用意し、結合テストはdigest固定を推奨する（SHAタグは再実行で更新され得る）。パッケージ可視性・参照権限はGHCR側で管理する。既存ECR公開・本番環境は変更しない。
+`main` のpushと `develop` / `main` からの手動実行では、Lint・型・単体・Build・Storybook Interaction/VRTの成功後にGHCRへ公開する。PRではビルド検証のみ。通常のAPIアクセスは同一オリジンのNext.jsプロキシを経由するため、公開イメージのビルド時に接続先を埋め込まず、実行時の `API_URL` で設定する。SHAタグと `develop`（最後に公開した開発用イメージ）/ `latest` の別名を用意し、結合テストはタグを直接指定する（既定develop、必要時はSHAタグなど）。タグは更新され得るため、実際に起動したImage ID / RepoDigestsをSmoke Testで記録する。digestへの事前解決・固定は通常の結合テストでは行わない。パッケージ可視性・参照権限はGHCR側で管理する。既存ECR公開・本番環境は変更しない。
