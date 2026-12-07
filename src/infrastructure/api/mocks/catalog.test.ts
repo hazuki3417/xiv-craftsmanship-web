@@ -4,7 +4,7 @@ import { aggregateMaterials } from "@/domain/bom/aggregate";
 import { aggregateCrafting } from "@/domain/bom/aggregateCrafting";
 import { planningStorageKey } from "@/infrastructure/storage/browserPlanningStore";
 import { validateRecipe } from "../validateRecipe";
-import { boundaryProducts, findMockRecipe, mockCatalog, searchMockCatalog } from "./catalog";
+import { boundaryProducts, compareCatalogNames, findMockRecipe, mockCatalog, searchMockCatalog } from "./catalog";
 
 describe("mock API contract", () => {
   it("keeps all searchable recipes valid and restorable", () => {
@@ -24,6 +24,18 @@ describe("mock API contract", () => {
     expect(new Set(result.items.map(row => row.recipeId)).size).toBe(2);
     expect(new Set(result.items.map(row => row.itemId)).size).toBe(1);
     expect(result.hasMore).toBe(false);
+  });
+  it("uses UTF-8 byte ordering rather than locale collation", () => {
+    const names = ["😀", "Ａ", "ア", "あ", "a", "A", "ｱ", "𠀀"];
+    expect(names.sort(compareCatalogNames)).toEqual(["A", "a", "あ", "ア", "Ａ", "ｱ", "𠀀", "😀"]);
+    expect(searchMockCatalog("コバルト").items.map(row => row.name)).toEqual([
+      "コバルトインゴット", "コバルトインゴット", "コバルトガントレット",
+      "コバルトキュイラス", "コバルトハンマー", "コバルトプレート",
+      "境界中間素材・非常に長い名称を持つ高品質な強化用複合合金インゴット",
+    ].filter(name => name.includes("コバルト")));
+    expect(searchMockCatalog("こばると").items).toEqual([]);
+    expect(searchMockCatalog("%").items).toEqual([]);
+    expect(searchMockCatalog("_").items).toEqual([]);
   });
   it("limits after matching and handles empty results", () => {
     expect(searchMockCatalog("検証用").items).toHaveLength(50);
