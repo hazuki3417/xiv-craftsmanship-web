@@ -328,7 +328,8 @@ export const BoundaryListsInteraction: Story = {
     const crafting = aggregateCrafting(boundaryWorkspace.plans, boundaryWorkspace.recipes);
     const materialTable = within(canvas.getByRole("table", { name: "必要素材一覧" }));
     await expect(materialTable.getAllByRole("row")).toHaveLength(materials.length + 1);
-    await userEvent.type(canvas.getByRole("textbox", { name: "素材名検索" }), "境界大量末端素材 80");
+    await userEvent.click(canvas.getByRole("textbox", { name: "素材名検索" }));
+    await userEvent.paste("境界大量末端素材 80");
     await expect(materialTable.getAllByRole("row")).toHaveLength(2);
     await expect(materialTable.getByText("332,334,333")).toBeVisible();
     await userEvent.click(canvas.getByText("製作", { exact: true }));
@@ -339,7 +340,8 @@ export const BoundaryListsInteraction: Story = {
       await userEvent.click(button);
       await expect(button).toHaveAttribute("aria-description", `優先順位 ${index + 2}、昇順`);
     }
-    await userEvent.type(canvas.getByRole("textbox", { name: "製作対象検索" }), "境界深層BOM");
+    await userEvent.click(canvas.getByRole("textbox", { name: "製作対象検索" }));
+    await userEvent.paste("境界深層BOM");
     await expect(craftTable.getAllByRole("row")).toHaveLength(2);
     await expect(craftTable.getByText("11", { exact: true })).toBeVisible();
     await userEvent.click(canvas.getByText("調達", { exact: true }));

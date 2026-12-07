@@ -3,16 +3,6 @@ import { type CraftingRow, initialCraftingListView, nextCraftingSort, selectCraf
 
 const row = (recipeId: string, stage: number, job: string, rounds: number): CraftingRow => ({
   recipeId, stage, job, rounds, itemName: "素材", craftLevel: 40, roles: ["intermediate"], output: rounds * 2,
-  it("includes a dual-role recipe in either role and combines multiple jobs with OR", () => {
-    const both: CraftingRow = { ...rows[0], roles: ["product", "intermediate"] };
-    const onlyProduct: CraftingRow = { ...rows[2], roles: ["product"] };
-    const all = [both, rows[1], onlyProduct];
-    const select = (roles: CraftingRow["roles"], jobs: string[] = []) => ids(selectCraftingRows(all, new Set(), { ...initialCraftingListView, roles, jobs, sorts: [] }));
-    expect(select(["product"])).toEqual(["c", "a"]);
-    expect(select(["intermediate"])).toEqual(["c", "b"]);
-    expect(select(["product", "intermediate"], ["鍛冶師", "甲冑師"])).toEqual(["c", "b", "a"]);
-    expect(select(["product"], ["鍛冶師"])).toEqual(["c"]);
-  });
 });
 const rows = [row("c", 2, "鍛冶師", 4), row("b", 1, "鍛冶師", 3), row("a", 1, "甲冑師", 5)];
 const ids = (value: readonly CraftingRow[]) => value.map(item => item.recipeId);
@@ -39,5 +29,15 @@ describe("crafting list", () => {
     expect(ids(selectCraftingRows(rows, completed, view))).toEqual(["b"]);
     expect(selectCraftingRows(rows, completed, { ...view, roles: [] })).toEqual([]);
     expect(selectCraftingRows(rows, completed, { ...view, progress: [] })).toEqual([]);
+  });
+  it("includes a dual-role recipe in either role and combines multiple jobs with OR", () => {
+    const both: CraftingRow = { ...rows[0], roles: ["product", "intermediate"] };
+    const onlyProduct: CraftingRow = { ...rows[2], roles: ["product"] };
+    const all = [both, rows[1], onlyProduct];
+    const select = (roles: CraftingRow["roles"], jobs: string[] = []) => ids(selectCraftingRows(all, new Set(), { ...initialCraftingListView, roles, jobs, sorts: [] }));
+    expect(select(["product"])).toEqual(["c", "a"]);
+    expect(select(["intermediate"])).toEqual(["c", "b"]);
+    expect(select(["product", "intermediate"], ["鍛冶師", "甲冑師"])).toEqual(["c", "b", "a"]);
+    expect(select(["product"], ["鍛冶師"])).toEqual(["c"]);
   });
 });

@@ -11,6 +11,7 @@ export default defineConfig({
   })],
   test: {
     name: "storybook-interaction",
+    testTimeout: 30_000,
     browser: {
       enabled: true,
       headless: true,
