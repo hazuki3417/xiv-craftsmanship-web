@@ -4,13 +4,17 @@ on:
   pull_request:
     branches: [develop, main]
     paths:
-      - '.github/workflows/deploy-to-ghcr.yml'
-      - 'docker/**'
-      - '.dockerignore'
-      - 'src/**'
-      - 'public/**'
-      - 'package*.json'
-      - 'next.config.mjs'
+      - "docker/**"
+      - ".dockerignore"
+      - "src/**"
+      - "public/**"
+      - "package.json"
+      - "package-lock.json"
+      - "next.config.mjs"
+      - "tsconfig.json"
+      - ".github/workflows/deploy-to-ghcr.yml"
+      - "!**/*.md"
+      - "!**/*.mdx"
   push:
     branches: [main]
   workflow_dispatch:

@@ -43,3 +43,9 @@ Node.js 24、npm ciによるlockfile準拠のインストール、Vitestの非wa
 ## イメージ公開・運用
 
 開発用GHCR公開はdevelopから手動実行する。mainの既存公開条件は維持し、PRはビルド検証のみ。イメージ公開によるE2E連動とリポジトリ間の自動実行連携は対象外。[デプロイガイド](./deployment.md)・[結合テスト運用ADR](./decisions/integration-testing-policy.md)を参照する。
+
+## PRの発火条件
+
+Markdownのみの差分では自動検証を起動しない。各CIは自身のワークフローと実行に関係するソース・依存関係・設定に限定する。他のCIのYAML変更だけでは発火しない。UnitはStoryの契約テストを含むためsrc内のStory変更も対象。Interaction/VRTは単体テストファイルを対象外とし、VRTのREADME変更も除外する。Typecheck/Buildはtsconfigの対象となるテスト・設定のTypeScriptも検証する。GHCRのPRビルド検証と公開前の再利用CI、mainの公開条件、E2Eの既存実行条件は維持する。
+
+パス判定はPR全体の差分に基づく。手動実行・workflow_callはパス制限を受けない。必須チェック設定にパス制限付きワークフローを登録する場合はスキップ時の待機状態に注意する。

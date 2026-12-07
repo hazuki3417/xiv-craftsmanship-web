@@ -5,14 +5,21 @@ on:
     branches: [develop, main]
     paths:
       - "src/**"
+      - "public/**"
       - ".storybook/**"
       - "tests/vrt/**"
       - "scripts/vrt/**"
       - "playwright.vrt.config.ts"
       - "compose.yaml"
+      - "tsconfig.json"
+      - "next.config.mjs"
       - "package.json"
       - "package-lock.json"
+      - "!src/**/*.test.ts"
+      - "!src/**/*.test.tsx"
       - ".github/workflows/storybook-vrt.yml"
+      - "!**/*.md"
+      - "!**/*.mdx"
   workflow_call:
   workflow_dispatch:
     inputs:

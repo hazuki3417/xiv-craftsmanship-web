@@ -5,11 +5,18 @@ on:
     branches: [develop, main]
     paths:
       - "src/**"
+      - "public/**"
       - ".storybook/**"
       - "vitest.storybook.config.ts"
+      - "tsconfig.json"
+      - "next.config.mjs"
       - "package.json"
       - "package-lock.json"
+      - "!src/**/*.test.ts"
+      - "!src/**/*.test.tsx"
       - ".github/workflows/storybook-interaction.yml"
+      - "!**/*.md"
+      - "!**/*.mdx"
   workflow_call:
   workflow_dispatch:
 
