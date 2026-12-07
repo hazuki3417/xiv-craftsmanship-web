@@ -4,7 +4,7 @@ FFXIVの製作計画と必要素材の管理を支援するWebアプリケーシ
 
 ## 現在の開発状況
 
-計画・調達・製作のUIと本体接続を実装しています。バックエンドの新I/F実装は未対応のため、モックモードで本体を確認できます。
+計画・調達・製作のUIと本体接続を実装しています。バックエンドとの接続に加え、独立したモックモードでも本体を確認できます。
 
 既決仕様は [UI設計](docs/ui-design/README.md) と [BOM計算仕様](docs/bom-calculation-spec.md) を参照してください。
 
@@ -40,10 +40,14 @@ API契約は [schemas/openapi.json](schemas/openapi.json) を正本とし、`npm
 | `npm run check:lint` | Biome Lint |
 | `npm run storybook` | Storybook |
 
-REST APIはリポジトリ内のOpenAPI契約を基準に生成します。現行APIは新素材分類フラグに未対応です。フロントで属性を推測補完しません。
+REST APIはリポジトリ内のOpenAPI契約を基準に生成します。APIとの素材分類フラグの契約を維持します。フロントで属性を推測補完しません。
 
 旧GraphQL・フォーム等の未使用直接依存を削除済みです。React Flowは製作画面の設計まで、Axios・React Query・Orvalは生成RESTクライアントの見直しまで維持します。これまでの要件・ADR・開発履歴は削除しません。
 
 ## CI
 
 通常の開発PRはデフォルトブランチ `develop`、リリースPRは `develop` → `main` を対象にします。両ブランチ向けPRで変更対象に応じたCI（単体テスト・型チェック・Lint・ビルド・Docker・Storybook Interaction/VRT）を実行します。詳細は [フロントエンドCI・テスト環境](docs/frontend-ci.md) を参照してください。
+
+## 3層結合テスト
+
+公開済み GHCR イメージを用いる手動起動・疎通確認手順は [3層結合テスト環境](docs/integration-testing.md) を参照してください。
