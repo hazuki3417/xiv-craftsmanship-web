@@ -13,6 +13,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/storybook-vrt.yml"
+  workflow_call:
   workflow_dispatch:
     inputs:
       mode:
@@ -47,6 +48,9 @@ jobs:
         run: |
           if find tests/vrt/baselines -maxdepth 1 -name '*.png' -print -quit 2>/dev/null | grep -q .; then
             docker compose --profile vrt run --rm vrt
+          elif [ "$GITHUB_EVENT_NAME" = push ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "Approved VRT baselines are required for comparison." >&2
+            exit 1
           else
             echo "No approved baseline exists. Generating unapproved screenshots to validate capture."
             docker compose --profile vrt run --rm -e VRT_UPDATE=1 vrt
