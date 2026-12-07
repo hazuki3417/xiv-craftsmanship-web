@@ -2,7 +2,7 @@
 
 ## 正本と設計原則
 
-依存方向・状態所有権・保存復元の判断は[フロントエンドアーキテクチャ](./ui-design/frontend-architecture-proposal.md)を参照する。横断的なhooks/reducers/functions等の技術分類別ディレクトリを増やさない。
+依存方向・状態所有権・保存復元の判断は[フロントエンドアーキテクチャ](./ui-design/frontend-architecture.md)を参照する。横断的なhooks/reducers/functions等の技術分類別ディレクトリを増やさない。
 
 - domain：React・HTTP・ブラウザに依存しない型と純粋関数。BOM計算・分類・合算と製作計画モデル。
 - application：状態遷移、復元、保存との調停。保存アダプターは注入。

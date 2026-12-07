@@ -1,6 +1,6 @@
 # フロントエンド実装方針
 
-構造と状態管理は[アーキテクチャ](./frontend-architecture-proposal.md)、実装配置は[プロジェクト構造](../project-structure.md)、開発・レビュー手順は[開発ガイド](../development-guide.md)を参照する。
+構造と状態管理は[アーキテクチャ](./frontend-architecture.md)、実装配置は[プロジェクト構造](../project-structure.md)、開発・レビュー手順は[開発ガイド](../development-guide.md)を参照する。
 
 ## 変更の進め方
 
@@ -9,6 +9,6 @@
 - 共通基盤は適合性を確認して再利用する。旧コードのテストであっても有効な受入観点は引き継ぐ。
 - 画面固有の操作はfeatures、純粋計算と状態遷移はdomain/applicationに置く。詳細な責務はアーキテクチャに従う。
 
-## 6. テスト方針
+## テスト方針
 
 [CI・テスト戦略](../frontend-ci.md)を正本とする。Domainの数量・分類・循環、Applicationの状態遷移、Persistenceの復元境界は単体テストで検証する。StorybookはUIの操作と表示を検証する。E2Eは実データの層間接続・主要ユーザーフロー・保存復元を検証し、下位テストの組合せを網羅し直さない。

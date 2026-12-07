@@ -53,7 +53,7 @@ develop への push（マージを含む）、または develop をマージ先�
 
 ### E2E の受入観点と責務
 
-参照: [BOM 受入観点](bom-calculation-spec.md)、[製品要求](product-requirements.md)、[調達画面](ui-design/required-materials.md)、[製作ユースケース](ui-design/crafting-use-cases.md)、[結合テスト方針](ui-design/frontend-implementation-plan.md#6-テスト方針)。
+参照: [BOM 受入観点](bom-calculation-spec.md)、[製品要求](product-requirements.md)、[調達画面](ui-design/procurement.md)、[製作ユースケース](ui-design/crafting-use-cases.md)、[結合テスト方針](ui-design/frontend-implementation-policy.md#テスト方針)。
 
 | シナリオ | 実環境で確認する境界 | 主な受入観点（部分対応を含む） |
 | --- | --- | --- |

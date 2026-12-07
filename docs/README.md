@@ -8,7 +8,7 @@
 | 計算・受入 | [BOM仕様](bom-calculation-spec.md)：数量・分類・集計・受入条件 |
 | 通信契約 | [OpenAPI](../schemas/openapi.json)、[分類属性契約](api-item-attributes-contract.md) |
 | UI | [画面設計](ui-design/README.md)：計画・調達・製作 |
-| 構造 | [アーキテクチャ](ui-design/frontend-architecture-proposal.md)、[プロジェクト構造](project-structure.md) |
+| 構造 | [アーキテクチャ](ui-design/frontend-architecture.md)、[プロジェクト構造](project-structure.md) |
 | 判断理由 | [ADR](decisions/README.md)：設計の根拠・重要な代替案 |
 | 開発 | [開発ガイド](development-guide.md)、[命名規則](naming-conventions.md)、[AI開発ガイド](ai-development-guide.md) |
 | 品質保証 | [CI・テスト戦略](frontend-ci.md)、[VRT/Interaction](../tests/vrt/README.md) |

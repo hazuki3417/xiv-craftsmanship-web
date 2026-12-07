@@ -58,4 +58,4 @@ type Recipe = {
 
 - [機能要件](./product-requirements.md)
 - [BOM計算仕様](./bom-calculation-spec.md)
-- [アイテム分類ADR](./decisions/missing-intermediate-recipe.md)
+- [アイテム分類ADR](./decisions/material-classification.md)

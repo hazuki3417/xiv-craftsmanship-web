@@ -8,12 +8,12 @@
 | --- | --- |
 | [画面構造](./screen-structure.md) | 共通画面構成・レスポンシブ・レイアウト |
 | [計画画面](./craft-planning.md) | 検索・製作リスト・詳細・BOM |
-| [調達画面](./required-materials.md) | 必要素材一覧・調達進捗 |
+| [調達画面](./procurement.md) | 必要素材一覧・調達進捗 |
 | [製作画面](./crafting.md) | 製作工程・回数・製作進捗 |
 | [調達ユースケース](./procurement-use-cases.md) | 調達の対応範囲 |
 | [製作ユースケース](./crafting-use-cases.md) | 製作の対応範囲 |
-| [アーキテクチャ](./frontend-architecture-proposal.md) | 依存方向・状態所有権・保存復元 |
-| [実装方針](./frontend-implementation-plan.md) | 実装変更の原則・テスト方針 |
+| [アーキテクチャ](./frontend-architecture.md) | 依存方向・状態所有権・保存復元 |
+| [実装方針](./frontend-implementation-policy.md) | 実装変更の原則・テスト方針 |
 
 機能要求と計算契約は[製品要求](../product-requirements.md)・[BOM仕様](../bom-calculation-spec.md)、通信契約は[OpenAPI](../../schemas/openapi.json)を正本とする。
 
