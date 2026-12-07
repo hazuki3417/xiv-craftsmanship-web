@@ -25,4 +25,22 @@ docker compose -p craftsmanship-integration -f compose.integration.yaml down -v 
 
 CI / Integration Smoke を手動実行する。各タグの既定値は develop。GHCR の DB / API パッケージが非公開の場合は、各パッケージの Manage Actions access で Web リポジトリに Read 権限を付与する。GITHUB_TOKEN の packages: read だけでは他リポジトリの非公開パッケージを取得できない場合がある。ログと後片付けは失敗時も実行する。
 
-この段階は起動・HTTP 疎通確認のみ。Playwright ブラウザ操作と自動実行は後続工程。
+## Playwright ブラウザ結合テスト
+
+既存の Playwright 依存関係を使い、Storybook VRT とは別の設定・テストディレクトリで Chromium を実行する。モックは使わない。検索入力「インゴット」から実 API の検索結果を選択し、レシピ詳細の応答、必要素材の内訳表示、追加ボタンの有効化を確認する。検索結果の ID は固定せず、実際の応答を使用する。
+
+ローカル実行（GHCR にログイン済みの状態）:
+
+```sh
+npm ci
+npx --no-install playwright install chromium
+bash scripts/integration/smoke.sh
+npx --no-install playwright test --config=playwright.integration.config.ts
+docker compose -p craftsmanship-integration -f compose.integration.yaml down -v --remove-orphans
+```
+
+Linux でブラウザのシステム依存関係が不足する場合は install に --with-deps を追加する。失敗時も調査後に down を実行する。ポートを変更する場合は Smoke と Playwright で同じ INTEGRATION_WEB_PORT を使用する。
+
+GitHub Actions の CI / Integration E2E を手動実行すると、依存関係のインストール、既存 Smoke Test による起動・疎通確認、ブラウザテスト、診断レポートの保存、コンテナの後片付けを順に実行する。タグ指定と GHCR 権限は Smoke と共通。既存 CI / Integration Smoke は単独で引き続き実行できる。新規ワークフローの初回手動実行には develop へのマージが必要。
+
+PR やイメージ公開に連動した自動実行はまだ行わない。

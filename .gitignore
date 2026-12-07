@@ -39,3 +39,7 @@ next-env.d.ts
 *storybook.log
 # MSW worker copied from the installed package for local mock development
 /public/mockServiceWorker.js
+
+# Browser integration test diagnostics
+/tests/integration/report/
+/tests/integration/results/
