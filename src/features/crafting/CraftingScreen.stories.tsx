@@ -190,8 +190,8 @@ export const JobAndRoleFiltersInteraction: Story = {
     const jobs = canvas.getByRole("textbox", { name: "ジョブの絞り込み" });
     for (const job of ["木工師", "鍛冶師"]) {
       // MultiSelect may keep its dropdown open after selecting an option.
-      if (!body.queryByRole("option", { name: job, exact: true })) await userEvent.click(jobs);
-      await userEvent.click(await body.findByRole("option", { name: job, exact: true }));
+      if (!body.queryByRole("option", { name: job })) await userEvent.click(jobs);
+      await userEvent.click(await body.findByRole("option", { name: job }));
       await userEvent.keyboard("{Escape}");
     }
     await expect(table.getAllByRole("checkbox")).toHaveLength(2);
