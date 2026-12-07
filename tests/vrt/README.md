@@ -1,6 +1,6 @@
 # Storybook VRT / Interaction
 
-The structure follows `hazuki3417/memoria-web` `develop` as of 2026-12-03.
+This suite verifies isolated Storybook stories in shared responsive viewports.
 
 - `.storybook/responsiveViewports.ts` defines Compact 375×812, Medium 1024×768, Wide 1440×900.
 - `vitest.storybook.config.ts` and `.storybook/vitest.setup.ts` run Storybook play interactions in Chromium at all three shared responsive viewports. Visual themes remain covered by VRT, not duplicated in interaction tests.

@@ -2,7 +2,7 @@
 
 ## 基本方針
 
-既存UIを新設計の参考・制約とせず、合意済みの[画面設計](./ui-design/README.md)、[BOM仕様](./bom-calculation-spec.md)、[フロントエンド構造](./project-structure.md)から実装する。
+変更時は[画面設計](./ui-design/README.md)、[BOM仕様](./bom-calculation-spec.md)、[フロントエンド構造](./project-structure.md)から実装する。
 
 Next.js App Router・React・TypeScriptを使用する。UIはMantineを採用する。
 
@@ -21,10 +21,10 @@ Next.js App Router・React・TypeScriptを使用する。UIはMantineを採用�
 - TypeScriptのstrict型検査と、Vitestによる純粋関数・状態遷移・永続化・表示selectorのテストを行う。
 - ドメインの計算は入力を破壊せず、数量の端数処理・レシピ選択・循環をテストする。
 - UIの実装時はキーボード操作、アクセシビリティ、Compact/Medium/Wideの表示を検証する。
-- Storybookは独立したUI開発・Interaction Test・VRTに使用する。visual/vrtとinteractionのStoryは分離する。旧コンポーネントのStoryを復元しない。
+- Storybookは独立したUI開発・Interaction Test・VRTに使用する。visual/vrtとinteractionのStoryは分離する。
 - CIは`npm run test:unit`、`npm run check:type`、変更TSのBiome Lint、`npm run build`。変更対象に応じてDocker build・Storybook Interaction/VRTも確認する。詳細は[CIガイド](./frontend-ci.md)。
 - 実API/DBを利用するSmoke・E2Eは[結合テストガイド](./integration-testing.md)に従う。個別テストと重複する網羅的なケースはE2Eに追加せず、層間の結合・利用者フロー・保存復元を優先する。
-- formatter/linterは**Biome**。旧ドキュメントにあったESLint/Prettierを現行ツールとして案内しない。
+- formatter/linterは**Biome**。
 
 ## ブランチ運用
 
@@ -37,4 +37,8 @@ Next.js App Router・React・TypeScriptを使用する。UIはMantineを採用�
 
 機能的にまとまった単位でDraft PRを作る。UI・状態・APIの境界の変更は仕様と設計判断を併せて説明し、CIを確認してから明示的なマージ承認を得る。
 
-トップページに計画・調達・製作の3画面を接続済み。実データの主要E2Eも成功している。今後の機能変更でも責務が明確になるまで不要な抽象化・横断的フォルダを増やさない。
+今後の機能変更でも責務が明確になるまで不要な抽象化・横断的フォルダを増やさない。
+
+## ドキュメントの管理
+
+現行仕様を正本とし、変更箇所そのものを更新する。設計理由・重要な代替案・再検討条件はADRに残す。完了済みの作業計画、実装進捗、CI結果、旧仕様の履歴はGit・PRで管理し、現行文書に追記しない。仕様・実装・テストを同じ変更単位で整合させる。文書の責務は[目次](./README.md)を参照する。

@@ -1,8 +1,8 @@
-# プロジェクト構造（2026-12-05更新）
+# プロジェクト構造
 
 ## 正本と設計原則
 
-依存方向・状態所有権・保存復元の判断は[フロントエンドアーキテクチャ](./ui-design/frontend-architecture-proposal.md)を参照する。旧 hooks/reducers/functions 等の技術分類別ディレクトリを復活させない。
+依存方向・状態所有権・保存復元の判断は[フロントエンドアーキテクチャ](./ui-design/frontend-architecture-proposal.md)を参照する。横断的なhooks/reducers/functions等の技術分類別ディレクトリを増やさない。
 
 - domain：React・HTTP・ブラウザに依存しない型と純粋関数。BOM計算・分類・合算と製作計画モデル。
 - application：状態遷移、復元、保存との調停。保存アダプターは注入。
@@ -49,4 +49,4 @@ src/
 - applicationからinfrastructureの具体実装を直接importしない。
 - features間の接続は画面構成・共有状態の受け渡しに限定し、汎用UIは必要に応じてuiへ移す。
 - 生成RESTクライアントは手編集しない。ルートのschemas/openapi.jsonをAPI契約の正本とし、Orvalで再生成する。開発モックは明示的な起動コマンドだけで有効とする。
-- 意思決定・旧実装の調査履歴は保持する。現行構成は本書を参照する。
+- 設計判断はADR、実装配置は本書を正本とする。
