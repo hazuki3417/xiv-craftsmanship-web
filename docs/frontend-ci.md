@@ -23,14 +23,13 @@ VRT候補生成・承認は[VRTガイド](../tests/vrt/README.md)、E2Eの実行
 ```sh
 devbox shell
 npm ci
-npm run codegen:openapi
 npm run test:unit
 npm run check:type
 npm run check:lint
 npm run build:next
 ```
 
-Node.js 24、npm ciによるlockfile準拠のインストール、Vitestの非watch実行を使用する。BiomeのローカルLintはsrc全体を対象にする。StorybookテストとVRTの実行手順はVRTガイドを参照する。
+OpenAPI生成は型チェック・ビルド・開発・テストのnpmコマンド内で実行する。Node.js 24、npm ciによるlockfile準拠のインストール、Vitestの非watch実行を使用する。BiomeのローカルLintはsrc全体を対象にする。StorybookテストとVRTの実行手順はVRTガイドを参照する。
 
 ## 基本CI
 

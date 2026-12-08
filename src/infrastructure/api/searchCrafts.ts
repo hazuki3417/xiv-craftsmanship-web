@@ -1,18 +1,12 @@
-import { getCraft } from "@/openapi/client";
+import { getCraft, type Craft, type CraftSearchResult as ApiCraftSearchResult } from "@/openapi/client";
 
-export interface CraftCandidate {
-  readonly recipeId: string;
-  readonly name: string;
-  readonly job: string;
-  readonly craftLevel: number;
-}
+export type CraftCandidate = Readonly<Pick<Craft, "recipeId" | "name" | "job" | "craftLevel">>;
 
 export const CRAFT_SEARCH_LIMIT = 50;
 
-export interface CraftSearchResult {
+export type CraftSearchResult = Readonly<Pick<ApiCraftSearchResult, "hasMore">> & {
   readonly items: readonly CraftCandidate[];
-  readonly hasMore: boolean;
-}
+};
 
 export type CraftSearch = (name: string, signal: AbortSignal) => Promise<CraftSearchResult>;
 

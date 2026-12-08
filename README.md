@@ -29,7 +29,7 @@ npm run dev:mock
 
 `http://localhost:3001` を開き、検索欄に `コバルト`、`ボア`、`検証用`、`境界長名称`、`境界大量素材`、`境界深層BOM` などを入力してください。計画への複数登録、数量・中間レシピ変更、調達・製作進捗、再読み込みによる保存復元を確認できます。モック用localStorageは通常モードと分離します。MSWの起動に失敗した場合は本体を起動せずエラーを表示します。
 
-API契約は [schemas/openapi.json](schemas/openapi.json) を正本とし、`npm run codegen:openapi` でバックエンド不要のクライアント・MSW生成を行います。詳細は [モックAPI開発環境](docs/mock-api.md) を参照してください。
+API契約は [schemas/openapi.json](schemas/openapi.json) を正本とし、`npm run codegen:openapi` でバックエンド不要のFetchクライアントと通信型を生成します。生成コードはGit管理せず、開発・ビルド・型チェック・テストの各npmコマンドで生成します。MSWは生成型を用いた固定カタログを利用します。詳細は [モックAPI開発環境](docs/mock-api.md) を参照してください。
 
 | コマンド | 内容 |
 | --- | --- |

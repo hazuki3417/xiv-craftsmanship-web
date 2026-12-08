@@ -39,7 +39,7 @@ src/
     crafting/                      # 製作画面・レシピ一覧・表示条件
   ui/                              # 汎用UI（CopyIconButton）
   providers/                       # Mantineテーマ
-  openapi/                         # 生成RESTクライアント・MSW
+  openapi/                         # 生成Fetchクライアント・通信型（Git管理外）
 ```
 
 - 調達はWorkspaceの登録済み計画・永続化済みチェック状態に接続する。製作も登録済み計画・永続化済み製作チェックに接続する。素材集計・調達チェックのドメイン仕様は維持する。
@@ -48,5 +48,5 @@ src/
 - domainからReact/Mantine/Next.js/HTTP/ブラウザへ依存させない。
 - applicationからinfrastructureの具体実装を直接importしない。
 - features間の接続は画面構成・共有状態の受け渡しに限定し、汎用UIは必要に応じてuiへ移す。
-- 生成RESTクライアントは手編集しない。ルートのschemas/openapi.jsonをAPI契約の正本とし、Orvalで再生成する。開発モックは明示的な起動コマンドだけで有効とする。
+- 生成RESTクライアントは手編集しない。ルートのschemas/openapi.jsonをAPI契約の正本とし、Orvalで再生成する。ブラウザは生成クライアントを使用し、Next.jsの共通Route Handlerで既存の同一オリジンパスを上流RESTパスへ転送する。開発モックは明示的な起動コマンドだけで有効とする。
 - 設計判断はADR、実装配置は本書を正本とする。

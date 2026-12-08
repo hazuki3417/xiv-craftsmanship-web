@@ -18,6 +18,7 @@ Next.js App Router・React・TypeScriptを使用する。UIはMantineを採用�
 
 ## コーディングとテスト
 
+- OpenAPIからOrvalで生成したFetchクライアントと通信型を使用する。生成コードはGit管理せず、APIの実行時検証とドメイン型は独立して維持する。
 - TypeScriptのstrict型検査と、Vitestによる純粋関数・状態遷移・永続化・表示selectorのテストを行う。
 - ドメインの計算は入力を破壊せず、数量の端数処理・レシピ選択・循環をテストする。
 - UIの実装時はキーボード操作、アクセシビリティ、Compact/Medium/Wideの表示を検証する。
