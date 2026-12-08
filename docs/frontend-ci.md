@@ -12,7 +12,7 @@
 | VRT | Storybook、3画面幅×2テーマ、承認済みPNG比較 | develop/main向けPRの対象差分、手動、GHCR公開前 |
 | Docker Build | コンテナビルド検証 | develop/main向けPRのDocker関連差分、手動 |
 | Smoke | 公開済みWeb/API/DBの起動・疎通・代表API応答 | 手動 |
-| E2E | 実ブラウザ・実API・実DBの主要ユーザーフロー、保存復元 | develop向けPR / developへのpushのE2E関連差分、手動 |
+| E2E | 実ブラウザ・実API・実DBの主要ユーザーフロー、保存復元 | 手動 |
 
 Unitは計算の組合せ・境界・異常系・状態遷移を、InteractionはUI操作を、VRTは表示の回帰を検証する。E2Eで下位テストを網羅し直さず、実環境での層間接続と主要フローを確認する。代表データの検証は全カタログの監査ではない。
 
@@ -44,10 +44,10 @@ npm run build:next
 
 ## イメージ公開・運用
 
-開発用GHCR公開はdevelopから手動実行する。mainの既存公開条件は維持し、PRはビルド検証のみ。イメージ公開によるE2E連動とリポジトリ間の自動実行連携は対象外。[デプロイガイド](./deployment.md)・[結合テスト運用ADR](./decisions/integration-testing-policy.md)を参照する。
+開発用GHCR公開はdevelopから手動実行する。mainの既存公開条件は維持し、PRはビルド検証のみ。Smoke・E2Eは手動実行のみとし、イメージ公開完了とテスト対象の組合せを確認してから実行する。PR・push・イメージ公開によるE2E連動とリポジトリ間の自動実行連携は対象外。[デプロイガイド](./deployment.md)・[結合テスト運用ADR](./decisions/integration-testing-policy.md)を参照する。
 
 ## PRの発火条件
 
-Markdownのみの差分では自動検証を起動しない。各CIは自身のワークフローと実行に関係するソース・依存関係・設定に限定する。他のCIのYAML変更だけでは発火しない。UnitはStoryの契約テストを含むためsrc内のStory変更も対象。Interaction/VRTは単体テストファイルを対象外とし、VRTのREADME変更も除外する。Typecheck/Buildはtsconfigの対象となるテスト・設定のTypeScriptも検証する。GHCRのPRビルド検証と公開前の再利用CI、mainの公開条件、E2Eの既存実行条件は維持する。
+Markdownのみの差分では自動検証を起動しない。各CIは自身のワークフローと実行に関係するソース・依存関係・設定に限定する。他のCIのYAML変更だけでは発火しない。UnitはStoryの契約テストを含むためsrc内のStory変更も対象。Interaction/VRTは単体テストファイルを対象外とし、VRTのREADME変更も除外する。Typecheck/Buildはtsconfigの対象となるテスト・設定のTypeScriptも検証する。GHCRのPRビルド検証と公開前の再利用CI、mainの公開条件は維持する。結合テストはPRのパス判定の対象外とする。
 
 パス判定はPR全体の差分に基づく。手動実行・workflow_callはパス制限を受けない。必須チェック設定にパス制限付きワークフローを登録する場合はスキップ時の待機状態に注意する。

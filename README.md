@@ -54,7 +54,7 @@ REST APIはリポジトリ内のOpenAPI契約を基準に生成します。API�
 
 ## 3層結合テスト
 
-公開済みGHCRイメージを使う3層のSmoke TestとPlaywright E2E Testを提供します。Smokeは手動、E2Eは手動およびdevelop向けPR・developへのpushでテスト関連ファイルに差分がある場合のみ自動実行します。通常の機能改修やイメージ更新に連動したE2E自動実行は行いません。タグの既定値は各層developです。実行手順・受入観点は [3層結合テスト環境](docs/integration-testing.md) を参照してください。
+公開済みGHCRイメージを使う3層のSmoke TestとPlaywright E2E Testを提供します。Smoke・E2Eは手動実行のみです。変更した層の開発用GHCRイメージを手動公開し、必要なイメージが揃ったことを確認してから実行します。PR・push・イメージ公開による自動実行は行いません。タグの既定値は各層developです。実行手順・受入観点は [3層結合テスト環境](docs/integration-testing.md) を参照してください。
 
 ## イメージ公開とデプロイ
 

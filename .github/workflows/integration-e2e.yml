@@ -1,20 +1,6 @@
 name: CI / Integration E2E
 
 on:
-  push:
-    branches:
-      - develop
-    paths:
-      - "tests/integration/**"
-      - "playwright.integration.config.ts"
-      - ".github/workflows/integration-e2e.yml"
-  pull_request:
-    branches:
-      - develop
-    paths:
-      - "tests/integration/**"
-      - "playwright.integration.config.ts"
-      - ".github/workflows/integration-e2e.yml"
   workflow_dispatch:
     inputs:
       db_tag:
