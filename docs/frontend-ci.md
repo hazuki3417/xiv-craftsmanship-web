@@ -4,7 +4,7 @@
 
 | 検証 | 責務・実行環境 | 実行条件 |
 | --- | --- | --- |
-| 型チェック | TypeScript・OpenAPI生成後の型整合性 | develop/main向けPRの対象差分、手動、GHCR公開前 |
+| 型チェック | TypeScript・OpenAPI生成コードと正本の一致検証 | develop/main向けPRの対象差分、手動、GHCR公開前 |
 | Lint | Biome、変更されたsrcのTS/TSX | 同上 |
 | Build | Next.js本番ビルド | 同上 |
 | Unit | Vitest、Domain/Application/Infrastructure・表示用純粋関数 | 同上 |
@@ -24,12 +24,13 @@ VRT候補生成・承認は[VRTガイド](../tests/vrt/README.md)、E2Eの実行
 devbox shell
 npm ci
 npm run test:unit
+npm run check:openapi
 npm run check:type
 npm run check:lint
 npm run build:next
 ```
 
-OpenAPI生成は型チェック・ビルド・開発・テストのnpmコマンド内で実行する。Node.js 24、npm ciによるlockfile準拠のインストール、Vitestの非watch実行を使用する。BiomeのローカルLintはsrc全体を対象にする。StorybookテストとVRTの実行手順はVRTガイドを参照する。
+型チェックCIでは `check:openapi` で再生成結果とコミット済みコードの一致を検証する。通常のビルド・開発・テストはGit管理された生成コードを使用する。Node.js 24、npm ciによるlockfile準拠のインストール、Vitestの非watch実行を使用する。BiomeのローカルLintは生成コードを除くsrc全体を対象にする。StorybookテストとVRTの実行手順はVRTガイドを参照する。
 
 ## 基本CI
 
@@ -38,6 +39,8 @@ OpenAPI生成は型チェック・ビルド・開発・テストのnpmコマン�
 - 変更箇所の問題を修正し、Lintやテストを無効化して通過させない。
 - `npm run check:format` はsrc全体のフォーマット検証、`npm run format:src` は整形の適用を行う。PRの差分Lintとは独立している。
 - CIはnpm ci、読み取り権限、PR更新時の旧実行キャンセルを基本とする。成功は実際のActions結果で確認する。
+
+生成コード更新は[OpenAPI生成依頼](./mock-api.md#コード生成依頼)で行い、検証CIは自動コミットしない。
 
 ## イメージ公開・運用
 

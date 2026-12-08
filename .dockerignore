@@ -11,4 +11,3 @@ coverage
 *.log
 *.tsbuildinfo
 devbox.lock
-src/openapi

@@ -18,7 +18,7 @@ Next.js App Router・React・TypeScriptを使用する。UIはMantineを採用�
 
 ## コーディングとテスト
 
-- OpenAPIからOrvalで生成したFetchクライアントと通信型を使用する。生成コードはGit管理せず、APIの実行時検証とドメイン型は独立して維持する。
+- OpenAPIからOrvalで生成したFetchクライアントと通信型を使用する。生成コードはGit管理し、手動編集せず、APIの実行時検証とドメイン型は独立して維持する。
 - TypeScriptのstrict型検査と、Vitestによる純粋関数・状態遷移・永続化・表示selectorのテストを行う。
 - ドメインの計算は入力を破壊せず、数量の端数処理・レシピ選択・循環をテストする。
 - UIの実装時はキーボード操作、アクセシビリティ、Compact/Medium/Wideの表示を検証する。
@@ -26,6 +26,8 @@ Next.js App Router・React・TypeScriptを使用する。UIはMantineを採用�
 - CIは`npm run test:unit`、`npm run check:type`、変更TSのBiome Lint、`npm run build:next`。変更対象に応じてDocker build・Storybook Interaction/VRTも確認する。詳細は[CIガイド](./frontend-ci.md)。
 - 実API/DBを利用するSmoke・E2Eは[結合テストガイド](./integration-testing.md)に従う。個別テストと重複する網羅的なケースはE2Eに追加せず、層間の結合・利用者フロー・保存復元を優先する。
 - formatter/linterは**Biome**。
+
+OpenAPI変更時は [生成依頼](./mock-api.md#コード生成依頼) またはローカル生成で `src/openapi/` を更新し、`npm run check:openapi` で一致を確認する。
 
 ## ブランチ運用
 

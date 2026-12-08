@@ -10,7 +10,11 @@
 
 ## OrvalとMSW
 
-`npm run codegen:openapi` でローカルOpenAPIからFetchクライアント・通信型を生成する。生成コードはGit管理しない。開発・ビルド・型チェック・テストのnpmコマンドで生成する。ランダムモックは生成せず、生成型とURL関数を利用するMSWハンドラーに固定カタログを与える。フロントのバリデーション・BOM・保存処理は通常モードと共通。ブラウザのMSWはNext.jsプロキシより前で通信を横取りするため、実サーバーやプロキシの上流通信そのものは別途検証する。
+`npm run codegen:openapi` でローカルOpenAPIからFetchクライアント・通信型を生成する。生成コードはGit管理し、手動編集しない。通常の開発・ビルド・テストはコミット済みのコードを利用し、`npm run check:openapi` で正本・設定・lockfileから再生成した結果との一致（追加・削除も含む）を検証する。ランダムモックは生成せず、生成型とURL関数を利用するMSWハンドラーに固定カタログを与える。フロントのバリデーション・BOM・保存処理は通常モードと共通。ブラウザのMSWはNext.jsプロキシより前で通信を横取りするため、実サーバーやプロキシの上流通信そのものは別途検証する。
+
+## コード生成依頼
+
+[常設Issue #52](https://github.com/hazuki3417/xiv-craftsmanship-web/issues/52) に `/openapi generate <対象ブランチ>` とコメントするか、Actionsの `Automation / OpenAPI Code Generation` を対象ブランチ指定で手動実行する。生成結果の `src/openapi/` のみを生成元ブランチに向けたPRとして作成・更新する。差分なしならPRを作らない。レビュー・マージは手動。Issueコメントによる起動はワークフローがデフォルトブランチdevelopに導入された後に利用できる。
 
 ## 起動
 

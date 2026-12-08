@@ -39,7 +39,7 @@ src/
     crafting/                      # 製作画面・レシピ一覧・表示条件
   ui/                              # 汎用UI（CopyIconButton）
   providers/                       # Mantineテーマ
-  openapi/                         # 生成Fetchクライアント・通信型（Git管理外）
+  openapi/                         # 生成Fetchクライアント・通信型（Git管理・手編集禁止）
 ```
 
 - 調達はWorkspaceの登録済み計画・永続化済みチェック状態に接続する。製作も登録済み計画・永続化済み製作チェックに接続する。素材集計・調達チェックのドメイン仕様は維持する。

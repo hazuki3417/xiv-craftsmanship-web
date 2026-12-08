@@ -44,5 +44,3 @@ next-env.d.ts
 /tests/integration/report/
 /tests/integration/results/
 
-# Generated OpenAPI client; schemas/openapi.json is the source of truth.
-/src/openapi/

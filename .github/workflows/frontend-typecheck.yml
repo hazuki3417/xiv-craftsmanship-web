@@ -40,8 +40,8 @@ jobs:
           cache-dependency-path: package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Verify generated OpenAPI client
+        run: npm run check:openapi
       - name: TypeScript
         run: npm run check:type
 
-      - name: Inspect generated client for initial tracking
-        run: cat src/openapi/client.ts

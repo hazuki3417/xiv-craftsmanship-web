@@ -1,0 +1,166 @@
+name: Automation / OpenAPI Code Generation
+
+on:
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      target_branch:
+        description: "Branch to generate OpenAPI client for"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: openapi-codegen-${{ github.event.issue.number || inputs.target_branch }}
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    outputs:
+      target: ${{ steps.request.outputs.target }}
+      candidate: ${{ steps.request.outputs.candidate }}
+      source_sha: ${{ steps.source.outputs.sha }}
+    permissions:
+      contents: read
+    if: >-
+      (github.event_name == 'workflow_dispatch') ||
+      (github.event_name == 'issue_comment' &&
+       github.event.issue.number == 52 &&
+       !github.event.issue.pull_request &&
+       contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+       startsWith(github.event.comment.body, '/openapi generate '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Resolve and validate request
+        id: request
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          COMMENT_BODY: ${{ github.event.comment.body || '' }}
+          TARGET_INPUT: ${{ inputs.target_branch || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == issue_comment ]]; then
+            if [[ ! "$COMMENT_BODY" =~ ^/openapi[[:space:]]generate[[:space:]]([A-Za-z0-9._/-]+)[[:space:]]*$ ]]; then
+              echo "Expected: /openapi generate <target-branch>" >&2
+              exit 1
+            fi
+            target="${BASH_REMATCH[1]}"
+          else
+            target="$TARGET_INPUT"
+          fi
+          git check-ref-format --branch "$target"
+          if [[ "$target" == "HEAD" || "$target" == -* || "$target" == refs/* ]]; then
+            echo "Unsupported target branch" >&2
+            exit 1
+          fi
+          hash="$(printf %s "$target" | sha256sum | cut -c1-14)"
+          candidate="chore/openapi-codegen-$hash"
+          echo "target=$target" >> "$GITHUB_OUTPUT"
+          echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.request.outputs.target }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Capture source commit
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install dependencies
+        run: npm ci
+      - name: Generate OpenAPI client
+        run: npm run codegen:openapi
+      - name: Upload generated client
+        uses: actions/upload-artifact@v7
+        with:
+          name: openapi-generated-client
+          path: src/openapi/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: generate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.generate.outputs.target }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact generated target
+        env:
+          SOURCE_SHA: ${{ needs.generate.outputs.source_sha }}
+        run: |
+          if [[ "$(git rev-parse HEAD)" != "$SOURCE_SHA" ]]; then
+            echo "Target branch changed since code generation. Please retry." >&2
+            exit 1
+          fi
+      - name: Remove previous generated files
+        run: rm -rf src/openapi
+      - name: Download generated client
+        uses: actions/download-artifact@v8
+        with:
+          name: openapi-generated-client
+          path: src/openapi/
+      - name: Publish candidate branch and PR
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TARGET: ${{ needs.generate.outputs.target }}
+          CANDIDATE: ${{ needs.generate.outputs.candidate }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- src/openapi/
+          if git diff --cached --quiet; then
+            echo "No generated code changes against the target branch."
+            echo "status=unchanged" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git switch -c "$CANDIDATE"
+          git commit -m "chore(openapi): generate client for $TARGET"
+          # ls-remote returns success with empty output when the ref is absent.
+          # Authentication/network errors fail rather than being mistaken for a missing ref.
+          remote_sha="$(git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" ls-remote --heads origin "refs/heads/$CANDIDATE" | cut -f1)"
+          if [[ -n "$remote_sha" ]]; then
+            git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push --force-with-lease="refs/heads/$CANDIDATE:$remote_sha" origin "HEAD:refs/heads/$CANDIDATE"
+          else
+            git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push origin "HEAD:refs/heads/$CANDIDATE"
+          fi
+          pr="$(gh pr list --repo "$GH_REPO" --state open --head "$CANDIDATE" --base "$TARGET" --json number --jq '.[0].number // empty')"
+          if [[ -z "$pr" ]]; then
+            gh pr create --repo "$GH_REPO" --head "$CANDIDATE" --base "$TARGET" \
+              --title "chore(openapi): review generated client for $TARGET" \
+              --body "OpenAPI client generated from \`$TARGET\`. Review generated code before manually merging. Re-running updates this PR. No automatic approval or merge. Source run: $RUN_URL"
+          else
+            echo "Updated existing candidate PR #$pr"
+          fi
+          echo "status=published" >> "$GITHUB_OUTPUT"
+      - name: Record result on request Issue
+        if: github.event_name == 'issue_comment'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          STATUS: ${{ steps.publish.outputs.status }}
+          TARGET: ${{ needs.generate.outputs.target }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue comment "$ISSUE" --repo "$GH_REPO" --body "OpenAPI generation request for \`$TARGET\`: $STATUS. See $RUN_URL. Generated client requires separate PR review and manual merge."
