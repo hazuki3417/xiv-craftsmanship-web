@@ -4,14 +4,12 @@ import { NextResponse } from "next/server";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const path = url.pathname;
-  // Preserve the browser-facing paths; the upstream paths follow OpenAPI.
-  const upstreamPath = path === "/api/crafts"
-    ? "/craft"
-    : /^\/api\/recipes\/[^/]+$/.test(path)
-      ? `/recipe/${path.slice("/api/recipes/".length)}`
-      : null;
-  if (!upstreamPath) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (path === "/api/crafts" && !url.searchParams.get("name")?.trim()) {
+  // Strip only the proxy prefix, preserving the upstream endpoint name.
+  const upstreamPath = path.slice("/api".length);
+  if (!path.startsWith("/api/") || !(upstreamPath === "/craft" || /^\/recipe\/[^/]+$/.test(upstreamPath))) {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+  if (upstreamPath === "/craft" && !url.searchParams.get("name")?.trim()) {
     return NextResponse.json({ error: "Name is required" }, { status: 400 });
   }
   const baseUrl = process.env.API_URL;

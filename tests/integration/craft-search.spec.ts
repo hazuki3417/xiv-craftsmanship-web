@@ -7,7 +7,7 @@ test("実データの製作品を検索し、レシピ詳細と必要素材を�
 
   const searchResponse = page.waitForResponse((response) => {
     const url = new URL(response.url());
-    return url.pathname === "/api/crafts" &&
+    return url.pathname === "/api/craft" &&
       url.searchParams.get("name") === "インゴット" &&
       response.request().method() === "GET";
   });
@@ -29,7 +29,7 @@ test("実データの製作品を検索し、レシピ詳細と必要素材を�
 
   const detailResponse = page.waitForResponse((response) => {
     const url = new URL(response.url());
-    return decodeURIComponent(url.pathname) === `/api/recipes/${item.recipeId}` &&
+    return decodeURIComponent(url.pathname) === `/api/recipe/${item.recipeId}` &&
       response.request().method() === "GET";
   });
   await option.click();

@@ -48,5 +48,5 @@ src/
 - domainからReact/Mantine/Next.js/HTTP/ブラウザへ依存させない。
 - applicationからinfrastructureの具体実装を直接importしない。
 - features間の接続は画面構成・共有状態の受け渡しに限定し、汎用UIは必要に応じてuiへ移す。
-- 生成RESTクライアントは手編集しない。ルートのschemas/openapi.jsonをAPI契約の正本とし、Orvalで再生成する。ブラウザは生成クライアントを使用し、Next.jsの共通Route Handlerで既存の同一オリジンパスを上流RESTパスへ転送する。開発モックは明示的な起動コマンドだけで有効とする。
+- 生成RESTクライアントは手編集しない。ルートのschemas/openapi.jsonをAPI契約の正本とし、Orvalで再生成する。ブラウザは生成クライアントを使用し、Next.jsの共通Route Handlerで同一オリジンの `/api` プレフィックスだけを除いて上流RESTパスへ転送する。開発モックは明示的な起動コマンドだけで有効とする。
 - 設計判断はADR、実装配置は本書を正本とする。

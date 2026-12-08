@@ -12,7 +12,7 @@ describe("generated Fetch client", () => {
     await expect(searchCrafts("鉄 & 木", signal)).resolves.toEqual({ items: [], hasMore: false });
     const [path, options] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
     const url = new URL(path, "http://localhost");
-    expect(url.pathname).toBe("/api/crafts");
+    expect(url.pathname).toBe("/api/craft");
     expect(url.searchParams.get("name")).toBe("鉄 & 木");
     expect(options).toMatchObject({ method: "GET", cache: "no-store", signal });
   });

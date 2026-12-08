@@ -34,7 +34,7 @@ app → features/workspace → application → domain
 
 ## API・BOM・表示境界
 
-- OpenAPIの正本は[schemas/openapi.json](../../schemas/openapi.json)。Orval生成Fetchクライアントと通信型をInfrastructureで利用する。Next.jsの共通Route Handlerは同一オリジンの既存パスから実行時API_URLへキャッシュなしで転送する。DTOは実行時に検証しドメイン型へ変換する。自動再取得・リトライは導入しない。
+- OpenAPIの正本は[schemas/openapi.json](../../schemas/openapi.json)。Orval生成Fetchクライアントと通信型をInfrastructureで利用する。Next.jsの共通Route Handlerは同一オリジンの `/api` プレフィックスを除いたOpenAPIパスを実行時API_URLへキャッシュなしで転送する。DTOは実行時に検証しドメイン型へ変換する。自動再取得・リトライは導入しない。
 - モックは明示的な開発モードでのみ有効。実APIの欠落・不整合をfixtureや推測値で補わない。
 - BOMは登録製品ごと、各経路で切り上げてから素材をitemId、製作作業をrecipeIdで集計する。詳細はBOM仕様と[製作画面](./crafting.md)。
 - BOM表示ツリーは計算結果から生成する。開閉・表示順・UIノードが数量計算の入力や正本にならない。

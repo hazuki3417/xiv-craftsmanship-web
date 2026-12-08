@@ -12,7 +12,7 @@ describe("recipe gateway", () => {
     vi.stubGlobal("fetch", fetcher);
     const recipe = await loadRecipe("recipe-root");
     expect(recipe?.recipeId).toBe("recipe-root");
-    expect(fetcher).toHaveBeenCalledWith("/api/recipes/recipe-root", expect.objectContaining({ method: "GET", cache: "no-store" }));
+    expect(fetcher).toHaveBeenCalledWith("/api/recipe/recipe-root", expect.objectContaining({ method: "GET", cache: "no-store" }));
   });
 
   it("rejects incomplete API responses", async () => {
@@ -35,6 +35,6 @@ describe("recipe gateway", () => {
     const fetcher = vi.fn(async () => new Response(null, { status: 404 }));
     vi.stubGlobal("fetch", fetcher);
     await loadRecipe("a/b");
-    expect(fetcher).toHaveBeenCalledWith("/api/recipes/a%2Fb", expect.objectContaining({ method: "GET", cache: "no-store" }));
+    expect(fetcher).toHaveBeenCalledWith("/api/recipe/a%2Fb", expect.objectContaining({ method: "GET", cache: "no-store" }));
   });
 });

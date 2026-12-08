@@ -40,7 +40,7 @@ async function selectRecipe(page: Page, name: string, recipeId?: string): Promis
   const input = planning(page).getByRole("textbox", { name: "アイテム名", exact: true });
   const search = page.waitForResponse(response => {
     const url = new URL(response.url());
-    return url.pathname === "/api/crafts" && url.searchParams.get("name") === name &&
+    return url.pathname === "/api/craft" && url.searchParams.get("name") === name &&
       response.request().method() === "GET";
   });
   await input.fill(name);
@@ -54,7 +54,7 @@ async function selectRecipe(page: Page, name: string, recipeId?: string): Promis
   await expect(option.getByText(candidate.name, { exact: true })).toBeVisible();
   await expect(option.getByText(`${candidate.job} · Lv. ${candidate.craftLevel}`, { exact: true })).toBeVisible();
   const detail = page.waitForResponse(result =>
-    decodeURIComponent(new URL(result.url()).pathname) === `/api/recipes/${candidate.recipeId}` &&
+    decodeURIComponent(new URL(result.url()).pathname) === `/api/recipe/${candidate.recipeId}` &&
     result.request().method() === "GET",
   );
   await option.click();
@@ -140,7 +140,7 @@ test("実レシピの完成品と中間素材を登録し、調達・製作へ�
 
   // Restore both products from browser storage and fetch their actual reference data again.
   const restored = [root, child].map(recipe => page.waitForResponse(response =>
-    decodeURIComponent(new URL(response.url()).pathname) === `/api/recipes/${recipe.recipeId}` &&
+    decodeURIComponent(new URL(response.url()).pathname) === `/api/recipe/${recipe.recipeId}` &&
     response.request().method() === "GET",
   ));
   await page.reload();
@@ -175,7 +175,7 @@ test("製作計画と両進捗を復元し、計画変更・全削除を保存�
   await page.close();
   const reopened = await context.newPage();
   const restore = reopened.waitForResponse(response =>
-    decodeURIComponent(new URL(response.url()).pathname) === `/api/recipes/${recipe.recipeId}` &&
+    decodeURIComponent(new URL(response.url()).pathname) === `/api/recipe/${recipe.recipeId}` &&
     response.request().method() === "GET",
   );
   await reopened.goto("/");

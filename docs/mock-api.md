@@ -6,7 +6,7 @@
 
 - `GET /craft?name=...` → 検索結果
 - `GET /recipe/{recipeId}` → 再帰的Recipe
-- ブラウザからは既存のNext.jsプロキシ `/api/crafts`、`/api/recipes/:recipeId` にアクセスする。レスポンス契約は同じ。通常モードの接続・API_URLは変更しない。
+- ブラウザからはNext.jsプロキシ `/api/craft`、`/api/recipe/:recipeId` にアクセスする。レスポンス契約は同じ。通常モードの接続・API_URLは変更しない。
 
 ## OrvalとMSW
 
