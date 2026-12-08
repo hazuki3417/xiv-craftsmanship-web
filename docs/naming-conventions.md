@@ -59,3 +59,19 @@
 - 同じコンポーネント群では親が子をimportし、子から親をimportしない。
 - 移動時はimportパス・Storybook参照・テスト・生成設定を確認する。
 - 旧名称を残すためだけの恒久的な互換フォルダを増やさない。
+
+## npmスクリプト名
+
+`処理分類:対象・種類[:追加操作]` の形式に統一する。第1階層は処理分類、第2階層は対象または種類、第3階層以降は必要な追加操作を表す。対象を暗黙に決める `dev`・`build` などの単独名や互換エイリアスは設けない。
+
+| 分類 | 例 |
+| --- | --- |
+| 開発 | `dev:next`、`dev:storybook`、`dev:mock` |
+| ビルド | `build:next`、`build:storybook` |
+| 起動 | `start:next` |
+| 静的検証 | `check:type`、`check:lint`、`check:format` |
+| 整形 | `format:src` |
+| テスト | `test:unit`、`test:unit:watch`、`test:visual:update` |
+| コード生成 | `codegen:openapi` |
+
+コード生成は `codegen` を接頭辞にする。将来別の生成対象を追加する場合も同様とする（例：`codegen:graphql`）。スクリプト改名時はCI・Dockerfile・手順書の参照を同時に更新する。

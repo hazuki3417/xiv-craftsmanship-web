@@ -52,7 +52,7 @@ export function CraftDetailPanel({
   return (
     <Paper className={styles.panel}>
       <Stack className={styles.content}>
-        <Stack className={styles.fixed}>
+        <Stack>
         <Group justify="space-between" align="flex-start" wrap="nowrap">
           <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
             <Title order={2} size="h4" style={{ overflowWrap: "anywhere" }}>

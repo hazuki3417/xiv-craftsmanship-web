@@ -32,7 +32,5 @@ jobs:
         run: |
           docker build \
             -f docker/develop/xiv-craftsmanship-web/Dockerfile \
-            --build-arg NEXT_PUBLIC_API_URL=http://localhost:8080 \
-            --build-arg NEXT_PUBLIC_HOST_URL=http://localhost:3000 \
             -t xiv-craftsmanship-web:ci \
             .

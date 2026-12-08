@@ -11,7 +11,7 @@ GHCRへのイメージ公開とDocker Composeによる3層結合テストを提�
 ### プロダクションビルド
 
 ```bash
-npm run build
+npm run build:next
 ```
 
 ### Dockerイメージのビルド

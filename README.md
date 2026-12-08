@@ -15,7 +15,7 @@ Node.js 24、Next.js 16、React 19、TypeScript、Mantine、Vitest、Biomeを使
 ```sh
 devbox shell
 npm ci
-npm run dev
+npm run dev:next
 ```
 
 `http://localhost:3000` で計画画面を確認できます。検索・詳細取得にはサーバー環境変数 API_URL によるバックエンド接続が必要です。Storybookはテスト専用データで表示・操作を確認できます。
@@ -29,16 +29,16 @@ npm run dev:mock
 
 `http://localhost:3001` を開き、検索欄に `コバルト`、`ボア`、`検証用`、`境界長名称`、`境界大量素材`、`境界深層BOM` などを入力してください。計画への複数登録、数量・中間レシピ変更、調達・製作進捗、再読み込みによる保存復元を確認できます。モック用localStorageは通常モードと分離します。MSWの起動に失敗した場合は本体を起動せずエラーを表示します。
 
-API契約は [schemas/openapi.json](schemas/openapi.json) を正本とし、`npm run openapi:codegen` でバックエンド不要のクライアント・MSW生成を行います。詳細は [モックAPI開発環境](docs/mock-api.md) を参照してください。
+API契約は [schemas/openapi.json](schemas/openapi.json) を正本とし、`npm run codegen:openapi` でバックエンド不要のクライアント・MSW生成を行います。詳細は [モックAPI開発環境](docs/mock-api.md) を参照してください。
 
 | コマンド | 内容 |
 | --- | --- |
-| `npm run dev` | 開発サーバー |
-| `npm run build` | Next.js本番ビルド |
+| `npm run dev:next` | 開発サーバー |
+| `npm run build:next` | Next.js本番ビルド |
 | `npm run test:unit` | Vitest単体テスト |
 | `npm run check:type` | TypeScript型チェック |
 | `npm run check:lint` | Biome Lint |
-| `npm run storybook` | Storybook |
+| `npm run dev:storybook` | Storybook |
 | `npm run test:interaction` | Storybook Interaction Test |
 | `npm run test:visual` | Storybook VRT（承認済み画像との比較） |
 

@@ -22,7 +22,7 @@ Next.js App Router・React・TypeScriptを使用する。UIはMantineを採用�
 - ドメインの計算は入力を破壊せず、数量の端数処理・レシピ選択・循環をテストする。
 - UIの実装時はキーボード操作、アクセシビリティ、Compact/Medium/Wideの表示を検証する。
 - Storybookは独立したUI開発・Interaction Test・VRTに使用する。visual/vrtとinteractionのStoryは分離する。
-- CIは`npm run test:unit`、`npm run check:type`、変更TSのBiome Lint、`npm run build`。変更対象に応じてDocker build・Storybook Interaction/VRTも確認する。詳細は[CIガイド](./frontend-ci.md)。
+- CIは`npm run test:unit`、`npm run check:type`、変更TSのBiome Lint、`npm run build:next`。変更対象に応じてDocker build・Storybook Interaction/VRTも確認する。詳細は[CIガイド](./frontend-ci.md)。
 - 実API/DBを利用するSmoke・E2Eは[結合テストガイド](./integration-testing.md)に従う。個別テストと重複する網羅的なケースはE2Eに追加せず、層間の結合・利用者フロー・保存復元を優先する。
 - formatter/linterは**Biome**。
 
@@ -42,3 +42,5 @@ Next.js App Router・React・TypeScriptを使用する。UIはMantineを採用�
 ## ドキュメントの管理
 
 現行仕様を正本とし、変更箇所そのものを更新する。設計理由・重要な代替案・再検討条件はADRに残す。完了済みの作業計画、実装進捗、CI結果、旧仕様の履歴はGit・PRで管理し、現行文書に追記しない。仕様・実装・テストを同じ変更単位で整合させる。文書の責務は[目次](./README.md)を参照する。
+
+開発者向けドキュメントの本文・見出し・説明は日本語とする。ファイル名・識別子・コマンド・一般的な技術用語は既存の命名規則に従う。

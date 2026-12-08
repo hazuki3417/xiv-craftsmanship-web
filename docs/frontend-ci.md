@@ -23,11 +23,11 @@ VRT候補生成・承認は[VRTガイド](../tests/vrt/README.md)、E2Eの実行
 ```sh
 devbox shell
 npm ci
-npm run openapi:codegen
+npm run codegen:openapi
 npm run test:unit
 npm run check:type
 npm run check:lint
-npm run build
+npm run build:next
 ```
 
 Node.js 24、npm ciによるlockfile準拠のインストール、Vitestの非watch実行を使用する。BiomeのローカルLintはsrc全体を対象にする。StorybookテストとVRTの実行手順はVRTガイドを参照する。
@@ -37,7 +37,7 @@ Node.js 24、npm ciによるlockfile準拠のインストール、Vitestの非wa
 - frontend-unit-test.yml / frontend-typecheck.yml / frontend-lint.yml / frontend-build.yml は独立したワークフロー。対象差分は各YAMLのpathsに従う。
 - PRのLintは変更されたsrcのTS/TSXに限定し、削除済みファイルを除外する。手動・再利用実行の比較条件はワークフローに従う。ローカル全件Lintも利用できる。
 - 変更箇所の問題を修正し、Lintやテストを無効化して通過させない。
-- check:formatの既定比較元はorigin/develop。必要に応じてBIOME_BASE_REFで指定する。
+- `npm run check:format` はsrc全体のフォーマット検証、`npm run format:src` は整形の適用を行う。PRの差分Lintとは独立している。
 - CIはnpm ci、読み取り権限、PR更新時の旧実行キャンセルを基本とする。成功は実際のActions結果で確認する。
 
 ## イメージ公開・運用
