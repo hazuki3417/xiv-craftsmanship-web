@@ -42,3 +42,6 @@ jobs:
         run: npm ci
       - name: TypeScript
         run: npm run check:type
+
+      - name: Inspect generated client for initial tracking
+        run: cat src/openapi/client.ts
