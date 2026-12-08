@@ -1,22 +1,12 @@
 /** Synthetic data, not authoritative FFXIV recipes. The same catalog serves search and detail. */
-export interface MockRecipe {
-  readonly recipeId: string;
-  readonly itemId: string;
-  readonly itemName: string;
-  readonly job: string;
-  readonly craftLevel: number;
-  readonly pieces: number;
+import type { CraftSearchResult, Material, Recipe } from "@/openapi/client";
+
+export type MockRecipe = Readonly<Omit<Recipe, "materials">> & {
   readonly materials: readonly MockMaterial[];
-}
-export interface MockMaterial {
-  readonly itemId: string;
-  readonly itemName: string;
-  readonly quantity: number;
-  readonly type: "material" | "crystal";
-  readonly isCraftable: boolean;
-  readonly isCrystal: boolean;
+};
+export type MockMaterial = Readonly<Omit<Material, "recipes">> & {
   readonly recipes: readonly MockRecipe[];
-}
+};
 const itemId = (n: number) => `i${String(n).padStart(10, "0")}`;
 const recipeId = (n: number) => `r${String(n).padStart(10, "0")}`;
 const raw = (id: number, itemName: string, quantity: number, crystal = false): MockMaterial => ({
@@ -84,7 +74,7 @@ const jobRank = (job: string) => {
   return index < 0 ? jobOrder.length : index;
 };
 const rank = (name: string, query: string) => name === query ? 0 : name.startsWith(query) ? 1 : 2;
-export function searchMockCatalog(input: string) {
+export function searchMockCatalog(input: string): CraftSearchResult {
   const query = input.trim();
   const matches = mockCatalog.filter(row => query !== "" && row.itemName.includes(query)).sort((a, b) =>
     rank(a.itemName, query) - rank(b.itemName, query) || compareCatalogNames(a.itemName, b.itemName) ||

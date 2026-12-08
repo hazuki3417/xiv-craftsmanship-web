@@ -12,7 +12,7 @@ describe("recipe gateway", () => {
     vi.stubGlobal("fetch", fetcher);
     const recipe = await loadRecipe("recipe-root");
     expect(recipe?.recipeId).toBe("recipe-root");
-    expect(fetcher).toHaveBeenCalledWith("/api/recipes/recipe-root", { cache: "no-store" });
+    expect(fetcher).toHaveBeenCalledWith("/api/recipe/recipe-root", expect.objectContaining({ method: "GET", cache: "no-store" }));
   });
 
   it("rejects incomplete API responses", async () => {
@@ -25,16 +25,16 @@ describe("recipe gateway", () => {
   });
 
   it("distinguishes confirmed missing recipe from temporary server failure", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 404 })));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
     await expect(loadRecipe("missing")).resolves.toBeNull();
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: false, status: 503 })));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
     await expect(loadRecipe("server-down")).rejects.toBeInstanceOf(RecipeRequestError);
   });
 
   it("encodes incoming recipe IDs without changing the requested ID", async () => {
-    const fetcher = vi.fn(async () => ({ ok: false, status: 404 }));
+    const fetcher = vi.fn(async () => new Response(null, { status: 404 }));
     vi.stubGlobal("fetch", fetcher);
     await loadRecipe("a/b");
-    expect(fetcher).toHaveBeenCalledWith("/api/recipes/a%2Fb", { cache: "no-store" });
+    expect(fetcher).toHaveBeenCalledWith("/api/recipe/a%2Fb", expect.objectContaining({ method: "GET", cache: "no-store" }));
   });
 });
