@@ -41,6 +41,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Generate OpenAPI client and MSW handlers
-        run: npm run openapi:codegen
+        run: npm run codegen:openapi
       - name: TypeScript
         run: npm run check:type

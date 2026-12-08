@@ -22,7 +22,7 @@ Next.js App Router・React・TypeScriptを使用する。UIはMantineを採用�
 - ドメインの計算は入力を破壊せず、数量の端数処理・レシピ選択・循環をテストする。
 - UIの実装時はキーボード操作、アクセシビリティ、Compact/Medium/Wideの表示を検証する。
 - Storybookは独立したUI開発・Interaction Test・VRTに使用する。visual/vrtとinteractionのStoryは分離する。
-- CIは`npm run test:unit`、`npm run check:type`、変更TSのBiome Lint、`npm run build`。変更対象に応じてDocker build・Storybook Interaction/VRTも確認する。詳細は[CIガイド](./frontend-ci.md)。
+- CIは`npm run test:unit`、`npm run check:type`、変更TSのBiome Lint、`npm run build:next`。変更対象に応じてDocker build・Storybook Interaction/VRTも確認する。詳細は[CIガイド](./frontend-ci.md)。
 - 実API/DBを利用するSmoke・E2Eは[結合テストガイド](./integration-testing.md)に従う。個別テストと重複する網羅的なケースはE2Eに追加せず、層間の結合・利用者フロー・保存復元を優先する。
 - formatter/linterは**Biome**。
 
