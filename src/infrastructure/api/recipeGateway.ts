@@ -1,3 +1,4 @@
+import { getRecipe } from "@/openapi/client";
 import type { Recipe } from "@/domain/bom/model";
 import { validateRecipe } from "./validateRecipe";
 export class RecipeRequestError extends Error {
@@ -9,11 +10,9 @@ export class RecipeRequestError extends Error {
 
 /** A missing recipe is authoritative only for HTTP 404. All other failures block restore. */
 export const loadRecipe = async (recipeId: string): Promise<Recipe | null> => {
-  const response = await fetch(`/api/recipes/${encodeURIComponent(recipeId)}`, {
-    cache: "no-store",
-  });
+  const response = await getRecipe(encodeURIComponent(recipeId));
   if (response.status === 404) return null;
-  if (!response.ok) {
+  if (response.status !== 200) {
     throw new RecipeRequestError(
       response.status === 503
         ? "レシピAPIが設定されていません。"
@@ -21,5 +20,5 @@ export const loadRecipe = async (recipeId: string): Promise<Recipe | null> => {
       response.status,
     );
   }
-  return validateRecipe(await response.json());
+  return validateRecipe(response.data);
 };

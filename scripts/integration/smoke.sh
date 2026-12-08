@@ -22,18 +22,18 @@ async function request(path, expected = 200) {
   return res;
 }
 await request('/');
-const search = await (await request('/api/crafts?' + new URLSearchParams({ name: 'インゴット' }))).json();
+const search = await (await request('/api/craft?' + new URLSearchParams({ name: 'インゴット' }))).json();
 assert.ok(Array.isArray(search.items) && search.items.length > 0, 'expected real seed search results');
 assert.equal(typeof search.hasMore, 'boolean');
 const item = search.items[0];
 assert.ok(typeof item.recipeId === 'string' && item.recipeId.length > 0);
 assert.ok(item.name.includes('インゴット'));
-const recipe = await (await request('/api/recipes/' + encodeURIComponent(item.recipeId))).json();
+const recipe = await (await request('/api/recipe/' + encodeURIComponent(item.recipeId))).json();
 assert.equal(recipe.recipeId, item.recipeId);
 assert.equal(recipe.itemName, item.name);
 assert.ok(Array.isArray(recipe.materials) && recipe.materials.length > 0);
-await request('/api/crafts?name=', 400);
-await request('/api/recipes/nonexistent', 404);
+await request('/api/craft?name=', 400);
+await request('/api/recipe/nonexistent', 404);
 console.log('3-layer smoke passed:', item.name, item.recipeId);
 JS
 

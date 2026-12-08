@@ -51,6 +51,8 @@ jobs:
           files=()
           for file in "${changed[@]}"; do
             case "$file" in
+              src/openapi/*)
+                ;;
               src/*.ts|src/*.tsx)
                 files+=("$file")
                 ;;

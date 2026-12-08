@@ -6,11 +6,15 @@
 
 - `GET /craft?name=...` → 検索結果
 - `GET /recipe/{recipeId}` → 再帰的Recipe
-- ブラウザからは既存のNext.jsプロキシ `/api/crafts`、`/api/recipes/:recipeId` にアクセスする。レスポンス契約は同じ。通常モードの接続・API_URLは変更しない。
+- ブラウザからはNext.jsプロキシ `/api/craft`、`/api/recipe/:recipeId` にアクセスする。レスポンス契約は同じ。通常モードの接続・API_URLは変更しない。
 
 ## OrvalとMSW
 
-`npm run codegen:openapi` でローカルOpenAPIからクライアント・MSWハンドラーを生成する（mock:true）。型チェックCIでもローカル契約から生成してからコンパイルする。自動生成のランダムデータはBOMの相互参照・分類と検索／詳細の一貫性を保証しないため、本体動作確認では生成ハンドラーを直接使わず、同じI/Fの手書きMSWハンドラーに固定カタログを与える。フロントのバリデーション・BOM・保存処理は通常モードと共通。ブラウザのMSWはNext.jsプロキシより前で通信を横取りするため、実サーバーやプロキシの上流通信そのものは別途検証する。
+`npm run codegen:openapi` でローカルOpenAPIからFetchクライアント・通信型を生成する。生成コードはGit管理し、手動編集しない。通常の開発・ビルド・テストはコミット済みのコードを利用し、`npm run check:openapi` で正本・設定・lockfileから再生成した結果との一致（追加・削除も含む）を検証する。ランダムモックは生成せず、生成型とURL関数を利用するMSWハンドラーに固定カタログを与える。フロントのバリデーション・BOM・保存処理は通常モードと共通。ブラウザのMSWはNext.jsプロキシより前で通信を横取りするため、実サーバーやプロキシの上流通信そのものは別途検証する。
+
+## コード生成依頼
+
+[常設Issue #52](https://github.com/hazuki3417/xiv-craftsmanship-web/issues/52) に `/openapi generate <対象ブランチ>` とコメントするか、Actionsの `Automation / OpenAPI Code Generation` を対象ブランチ指定で手動実行する。生成結果の `src/openapi/` のみを生成元ブランチに向けたPRとして作成・更新する。差分なしならPRを作らない。レビュー・マージは手動。Issueコメントによる起動はワークフローがデフォルトブランチdevelopに導入された後に利用できる。
 
 ## 起動
 

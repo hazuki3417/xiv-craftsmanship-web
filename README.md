@@ -29,13 +29,15 @@ npm run dev:mock
 
 `http://localhost:3001` を開き、検索欄に `コバルト`、`ボア`、`検証用`、`境界長名称`、`境界大量素材`、`境界深層BOM` などを入力してください。計画への複数登録、数量・中間レシピ変更、調達・製作進捗、再読み込みによる保存復元を確認できます。モック用localStorageは通常モードと分離します。MSWの起動に失敗した場合は本体を起動せずエラーを表示します。
 
-API契約は [schemas/openapi.json](schemas/openapi.json) を正本とし、`npm run codegen:openapi` でバックエンド不要のクライアント・MSW生成を行います。詳細は [モックAPI開発環境](docs/mock-api.md) を参照してください。
+API契約は [schemas/openapi.json](schemas/openapi.json) を正本とし、`npm run codegen:openapi` でバックエンド不要のFetchクライアントと通信型を生成します。生成コードはGit管理し、手動編集せず、CIで正本との一致を検証します。生成依頼の方法は[モックAPI開発環境](docs/mock-api.md)を参照してください。MSWは生成型を用いた固定カタログを利用します。詳細は [モックAPI開発環境](docs/mock-api.md) を参照してください。
 
 | コマンド | 内容 |
 | --- | --- |
 | `npm run dev:next` | 開発サーバー |
 | `npm run build:next` | Next.js本番ビルド |
 | `npm run test:unit` | Vitest単体テスト |
+| `npm run codegen:openapi` | OpenAPIコード生成 |
+| `npm run check:openapi` | 生成コードの整合性検証 |
 | `npm run check:type` | TypeScript型チェック |
 | `npm run check:lint` | Biome Lint |
 | `npm run dev:storybook` | Storybook |
@@ -52,7 +54,7 @@ REST APIはリポジトリ内のOpenAPI契約を基準に生成します。API�
 
 ## 3層結合テスト
 
-公開済みGHCRイメージを使う3層のSmoke TestとPlaywright E2E Testを提供します。Smokeは手動、E2Eは手動およびdevelop向けPR・developへのpushでテスト関連ファイルに差分がある場合のみ自動実行します。通常の機能改修やイメージ更新に連動したE2E自動実行は行いません。タグの既定値は各層developです。実行手順・受入観点は [3層結合テスト環境](docs/integration-testing.md) を参照してください。
+公開済みGHCRイメージを使う3層のSmoke TestとPlaywright E2E Testを提供します。Smoke・E2Eは手動実行のみです。変更した層の開発用GHCRイメージを手動公開し、必要なイメージが揃ったことを確認してから実行します。PR・push・イメージ公開による自動実行は行いません。タグの既定値は各層developです。実行手順・受入観点は [3層結合テスト環境](docs/integration-testing.md) を参照してください。
 
 ## イメージ公開とデプロイ
 

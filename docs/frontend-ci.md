@@ -4,7 +4,7 @@
 
 | 検証 | 責務・実行環境 | 実行条件 |
 | --- | --- | --- |
-| 型チェック | TypeScript・OpenAPI生成後の型整合性 | develop/main向けPRの対象差分、手動、GHCR公開前 |
+| 型チェック | TypeScript・OpenAPI生成コードと正本の一致検証 | develop/main向けPRの対象差分、手動、GHCR公開前 |
 | Lint | Biome、変更されたsrcのTS/TSX | 同上 |
 | Build | Next.js本番ビルド | 同上 |
 | Unit | Vitest、Domain/Application/Infrastructure・表示用純粋関数 | 同上 |
@@ -12,7 +12,7 @@
 | VRT | Storybook、3画面幅×2テーマ、承認済みPNG比較 | develop/main向けPRの対象差分、手動、GHCR公開前 |
 | Docker Build | コンテナビルド検証 | develop/main向けPRのDocker関連差分、手動 |
 | Smoke | 公開済みWeb/API/DBの起動・疎通・代表API応答 | 手動 |
-| E2E | 実ブラウザ・実API・実DBの主要ユーザーフロー、保存復元 | develop向けPR / developへのpushのE2E関連差分、手動 |
+| E2E | 実ブラウザ・実API・実DBの主要ユーザーフロー、保存復元 | 手動 |
 
 Unitは計算の組合せ・境界・異常系・状態遷移を、InteractionはUI操作を、VRTは表示の回帰を検証する。E2Eで下位テストを網羅し直さず、実環境での層間接続と主要フローを確認する。代表データの検証は全カタログの監査ではない。
 
@@ -23,14 +23,14 @@ VRT候補生成・承認は[VRTガイド](../tests/vrt/README.md)、E2Eの実行
 ```sh
 devbox shell
 npm ci
-npm run codegen:openapi
 npm run test:unit
+npm run check:openapi
 npm run check:type
 npm run check:lint
 npm run build:next
 ```
 
-Node.js 24、npm ciによるlockfile準拠のインストール、Vitestの非watch実行を使用する。BiomeのローカルLintはsrc全体を対象にする。StorybookテストとVRTの実行手順はVRTガイドを参照する。
+型チェックCIでは `check:openapi` で再生成結果とコミット済みコードの一致を検証する。通常のビルド・開発・テストはGit管理された生成コードを使用する。Node.js 24、npm ciによるlockfile準拠のインストール、Vitestの非watch実行を使用する。BiomeのローカルLintは生成コードを除くsrc全体を対象にする。StorybookテストとVRTの実行手順はVRTガイドを参照する。
 
 ## 基本CI
 
@@ -40,12 +40,14 @@ Node.js 24、npm ciによるlockfile準拠のインストール、Vitestの非wa
 - `npm run check:format` はsrc全体のフォーマット検証、`npm run format:src` は整形の適用を行う。PRの差分Lintとは独立している。
 - CIはnpm ci、読み取り権限、PR更新時の旧実行キャンセルを基本とする。成功は実際のActions結果で確認する。
 
+生成コード更新は[OpenAPI生成依頼](./mock-api.md#コード生成依頼)で行い、検証CIは自動コミットしない。
+
 ## イメージ公開・運用
 
-開発用GHCR公開はdevelopから手動実行する。mainの既存公開条件は維持し、PRはビルド検証のみ。イメージ公開によるE2E連動とリポジトリ間の自動実行連携は対象外。[デプロイガイド](./deployment.md)・[結合テスト運用ADR](./decisions/integration-testing-policy.md)を参照する。
+開発用GHCR公開はdevelopから手動実行する。mainの既存公開条件は維持し、PRはビルド検証のみ。Smoke・E2Eは手動実行のみとし、イメージ公開完了とテスト対象の組合せを確認してから実行する。PR・push・イメージ公開によるE2E連動とリポジトリ間の自動実行連携は対象外。[デプロイガイド](./deployment.md)・[結合テスト運用ADR](./decisions/integration-testing-policy.md)を参照する。
 
 ## PRの発火条件
 
-Markdownのみの差分では自動検証を起動しない。各CIは自身のワークフローと実行に関係するソース・依存関係・設定に限定する。他のCIのYAML変更だけでは発火しない。UnitはStoryの契約テストを含むためsrc内のStory変更も対象。Interaction/VRTは単体テストファイルを対象外とし、VRTのREADME変更も除外する。Typecheck/Buildはtsconfigの対象となるテスト・設定のTypeScriptも検証する。GHCRのPRビルド検証と公開前の再利用CI、mainの公開条件、E2Eの既存実行条件は維持する。
+Markdownのみの差分では自動検証を起動しない。各CIは自身のワークフローと実行に関係するソース・依存関係・設定に限定する。他のCIのYAML変更だけでは発火しない。UnitはStoryの契約テストを含むためsrc内のStory変更も対象。Interaction/VRTは単体テストファイルを対象外とし、VRTのREADME変更も除外する。Typecheck/Buildはtsconfigの対象となるテスト・設定のTypeScriptも検証する。GHCRのPRビルド検証と公開前の再利用CI、mainの公開条件は維持する。結合テストはPRのパス判定の対象外とする。
 
 パス判定はPR全体の差分に基づく。手動実行・workflow_callはパス制限を受けない。必須チェック設定にパス制限付きワークフローを登録する場合はスキップ時の待機状態に注意する。

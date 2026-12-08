@@ -1,23 +1,19 @@
-export interface CraftCandidate {
-  readonly recipeId: string;
-  readonly name: string;
-  readonly job: string;
-  readonly craftLevel: number;
-}
+import { getCraft, type Craft, type CraftSearchResult as ApiCraftSearchResult } from "@/openapi/client";
+
+export type CraftCandidate = Readonly<Pick<Craft, "recipeId" | "name" | "job" | "craftLevel">>;
 
 export const CRAFT_SEARCH_LIMIT = 50;
 
-export interface CraftSearchResult {
+export type CraftSearchResult = Readonly<Pick<ApiCraftSearchResult, "hasMore">> & {
   readonly items: readonly CraftCandidate[];
-  readonly hasMore: boolean;
-}
+};
 
 export type CraftSearch = (name: string, signal: AbortSignal) => Promise<CraftSearchResult>;
 
 export const searchCrafts: CraftSearch = async (name, signal) => {
-  const response = await fetch(`/api/crafts?${new URLSearchParams({ name })}`, { signal, cache: "no-store" });
-  if (!response.ok) throw new Error("Craft search failed");
-  const data: unknown = await response.json();
+  const response = await getCraft({ name }, { signal });
+  if (response.status !== 200) throw new Error("Craft search failed");
+  const data: unknown = response.data;
   if (typeof data !== "object" || data === null) throw new Error("Invalid craft search response");
   const { items, hasMore } = data as Record<string, unknown>;
   if (!Array.isArray(items) || items.length > CRAFT_SEARCH_LIMIT || typeof hasMore !== "boolean"
