@@ -4,6 +4,8 @@ on:
   pull_request:
     branches: [develop, main]
     paths:
+      - "orval.config.js"
+      - "schemas/**"
       - "docker/**"
       - ".dockerignore"
       - "package.json"
