@@ -2,15 +2,27 @@ name: CI / Storybook Visual Regression
 
 on:
   pull_request:
-    branches: [main]
+    branches: [develop, main]
     paths:
+      - "orval.config.js"
+      - "schemas/**"
       - "src/**"
+      - "public/**"
       - ".storybook/**"
       - "tests/vrt/**"
+      - "scripts/vrt/**"
       - "playwright.vrt.config.ts"
       - "compose.yaml"
+      - "tsconfig.json"
+      - "next.config.mjs"
       - "package.json"
       - "package-lock.json"
+      - "!src/**/*.test.ts"
+      - "!src/**/*.test.tsx"
+      - ".github/workflows/storybook-vrt.yml"
+      - "!**/*.md"
+      - "!**/*.mdx"
+  workflow_call:
   workflow_dispatch:
     inputs:
       mode:
@@ -30,32 +42,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Verify Docker Compose
-        run: docker compose --profile vrt config --quiet
+        run: bash scripts/vrt/compose.sh config --quiet
       - name: Inspect VRT runtime
         run: |
-          docker compose --profile vrt run --rm --entrypoint /bin/bash vrt -euc '
+          bash scripts/vrt/compose.sh run --rm --entrypoint /bin/bash vrt -euc '
             node --version
             fc-list | head -n 10 || true
           '
       - name: Compare approved baselines or collect unapproved first-time screenshots
         id: compare
-        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'compare'
+        if: inputs.mode != 'generate'
         run: |
           if find tests/vrt/baselines -maxdepth 1 -name '*.png' -print -quit 2>/dev/null | grep -q .; then
-            docker compose --profile vrt run --rm vrt
+            bash scripts/vrt/compose.sh run --rm vrt
+          elif [ "$GITHUB_EVENT_NAME" = push ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "Approved VRT baselines are required for comparison." >&2
+            exit 1
           else
             echo "No approved baseline exists. Generating unapproved screenshots to validate capture."
-            docker compose --profile vrt run --rm -e VRT_UPDATE=1 vrt
+            bash scripts/vrt/compose.sh run --rm -e VRT_UPDATE=1 vrt
             echo "candidates=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Generate unapproved candidate baselines (manual only)
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'generate'
-        run: docker compose --profile vrt run --rm -e VRT_UPDATE=1 vrt
+        run: bash scripts/vrt/compose.sh run --rm -e VRT_UPDATE=1 vrt
       - name: Upload Playwright diagnostics
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: vrt-compose-diagnostics
           path: |
@@ -65,7 +80,7 @@ jobs:
           retention-days: 7
       - name: Upload candidate baselines for review (unapproved)
         if: steps.compare.outputs.candidates == 'true' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'generate')
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: vrt-candidate-baselines-unapproved
           path: tests/vrt/baselines/

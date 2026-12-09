@@ -1,6 +1,6 @@
-import type { PlanningAction } from "./reducer";
-import { planningReducer } from "./reducer";
-import type { PlanningState } from "@/domain/planning/model";
+import type { PlanningAction } from "./reducer"
+import { planningReducer } from "./reducer"
+import type { PlanningState } from "@/domain/planning/model"
 /** Persistence is injected by the composition root: no browser storage dependency. */
 
 /**
@@ -12,9 +12,9 @@ export const dispatchAndPersist = (
   action: PlanningAction,
   persist: (state: PlanningState) => void,
 ): PlanningState => {
-  const next = planningReducer(current, action);
+  const next = planningReducer(current, action)
   if (next !== current && action.type !== "restore") {
-    persist(next);
+    persist(next)
   }
-  return next;
-};
+  return next
+}

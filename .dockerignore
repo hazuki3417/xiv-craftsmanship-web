@@ -11,3 +11,14 @@ coverage
 *.log
 *.tsbuildinfo
 devbox.lock
+# Local and CI artifacts not required for Next.js compilation.
+**/.env
+**/.env.*
+docs/
+tests/vrt/baselines/
+tests/vrt/report/
+tests/vrt/results/
+test-results/
+playwright-report/
+storybook-static/
+public/mockServiceWorker.js

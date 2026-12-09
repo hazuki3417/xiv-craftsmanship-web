@@ -1,11 +1,19 @@
 module.exports = {
-  "xiv-craftmanship-api": {
+  "xiv-craftsmanship-api": {
     input: {
-      target: "http://localhost:8080/openapi.yaml",
+      target: "./schemas/openapi.json",
     },
     output: {
-      target: "./src/openapi/xiv-craftmanship-api.ts",
-      client: "react-query",
+      mode: "single",
+      target: "./src/openapi/client.ts",
+      client: "fetch",
+      mock: false,
+      override: {
+        mutator: {
+          path: "./src/infrastructure/api/fetchClient.ts",
+          name: "apiFetch",
+        },
+      },
     },
   },
 };

@@ -2,37 +2,38 @@ name: CI / Frontend Build
 
 on:
   pull_request:
-    branches: [main]
+    branches: [develop, main]
     paths:
+      - "orval.config.js"
+      - "schemas/**"
       - "src/**"
       - "public/**"
-      - ".storybook/**"
-      - "*.json"
-      - "*.mjs"
-      - "*.js"
-      - "*.ts"
-      - ".dockerignore"
-      - ".gitignore"
-      - "devbox.json"
-      - ".github/workflows/**"
+      - "next.config.mjs"
+      - "tsconfig.json"
+      - "package.json"
+      - "package-lock.json"
+      - "**/*.ts"
+      - "**/*.tsx"
+      - ".github/workflows/frontend-build.yml"
+      - "!**/*.md"
+      - "!**/*.mdx"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: frontend-build-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      NEXT_PUBLIC_HOST_URL: http://localhost:3000
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "24"
           cache: npm
@@ -40,4 +41,4 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Next.js build
-        run: npm run build
+        run: npm run build:next

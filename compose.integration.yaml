@@ -1,0 +1,52 @@
+# Integration environment: use published images, not source builds.
+services:
+  db:
+    image: ghcr.io/hazuki3417/xiv-craftsmanship-db:${DB_TAG:-develop}
+    pull_policy: always
+    environment:
+      POSTGRES_USER: example
+      POSTGRES_PASSWORD: example
+      POSTGRES_DB: example
+    healthcheck:
+      # TCP readiness excludes the temporary Unix-socket-only seed server.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "example", "-d", "example"]
+      interval: 5s
+      timeout: 5s
+      retries: 120
+    # No persistent database state across test runs.
+
+  api:
+    image: ghcr.io/hazuki3417/xiv-craftsmanship-api:${API_TAG:-develop}
+    pull_policy: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      STAGE: development
+      PORT: "8080"
+      POSTGRE_SQL_HOST: db:5432
+      POSTGRE_SQL_USERNAME: example
+      POSTGRE_SQL_PASSWORD: example
+      POSTGRE_SQL_DB: example
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  web:
+    image: ghcr.io/hazuki3417/xiv-craftsmanship-web:${WEB_TAG:-develop}
+    pull_policy: always
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      API_URL: http://api:8080
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:${INTEGRATION_WEB_PORT:-3002}:3000"
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:3000"]
+      interval: 5s
+      timeout: 5s
+      retries: 24

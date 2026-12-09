@@ -1,60 +1,187 @@
-"use client";
+"use client"
 
-import { useState } from "react";
-import { Alert, Button, Group, Loader, SegmentedControl, Stack, Text } from "@mantine/core";
-import { CraftPlanningScreen } from "@/features/craft-planning/CraftPlanningScreen";
-import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader";
-import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell";
-import type { CraftSearch } from "@/infrastructure/api/searchCrafts";
-import styles from "./workspace.module.css";
-import { usePlanningWorkspace } from "./usePlanningWorkspace";
+import { useLayoutEffect, useRef, useState } from "react"
+import { Alert, Button, Group, Loader, Stack, Text } from "@mantine/core"
+import { CraftingScreen } from "@/features/crafting/CraftingScreen"
+import { projectCrafting } from "./craftingProjection"
+import { ProcurementScreen } from "@/features/procurement/ProcurementScreen"
+import { projectProcurement } from "./procurementProjection"
+import { CraftPlanningScreen } from "@/features/craft-planning/CraftPlanningScreen"
+import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader"
+import { ApplicationShell } from "@/features/application-shell/ApplicationShell/ApplicationShell"
+import type { CraftSearch } from "@/infrastructure/api/searchCrafts"
+import styles from "./workspace.module.css"
+import { WorkflowStepper, type WorkspaceScreen } from "./WorkflowStepper"
+import { usePlanningWorkspace } from "./usePlanningWorkspace"
 
 export function Workspace() {
-  const workspace = usePlanningWorkspace();
-  return <WorkspaceView workspace={workspace} />;
+  const workspace = usePlanningWorkspace()
+  return <WorkspaceView workspace={workspace} />
 }
 
-export function WorkspaceView({ workspace, search, initialScreen = "planning" }: { readonly workspace: ReturnType<typeof usePlanningWorkspace>; readonly search?: CraftSearch; readonly initialScreen?: "planning" | "materials" | "crafting" }) {
-  const [screen, setScreen] = useState<string>(initialScreen);
-  const { status, error } = workspace;
+export function WorkspaceView({
+  workspace,
+  search,
+  initialScreen = "planning",
+}: {
+  readonly workspace: ReturnType<typeof usePlanningWorkspace>
+  readonly search?: CraftSearch
+  readonly initialScreen?: "planning" | "materials" | "crafting"
+}) {
+  const [screen, setScreen] = useState<WorkspaceScreen>(initialScreen)
+  const { status, error } = workspace
+  const procurementViewport = useRef<HTMLDivElement>(null)
+  const procurementScroll = useRef({ list: 0, document: 0 })
+  const craftingViewport = useRef<HTMLDivElement>(null)
+  const craftingScroll = useRef({ list: 0, document: 0 })
+  const boundedQuery = "(min-height: 30em)"
+  const fitViewport = status === "ready"
+  const procurement = projectProcurement(
+    workspace.plans,
+    workspace.state.registered.length,
+  )
+  const crafting = projectCrafting(
+    workspace.plans,
+    workspace.state.registered.length,
+    workspace.recipes,
+  )
+  const changeScreen = (next: WorkspaceScreen) => {
+    if (screen === "crafting" && next !== screen) {
+      if (window.matchMedia(boundedQuery).matches) {
+        craftingScroll.current.list = craftingViewport.current?.scrollTop ?? 0
+      } else {
+        craftingScroll.current.document = window.scrollY
+      }
+    }
+    if (screen === "materials" && next !== screen) {
+      if (window.matchMedia(boundedQuery).matches) {
+        procurementScroll.current.list =
+          procurementViewport.current?.scrollTop ?? 0
+      } else {
+        procurementScroll.current.document = window.scrollY
+      }
+    }
+    setScreen(next)
+  }
+  useLayoutEffect(() => {
+    if (status !== "ready") return
+    if (screen === "crafting") {
+      if (window.matchMedia(boundedQuery).matches) {
+        craftingViewport.current?.scrollTo({ top: craftingScroll.current.list })
+      } else {
+        window.scrollTo({ top: craftingScroll.current.document })
+      }
+      return
+    }
+    if (screen !== "materials") return
+    if (window.matchMedia(boundedQuery).matches) {
+      procurementViewport.current?.scrollTo({
+        top: procurementScroll.current.list,
+      })
+    } else {
+      window.scrollTo({ top: procurementScroll.current.document })
+    }
+  }, [screen, status])
+  const showError =
+    error && (screen === "planning" || error !== workspace.calculationError)
   return (
-    <ApplicationShell header={<ApplicationHeader />} fitViewport={status === "ready" && screen === "planning"}>
-      <Stack gap="xl" className={status === "ready" && screen === "planning" ? styles.planning : undefined}>
+    <ApplicationShell header={<ApplicationHeader />} fitViewport={fitViewport}>
+      <Stack gap="sm" className={fitViewport ? styles.workspace : undefined}>
         {status === "restoring" && (
-          <Group role="status"><Loader size="sm" /><Text>製作計画を復元しています…</Text></Group>
+          <Group role="status">
+            <Loader size="sm" />
+            <Text>製作計画を復元しています…</Text>
+          </Group>
         )}
         {status === "blocked" && (
           <Alert color="red" title="製作計画の復元を停止しました">
             <Stack align="flex-start">
               <Text>{error}</Text>
               <Text>保存済みデータは削除・上書きしていません。</Text>
-              <Button variant="light" color="red" onClick={workspace.retryRestore}>復元を再試行</Button>
+              <Button
+                variant="light"
+                color="red"
+                onClick={workspace.retryRestore}
+              >
+                復元を再試行
+              </Button>
             </Stack>
           </Alert>
         )}
         {status === "ready" && (
           <>
-            <Group>
-              <SegmentedControl
-                value={screen}
-                onChange={setScreen}
-                data={[
-                  { value: "planning", label: "計画" },
-                  { value: "materials", label: "調達" },
-                  { value: "crafting", label: "製作" },
-                ]}
-                aria-label="画面を選択"
-              />
-            </Group>
-            {error && (
-              <Alert color="red" title="処理を完了できませんでした" role="alert">{error}</Alert>
+            <WorkflowStepper screen={screen} onChange={changeScreen} />
+            {showError && (
+              <Alert
+                color="red"
+                title="処理を完了できませんでした"
+                role="alert"
+              >
+                {error}
+              </Alert>
             )}
-            <div hidden={screen !== "planning"} className={styles.planningContent}>
-              <CraftPlanningScreen workspace={workspace} visible={screen === "planning"} search={search} />
-            </div>
+            <section
+              aria-label="計画画面"
+              hidden={screen !== "planning"}
+              className={styles.screenContent}
+            >
+              <CraftPlanningScreen
+                workspace={workspace}
+                visible={screen === "planning"}
+                search={search}
+              />
+            </section>
+            <section
+              aria-label="調達画面"
+              hidden={screen !== "materials"}
+              className={styles.screenContent}
+            >
+              <ProcurementScreen
+                materials={procurement.materials}
+                acquiredItemIds={workspace.state.acquiredItemIds}
+                hasRegisteredProducts={workspace.state.registered.length > 0}
+                resetNotice={workspace.procurementResetNotice}
+                error={procurement.error}
+                viewportRef={procurementViewport}
+                onToggle={(itemId) => {
+                  if (!procurement.error)
+                    workspace.dispatch({
+                      type: "toggleAcquired",
+                      itemId,
+                      availableItemIds: procurement.materials.map(
+                        (row) => row.itemId,
+                      ),
+                    })
+                }}
+              />
+            </section>
+            <section
+              aria-label="製作画面"
+              hidden={screen !== "crafting"}
+              className={styles.screenContent}
+            >
+              <CraftingScreen
+                rows={crafting.rows}
+                completedRecipeIds={workspace.state.completedRecipeIds}
+                hasRegisteredProducts={workspace.state.registered.length > 0}
+                resetNotice={workspace.craftingResetNotice}
+                error={crafting.error}
+                viewportRef={craftingViewport}
+                onToggle={(recipeId) => {
+                  if (!crafting.error)
+                    workspace.dispatch({
+                      type: "toggleCompleted",
+                      recipeId,
+                      availableRecipeIds: crafting.rows.map(
+                        (row) => row.recipeId,
+                      ),
+                    })
+                }}
+              />
+            </section>
           </>
         )}
       </Stack>
     </ApplicationShell>
-  );
+  )
 }

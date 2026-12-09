@@ -1,0 +1,28 @@
+name: CI / Quality Gate
+
+on:
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - '.github/workflows/quality-gate.yml'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-lint:
+    uses: ./.github/workflows/frontend-lint.yml
+  frontend-typecheck:
+    uses: ./.github/workflows/frontend-typecheck.yml
+  frontend-unit-test:
+    uses: ./.github/workflows/frontend-unit-test.yml
+  frontend-build:
+    uses: ./.github/workflows/frontend-build.yml
+  frontend-docker-build:
+    uses: ./.github/workflows/frontend-docker-build.yml
+  storybook-interaction:
+    uses: ./.github/workflows/storybook-interaction.yml
+  storybook-vrt:
+    uses: ./.github/workflows/storybook-vrt.yml

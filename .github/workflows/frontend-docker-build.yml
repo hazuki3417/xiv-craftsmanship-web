@@ -2,14 +2,22 @@ name: CI / Frontend Docker Build
 
 on:
   pull_request:
-    branches: [main]
+    branches: [develop, main]
     paths:
+      - "orval.config.js"
+      - "schemas/**"
       - "docker/**"
+      - "src/**"
+      - "public/**"
       - ".dockerignore"
       - "package.json"
       - "package-lock.json"
       - "next.config.mjs"
+      - "tsconfig.json"
       - ".github/workflows/frontend-docker-build.yml"
+      - "!**/*.md"
+      - "!**/*.mdx"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -24,12 +32,51 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Build production Docker image
         run: |
           docker build \
-            -f docker/develop/xiv-craftsmanship-web/Dockerfile \
-            --build-arg NEXT_PUBLIC_API_URL=http://localhost:8080 \
-            --build-arg NEXT_PUBLIC_HOST_URL=http://localhost:3000 \
+            -f docker/xiv-craftsmanship-web/Dockerfile \
             -t xiv-craftsmanship-web:ci \
             .
+      - name: Verify standalone runtime image
+        run: |
+          set -euo pipefail
+          image=xiv-craftsmanship-web:ci
+          docker image inspect "$image" --format 'Image size (bytes): {{.Size}}'
+          test "$(docker image inspect "$image" --format '{{.Config.User}}')" = node
+          docker run --rm --entrypoint sh "$image" -ec 'test "$(id -u)" != 0; test -f /app/server.js; test -d /app/.next/static; test -w /app/.next/cache; test ! -e /app/.env; test ! -e /app/src; test ! -e /app/public/mockServiceWorker.js'
+          docker network create web-runtime-ci
+          trap 'docker rm -f web-runtime-ci-app web-runtime-ci-api >/dev/null 2>&1 || true; docker network rm web-runtime-ci >/dev/null 2>&1 || true' EXIT
+          docker run -d --name web-runtime-ci-api --network web-runtime-ci --entrypoint node "$image" -e 'require("node:http").createServer((req,res)=>{res.setHeader("Content-Type","application/json");res.end(JSON.stringify({path:req.url}));}).listen(8080,"0.0.0.0")'
+          docker run -d --name web-runtime-ci-app --network web-runtime-ci -p 127.0.0.1:3000:3000 -e API_URL=http://web-runtime-ci-api:8080 "$image"
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/ -o "$RUNNER_TEMP/web-home.html"; then break; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' web-runtime-ci-app)" != true ]; then docker logs web-runtime-ci-app; exit 1; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3000/ -o "$RUNNER_TEMP/web-home.html"
+          docker exec web-runtime-ci-app wget --quiet --spider http://127.0.0.1:3000
+          python3 - "$RUNNER_TEMP/web-home.html" <<'PY'
+          import sys, urllib.request
+          from html.parser import HTMLParser
+          class Assets(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.paths = set()
+              def handle_starttag(self, tag, attrs):
+                  for key, value in attrs:
+                      if key in ("href", "src") and value and value.startswith("/_next/static/"):
+                          self.paths.add(value)
+          parser = Assets()
+          with open(sys.argv[1], encoding="utf-8") as html:
+              parser.feed(html.read())
+          assert parser.paths, "No Next.js static assets referenced"
+          for path in sorted(parser.paths):
+              with urllib.request.urlopen("http://127.0.0.1:3000" + path, timeout=10) as res:
+                  assert res.status == 200, path
+          PY
+          curl -fsS 'http://127.0.0.1:3000/api/craft?name=ci' | python3 -c 'import json,sys; assert json.load(sys.stdin)["path"] == "/craft?name=ci"'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' 'http://127.0.0.1:3000/api/craft?name=')" = 400
+      - name: Verify runtime architecture
+        run: test "$(docker image inspect xiv-craftsmanship-web:ci --format '{{.Os}}/{{.Architecture}}')" = linux/amd64

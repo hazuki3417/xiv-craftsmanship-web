@@ -1,0 +1,13 @@
+/* Shared vertical scroll geometry: 12px track + 4px breathing room. */
+.area {
+  --app-scrollbar-size: 0.75rem;
+  --app-scrollbar-gap: 0.25rem;
+  --app-scrollbar-gutter: calc(var(--app-scrollbar-size) + var(--app-scrollbar-gap));
+}
+.area.dropdown {
+  --app-scrollbar-gap: 0px;
+}
+.viewport {
+  padding-inline-end: var(--app-scrollbar-gutter);
+  box-sizing: border-box;
+}
