@@ -48,4 +48,4 @@ export const sampleRecipe = {
       recipes: [],
     },
   ],
-} as const;
+} as const
