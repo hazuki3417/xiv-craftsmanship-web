@@ -71,9 +71,9 @@ jobs:
         id: source
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Verify Compose configuration
-        run: docker compose --profile vrt config --quiet
+        run: bash scripts/vrt/compose.sh config --quiet
       - name: Generate candidate screenshots
-        run: docker compose --profile vrt run --rm -e VRT_UPDATE=1 vrt
+        run: bash scripts/vrt/compose.sh run --rm -e VRT_UPDATE=1 vrt
       - name: Upload candidate images for inspection
         if: success()
         uses: actions/upload-artifact@v7
