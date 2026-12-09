@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import ts from "typescript"
+import { parseSync } from "oxc-parser"
 import { describe, expect, it } from "vitest"
 
 function stories(dir: string): string[] {
@@ -20,32 +20,31 @@ describe("Storybook test contracts", () => {
     const files = stories(join(process.cwd(), "src"))
     expect(files.length).toBeGreaterThan(0)
     for (const path of files) {
-      const source = ts.createSourceFile(
-        path,
-        readFileSync(path, "utf8"),
-        ts.ScriptTarget.Latest,
-        true,
-      )
-      for (const statement of source.statements) {
+      const source = readFileSync(path, "utf8")
+      const parsed = parseSync(path, source)
+      expect(parsed.errors, path).toEqual([])
+      for (const statement of parsed.program.body) {
         if (
-          !ts.isVariableStatement(statement) ||
-          !statement.modifiers?.some(
-            (m) => m.kind === ts.SyntaxKind.ExportKeyword,
-          )
+          statement.type !== "ExportNamedDeclaration" ||
+          statement.declaration?.type !== "VariableDeclaration"
         )
           continue
-        for (const declaration of statement.declarationList.declarations) {
-          const value = declaration.initializer
-          if (!value || !ts.isObjectLiteralExpression(value)) continue
-          const props = value.properties.filter(ts.isPropertyAssignment)
-          const tags = props.find(
-            (p) => p.name.getText(source) === "tags",
-          )?.initializer
+        for (const declaration of statement.declaration.declarations) {
+          const value = declaration.init
+          if (value?.type !== "ObjectExpression") continue
+          const props = value.properties.filter((p) => p.type === "Property")
+          const propertyName = (p: (typeof props)[number]) =>
+            !p.computed && p.key.type === "Identifier" ? p.key.name : undefined
+          const tags = props.find((p) => propertyName(p) === "tags")?.value
           const names =
-            tags && ts.isArrayLiteralExpression(tags)
-              ? tags.elements.filter(ts.isStringLiteral).map((tag) => tag.text)
+            tags?.type === "ArrayExpression"
+              ? tags.elements.flatMap((tag) =>
+                  tag?.type === "Literal" && typeof tag.value === "string"
+                    ? [tag.value]
+                    : [],
+                )
               : []
-          const play = props.some((p) => p.name.getText(source) === "play")
+          const play = props.some((p) => propertyName(p) === "play")
           const visual = names.includes("vrt")
           const interaction = names.includes("interaction")
           if (
@@ -53,7 +52,7 @@ describe("Storybook test contracts", () => {
             (visual && (play || !names.includes("visual"))) ||
             (interaction && !play)
           ) {
-            errors.push(path + ": " + declaration.name.getText(source))
+            errors.push(path + ": " + source.slice(declaration.id.start, declaration.id.end))
           }
         }
       }

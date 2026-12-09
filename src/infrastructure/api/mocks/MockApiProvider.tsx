@@ -5,8 +5,8 @@ import { isMockApiEnabled } from "../mockMode"
 
 let startup: Promise<unknown> | undefined
 function startMockApi() {
-  startup ??= import("./browser").then(({ worker }) =>
-    worker.start({ onUnhandledRequest: "bypass" }),
+  startup ??= import("#mock-worker").then(({ worker }) =>
+    worker.start({ onUnhandledFrame: "bypass" }),
   )
   return startup
 }

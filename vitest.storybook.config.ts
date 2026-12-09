@@ -20,6 +20,5 @@ export default defineConfig({
         browser: "chromium" as const, name: `chromium-${name}`, viewport: { width, height },
       })),
     },
-    setupFiles: [".storybook/vitest.setup.ts"],
   },
 });

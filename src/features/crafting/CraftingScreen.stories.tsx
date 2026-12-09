@@ -361,7 +361,7 @@ export const JobAndRoleFiltersInteraction: Story = {
     const canvas = within(canvasElement)
     const body = within(canvasElement.ownerDocument.body)
     const table = within(canvas.getByRole("table", { name: "製作対象一覧" }))
-    const jobs = canvas.getByRole("textbox", { name: "ジョブの絞り込み" })
+    const jobs = canvas.getByRole("combobox", { name: "ジョブの絞り込み" })
     for (const job of ["木工師", "鍛冶師"]) {
       // MultiSelect may keep its dropdown open after selecting an option.
       if (!body.queryByRole("option", { name: job }))
@@ -398,7 +398,7 @@ export const EmptyPlanInteraction: Story = {
       canvas.getByRole("textbox", { name: "製作対象検索" }),
     ).toBeDisabled()
     await expect(
-      canvas.getByRole("textbox", { name: "ジョブの絞り込み" }),
+      canvas.getByRole("combobox", { name: "ジョブの絞り込み" }),
     ).toBeDisabled()
     for (const button of table.getAllByRole("button"))
       await expect(button).toBeDisabled()

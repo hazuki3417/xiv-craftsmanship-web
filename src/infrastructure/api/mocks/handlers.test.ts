@@ -5,7 +5,7 @@ import { createHandlers } from "./handlers"
 
 const baseUrl = "http://localhost:3001"
 const server = setupServer(...createHandlers(baseUrl))
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }))
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }))
 afterAll(() => server.close())
 
 describe("MSW mock HTTP boundary", () => {
