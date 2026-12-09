@@ -42,7 +42,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Verify Docker Compose
         run: docker compose --profile vrt config --quiet
       - name: Inspect VRT runtime
@@ -70,7 +70,7 @@ jobs:
         run: docker compose --profile vrt run --rm -e VRT_UPDATE=1 vrt
       - name: Upload Playwright diagnostics
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: vrt-compose-diagnostics
           path: |
@@ -80,7 +80,7 @@ jobs:
           retention-days: 7
       - name: Upload candidate baselines for review (unapproved)
         if: steps.compare.outputs.candidates == 'true' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'generate')
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: vrt-candidate-baselines-unapproved
           path: tests/vrt/baselines/
