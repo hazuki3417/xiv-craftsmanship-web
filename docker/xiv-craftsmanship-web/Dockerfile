@@ -1,41 +1,34 @@
-################################################################################
-# build stage
-################################################################################
 FROM node:24-alpine AS builder
 
 WORKDIR /app
 
-# ルートのlockfileを利用して再現可能な依存関係をインストール
 COPY package.json package-lock.json ./
 RUN npm ci
 
-# Next.jsアプリケーションをルートからコピーしてビルド
 COPY . .
-RUN npm run build:next
+# public may be absent in a clean checkout.
+RUN mkdir -p public && NEXT_OUTPUT_STANDALONE=1 npm run build:next
 
-################################################################################
-# final stage
-################################################################################
 FROM node:24-alpine AS runner
 
-# NOTE: NODE_ENVは常にproductionに設定する
-ENV NODE_ENV=production
-# 環境変数を設定
-ENV API_URL=
+ENV NODE_ENV=production \
+    HOSTNAME=0.0.0.0 \
+    PORT=3000 \
+    API_URL=
 
-# 作業ディレクトリを設定
 WORKDIR /app
 
-# 必要なファイルだけをコピー
-COPY --from=builder /app/package.json /app/package-lock.json ./
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/next.config.mjs ./next.config.mjs
+COPY --from=builder --chown=node:node /app/.next/standalone ./
+COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
 
-# 依存関係をインストール (productionモード)
-RUN npm ci --omit=dev
+RUN mkdir -p .next/cache && chown node:node .next/cache
 
-# アプリケーションを起動
-CMD ["npm", "run", "start:next"]
+USER node
+
+EXPOSE 3000
+
+CMD ["node", "server.js"]
 
 HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
-  CMD wget --quiet --spider http://localhost:3000 || exit 1
+  CMD wget --quiet --spider http://127.0.0.1:3000 || exit 1

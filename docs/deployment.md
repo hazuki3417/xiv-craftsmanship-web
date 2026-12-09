@@ -20,6 +20,8 @@ npm run build:next
 docker build -f docker/xiv-craftsmanship-web/Dockerfile -t xiv-craftsmanship-web .
 ```
 
+Dockerビルドでは NEXT_OUTPUT_STANDALONE=1 をビルド時だけ設定し、Next.jsのstandalone成果物、static、publicを実行ステージにコピーします。通常のローカルビルドと npm run start:next は従来どおりです。実行ステージはNode.jsのnodeユーザーで server.js を起動し、依存関係の再インストールは行いません。API_URLとPORTは起動時に指定します。CI Runnerと本番EC2はlinux/amd64を前提とし、マルチアーキテクチャビルドは採用しません。
+
 ## デプロイメント手順
 
 コンテナイメージの公開先はGHCRに統一します。イメージ公開はサービスへのデプロイ完了を意味しません。実行環境、ネットワーク、シークレット、公開経路、ロールバックの確定および公開先でのSmoke Testは今後のデプロイ工程で扱います。
