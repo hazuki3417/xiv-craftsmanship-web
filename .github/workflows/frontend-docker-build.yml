@@ -17,6 +17,7 @@ on:
       - ".github/workflows/frontend-docker-build.yml"
       - "!**/*.md"
       - "!**/*.mdx"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -77,7 +78,5 @@ jobs:
           PY
           curl -fsS 'http://127.0.0.1:3000/api/craft?name=ci' | python3 -c 'import json,sys; assert json.load(sys.stdin)["path"] == "/craft?name=ci"'
           test "$(curl -sS -o /dev/null -w '%{http_code}' 'http://127.0.0.1:3000/api/craft?name=')" = 400
-      - name: Record base image digest
-        run: |
-          docker pull node:24-alpine
-          docker image inspect node:24-alpine --format '{{json .RepoDigests}}'
+      - name: Verify runtime architecture
+        run: test "$(docker image inspect xiv-craftsmanship-web:ci --format '{{.Os}}/{{.Architecture}}')" = linux/amd64

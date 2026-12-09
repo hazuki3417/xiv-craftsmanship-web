@@ -68,8 +68,12 @@ jobs:
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
 
+  frontend-docker-build:
+    if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    uses: ./.github/workflows/frontend-docker-build.yml
+
   image:
-    needs: [frontend-lint, frontend-typecheck, frontend-unit-test, frontend-build, storybook-interaction, storybook-vrt]
+    needs: [frontend-lint, frontend-typecheck, frontend-unit-test, frontend-build, storybook-interaction, storybook-vrt, frontend-docker-build]
     if: github.event_name != 'pull_request' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 30
