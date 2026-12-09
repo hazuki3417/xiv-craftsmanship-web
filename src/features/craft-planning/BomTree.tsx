@@ -90,7 +90,7 @@ function MaterialTree({ recipe, plan, onRecipeChange, initiallyCollapsedPaths, i
     [values, initiallyCollapsedPaths],
   );
   const tree = useTree({ initialExpandedState });
-  const { setExpandedState } = tree;
+  const { expandedState, setExpandedState } = tree;
   const appliedSignature = useRef(signature);
   // The controller setter may change identity on every render. Only reconcile when
   // the actual expandable paths change, not when a node is toggled or quantity changes.
@@ -98,8 +98,8 @@ function MaterialTree({ recipe, plan, onRecipeChange, initiallyCollapsedPaths, i
     if (appliedSignature.current === signature) return;
     appliedSignature.current = signature;
     const paths = JSON.parse(signature) as string[];
-    setExpandedState(previous => Object.fromEntries(paths.map(value => [value, previous[value] ?? true])));
-  }, [signature, setExpandedState]);
+    setExpandedState(Object.fromEntries(paths.map(value => [value, expandedState[value] ?? true])));
+  }, [signature, expandedState, setExpandedState]);
 
   const renderNode = ({ node, expanded, hasChildren, elementProps }: RenderTreeNodePayload) => {
     const material = node as BomNode;
