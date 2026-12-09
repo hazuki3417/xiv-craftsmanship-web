@@ -2,6 +2,13 @@
   "name": "app",
   "version": "0.1.0",
   "private": true,
+  "imports": {
+    "#mock-worker": {
+      "types": "./src/infrastructure/api/mocks/browser.ts",
+      "browser": "./src/infrastructure/api/mocks/browser.ts",
+      "default": "./src/infrastructure/api/mocks/browser.server.ts"
+    }
+  },
   "scripts": {
     "dev:next": "next dev",
     "dev:mock": "node scripts/dev-mock.mjs",
