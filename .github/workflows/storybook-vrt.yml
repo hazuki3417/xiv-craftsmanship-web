@@ -53,7 +53,7 @@ jobs:
           '
       - name: Compare approved baselines or collect unapproved first-time screenshots
         id: compare
-        if: github.event_name != 'workflow_dispatch' || inputs.mode == 'compare'
+        if: inputs.mode != 'generate'
         run: |
           if find tests/vrt/baselines -maxdepth 1 -name '*.png' -print -quit 2>/dev/null | grep -q .; then
             bash scripts/vrt/compose.sh run --rm vrt
