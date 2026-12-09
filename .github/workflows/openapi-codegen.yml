@@ -62,7 +62,7 @@ jobs:
           candidate="chore/openapi-codegen-$hash"
           echo "target=$target" >> "$GITHUB_OUTPUT"
           echo "candidate=$candidate" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: refs/heads/${{ steps.request.outputs.target }}
           persist-credentials: false
@@ -70,7 +70,7 @@ jobs:
       - name: Capture source commit
         id: source
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "24"
           cache: npm
@@ -82,7 +82,7 @@ jobs:
           rm -rf src/openapi
           npm run codegen:openapi
       - name: Upload generated client
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: openapi-generated-client
           path: src/openapi/
@@ -97,7 +97,7 @@ jobs:
       pull-requests: write
       issues: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: refs/heads/${{ needs.generate.outputs.target }}
           persist-credentials: false
@@ -113,7 +113,7 @@ jobs:
       - name: Remove previous generated files
         run: rm -rf src/openapi
       - name: Download generated client
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: openapi-generated-client
           path: src/openapi/
