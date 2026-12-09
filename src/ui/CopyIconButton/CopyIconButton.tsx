@@ -1,16 +1,20 @@
-"use client";
+"use client"
 
-import { ActionIcon, CopyButton } from "@mantine/core";
-import { IconCheck, IconCopy } from "@tabler/icons-react";
+import { ActionIcon, CopyButton } from "@mantine/core"
+import { IconCheck, IconCopy } from "@tabler/icons-react"
 
 interface CopyIconButtonProps {
-  readonly value: string;
-  readonly label: string;
-  readonly disabled?: boolean;
+  readonly value: string
+  readonly label: string
+  readonly disabled?: boolean
 }
 
 /** Copies a value without changing the surrounding layout. */
-export function CopyIconButton({ value, label, disabled }: CopyIconButtonProps) {
+export function CopyIconButton({
+  value,
+  label,
+  disabled,
+}: CopyIconButtonProps) {
   return (
     <CopyButton value={value} timeout={2000}>
       {({ copied, copy }) => (
@@ -24,9 +28,13 @@ export function CopyIconButton({ value, label, disabled }: CopyIconButtonProps) 
           aria-label={copied ? `${label}（コピー済み）` : label}
           onClick={copy}
         >
-          {copied ? <IconCheck size={14} aria-hidden="true" /> : <IconCopy size={14} aria-hidden="true" />}
+          {copied ? (
+            <IconCheck size={14} aria-hidden="true" />
+          ) : (
+            <IconCopy size={14} aria-hidden="true" />
+          )}
         </ActionIcon>
       )}
     </CopyButton>
-  );
+  )
 }

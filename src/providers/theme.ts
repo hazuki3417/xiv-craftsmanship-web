@@ -1,4 +1,4 @@
-"use client";
+"use client"
 
 import {
   ActionIcon,
@@ -16,10 +16,10 @@ import {
   Text,
   TextInput,
   Tree,
-} from "@mantine/core";
+} from "@mantine/core"
 
 // Interactive item backgrounds share the same radius, including active NavLinks.
-const itemRadius = { borderRadius: "var(--mantine-radius-default)" };
+const itemRadius = { borderRadius: "var(--mantine-radius-default)" }
 
 export const theme = createTheme({
   components: {
@@ -38,4 +38,4 @@ export const theme = createTheme({
     TextInput: TextInput.extend({ defaultProps: { size: "xs" } }),
     Tree: Tree.extend({ styles: { label: itemRadius } }),
   },
-});
+})
