@@ -63,7 +63,7 @@ jobs:
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
-          file: docker/develop/xiv-craftsmanship-web/Dockerfile
+          file: docker/xiv-craftsmanship-web/Dockerfile
           push: false
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
@@ -92,7 +92,7 @@ jobs:
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
-          file: docker/develop/xiv-craftsmanship-web/Dockerfile
+          file: docker/xiv-craftsmanship-web/Dockerfile
           push: true
           tags: ghcr.io/${{ github.repository_owner }}/xiv-craftsmanship-web:${{ github.sha }}
           labels: |
