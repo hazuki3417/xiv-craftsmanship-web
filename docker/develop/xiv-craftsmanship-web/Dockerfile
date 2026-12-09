@@ -1,7 +1,7 @@
 ################################################################################
 # build stage
 ################################################################################
-FROM node:24-alpine AS builder
+FROM node:26-alpine AS builder
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ RUN npm run build:next
 ################################################################################
 # final stage
 ################################################################################
-FROM node:24-alpine AS runner
+FROM node:26-alpine AS runner
 
 # NOTE: NODE_ENVは常にproductionに設定する
 ENV NODE_ENV=production
