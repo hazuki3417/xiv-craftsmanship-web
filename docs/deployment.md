@@ -20,7 +20,7 @@ npm run build:next
 docker build -f docker/xiv-craftsmanship-web/Dockerfile -t xiv-craftsmanship-web .
 ```
 
-Dockerビルドでは NEXT_OUTPUT_STANDALONE=1 をビルド時だけ設定し、Next.jsのstandalone成果物、static、publicを実行ステージにコピーします。通常のローカルビルドと npm run start:next は従来どおりです。実行ステージはNode.jsのnodeユーザーで server.js を起動し、依存関係の再インストールは行いません。API_URLとPORTは起動時に指定します。CI Runnerと本番EC2はlinux/amd64を前提とし、マルチアーキテクチャビルドは採用しません。
+Dockerビルドでは NEXT_OUTPUT_STANDALONE=1 をビルド時だけ設定し、Next.jsのstandalone成果物、static、publicを実行ステージにコピーします。通常のローカルビルドと npm run start:next は従来どおりです。実行ステージはNode.jsのnodeユーザーで server.js を起動し、依存関係の再インストールは行いません。API_URLとPORTは起動時に指定します。CI Runnerと本番EC2はlinux/amd64を前提とし、マルチアーキテクチャビルドは採用しません。ベースイメージは検証済みDigestで固定し、Dependabot等のPRと既存CIで更新を検証します。
 
 ## デプロイメント手順
 
@@ -49,4 +49,4 @@ GitHub ActionsはGHCRへのイメージ公開を担当します。本番デプ�
 
 ## GHCRイメージ公開
 
-`main` のpushと `develop` / `main` からの手動実行では、Lint・型・単体・Build・Storybook Interaction/VRTの成功後にGHCRへ公開する。PRではビルド検証のみ。開発用イメージの公開・3層Smoke/E2Eは手動実行のみとし、変更した層のイメージ公開が完了してから結合テストを実行する。通常のAPIアクセスは同一オリジンのNext.jsプロキシを経由するため、公開イメージのビルド時に接続先を埋め込まず、実行時の `API_URL` で設定する。SHAタグと `develop`（最後に公開した開発用イメージ）/ `latest` の別名を用意し、結合テストはタグを直接指定する（既定develop、必要時はSHAタグなど）。タグは更新され得るため、実際に起動したImage ID / RepoDigestsをSmoke Testで記録する。digestへの事前解決・固定は通常の結合テストでは行わない。パッケージ可視性・参照権限はGHCR側で管理する。GHCRへの公開とサービス提供環境へのデプロイは別の責務とする。
+`main` のpushと `develop` / `main` からの手動実行では、Lint・型・単体・Build・Storybook Interaction/VRT・Frontend Docker Buildの成功後にGHCRへ公開する。PRではビルド検証のみ。開発用イメージの公開・3層Smoke/E2Eは手動実行のみとし、変更した層のイメージ公開が完了してから結合テストを実行する。通常のAPIアクセスは同一オリジンのNext.jsプロキシを経由するため、公開イメージのビルド時に接続先を埋め込まず、実行時の `API_URL` で設定する。SHAタグと `develop`（最後に公開した開発用イメージ）/ `latest` の別名を用意し、結合テストはタグを直接指定する（既定develop、必要時はSHAタグなど）。タグは更新され得るため、実際に起動したImage ID / RepoDigestsをSmoke Testで記録する。digestへの事前解決・固定は通常の結合テストでは行わない。パッケージ可視性・参照権限はGHCR側で管理する。GHCRへの公開とサービス提供環境へのデプロイは別の責務とする。

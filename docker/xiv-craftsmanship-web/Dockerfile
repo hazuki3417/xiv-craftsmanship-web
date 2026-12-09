@@ -1,4 +1,4 @@
-FROM node:24-alpine AS builder
+FROM node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 AS builder
 
 WORKDIR /app
 
@@ -9,7 +9,7 @@ COPY . .
 # public may be absent in a clean checkout.
 RUN mkdir -p public && NEXT_OUTPUT_STANDALONE=1 npm run build:next
 
-FROM node:24-alpine AS runner
+FROM node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 AS runner
 
 ENV NODE_ENV=production \
     HOSTNAME=0.0.0.0 \
