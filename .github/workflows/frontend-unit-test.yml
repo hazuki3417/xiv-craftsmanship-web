@@ -1,19 +1,6 @@
 name: CI / Frontend Unit Tests
 
 on:
-  pull_request:
-    branches: [develop, main]
-    paths:
-      - "orval.config.js"
-      - "schemas/**"
-      - "src/**"
-      - "vitest.config.ts"
-      - "tsconfig.json"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/frontend-unit-test.yml"
-      - "!**/*.md"
-      - "!**/*.mdx"
   workflow_call:
   workflow_dispatch:
 

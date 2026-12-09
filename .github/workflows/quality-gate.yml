@@ -1,0 +1,111 @@
+name: Quality Gate
+
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      frontend-lint: ${{ steps.detect.outputs.frontend-lint }}
+      frontend-typecheck: ${{ steps.detect.outputs.frontend-typecheck }}
+      frontend-unit-test: ${{ steps.detect.outputs.frontend-unit-test }}
+      frontend-build: ${{ steps.detect.outputs.frontend-build }}
+      frontend-docker-build: ${{ steps.detect.outputs.frontend-docker-build }}
+      storybook-interaction: ${{ steps.detect.outputs.storybook-interaction }}
+      storybook-vrt: ${{ steps.detect.outputs.storybook-vrt }}
+      ghcr-pr-build: ${{ steps.detect.outputs.ghcr-pr-build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect required checks
+        id: detect
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          event = os.environ["EVENT"]
+          paths = [] if event != "pull_request" else subprocess.check_output(
+              ["git", "diff", "--name-only", "--no-renames", "-z", os.environ["BASE"] + "..." + os.environ["HEAD"], "--"]
+          ).decode("utf-8", "surrogateescape").split("\0")
+          checks = json.loads("{\"frontend-lint\":[\"src/**/*.ts\",\"src/**/*.tsx\",\"biome.json\",\"package.json\",\"package-lock.json\",\".github/workflows/frontend-lint.yml\",\"!**/*.md\",\"!**/*.mdx\"],\"frontend-typecheck\":[\"**/*.ts\",\"**/*.tsx\",\"**/*.js\",\"**/*.mjs\",\"**/*.jsx\",\"**/*.mts\",\"schemas/**\",\"tsconfig.json\",\"package.json\",\"package-lock.json\",\".github/workflows/frontend-typecheck.yml\",\"!**/*.md\",\"!**/*.mdx\"],\"frontend-unit-test\":[\"orval.config.js\",\"schemas/**\",\"src/**\",\"vitest.config.ts\",\"tsconfig.json\",\"package.json\",\"package-lock.json\",\".github/workflows/frontend-unit-test.yml\",\"!**/*.md\",\"!**/*.mdx\"],\"frontend-build\":[\"orval.config.js\",\"schemas/**\",\"src/**\",\"public/**\",\"next.config.mjs\",\"tsconfig.json\",\"package.json\",\"package-lock.json\",\"**/*.ts\",\"**/*.tsx\",\".github/workflows/frontend-build.yml\",\"!**/*.md\",\"!**/*.mdx\"],\"frontend-docker-build\":[\"orval.config.js\",\"schemas/**\",\"docker/**\",\"src/**\",\"public/**\",\".dockerignore\",\"package.json\",\"package-lock.json\",\"next.config.mjs\",\"tsconfig.json\",\".github/workflows/frontend-docker-build.yml\",\"!**/*.md\",\"!**/*.mdx\"],\"storybook-interaction\":[\"orval.config.js\",\"schemas/**\",\"src/**\",\"public/**\",\".storybook/**\",\"vitest.storybook.config.ts\",\"tsconfig.json\",\"next.config.mjs\",\"package.json\",\"package-lock.json\",\"!src/**/*.test.ts\",\"!src/**/*.test.tsx\",\".github/workflows/storybook-interaction.yml\",\"!**/*.md\",\"!**/*.mdx\"],\"storybook-vrt\":[\"orval.config.js\",\"schemas/**\",\"src/**\",\"public/**\",\".storybook/**\",\"tests/vrt/**\",\"scripts/vrt/**\",\"playwright.vrt.config.ts\",\"compose.yaml\",\"tsconfig.json\",\"next.config.mjs\",\"package.json\",\"package-lock.json\",\"!src/**/*.test.ts\",\"!src/**/*.test.tsx\",\".github/workflows/storybook-vrt.yml\",\"!**/*.md\",\"!**/*.mdx\"],\"ghcr-pr-build\":[\"orval.config.js\",\"schemas/**\",\"docker/**\",\".dockerignore\",\"src/**\",\"public/**\",\"package.json\",\"package-lock.json\",\"next.config.mjs\",\"tsconfig.json\",\".github/workflows/deploy-to-ghcr.yml\",\".github/workflows/ghcr-pr-build.yml\",\"!**/*.md\",\"!**/*.mdx\"]}")
+          def matches(path, pattern):
+              regex = "".join({"**/": "(?:.*/)?", "**": ".*", "*": "[^/]*"}.get(token, re.escape(token)) for token in re.findall(r"\*\*/|\*\*|\*|.", pattern))
+              return re.fullmatch(regex, path) is not None
+          def selected(path, patterns):
+              value = False
+              for pattern in patterns:
+                  if matches(path, pattern.lstrip("!")):
+                      value = not pattern.startswith("!")
+              return value
+          all_checks = event != "pull_request" or ".github/workflows/quality-gate.yml" in paths
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              for name, patterns in checks.items():
+                  print(f"{name}={str(all_checks or any(selected(p, patterns) for p in paths)).lower()}", file=out)
+          PY
+  frontend-lint:
+    needs: changes
+    if: needs.changes.outputs.frontend-lint == 'true'
+    uses: ./.github/workflows/frontend-lint.yml
+  frontend-typecheck:
+    needs: changes
+    if: needs.changes.outputs.frontend-typecheck == 'true'
+    uses: ./.github/workflows/frontend-typecheck.yml
+  frontend-unit-test:
+    needs: changes
+    if: needs.changes.outputs.frontend-unit-test == 'true'
+    uses: ./.github/workflows/frontend-unit-test.yml
+  frontend-build:
+    needs: changes
+    if: needs.changes.outputs.frontend-build == 'true'
+    uses: ./.github/workflows/frontend-build.yml
+  frontend-docker-build:
+    needs: changes
+    if: needs.changes.outputs.frontend-docker-build == 'true'
+    uses: ./.github/workflows/frontend-docker-build.yml
+  storybook-interaction:
+    needs: changes
+    if: needs.changes.outputs.storybook-interaction == 'true'
+    uses: ./.github/workflows/storybook-interaction.yml
+  storybook-vrt:
+    needs: changes
+    if: needs.changes.outputs.storybook-vrt == 'true'
+    uses: ./.github/workflows/storybook-vrt.yml
+  ghcr-pr-build:
+    needs: changes
+    if: needs.changes.outputs.ghcr-pr-build == 'true'
+    uses: ./.github/workflows/ghcr-pr-build.yml
+  gate:
+    name: Quality Gate
+    if: always()
+    needs: [changes, frontend-lint, frontend-typecheck, frontend-unit-test, frontend-build, frontend-docker-build, storybook-interaction, storybook-vrt, ghcr-pr-build]
+    runs-on: ubuntu-latest
+    env:
+      NEEDS: ${{ toJSON(needs) }}
+    steps:
+      - name: Verify expected results
+        run: |
+          python3 - <<'PY'
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS"])
+          changes = needs.pop("changes")
+          ok = changes["result"] == "success"
+          for name, job in needs.items():
+              required = changes["outputs"].get(name)
+              result = job["result"]
+              valid = (required == "true" and result == "success") or (required == "false" and result == "skipped")
+              print(f"{name}: required={required}, result={result}")
+              ok = ok and valid
+          sys.exit(0 if ok else 1)
+          PY

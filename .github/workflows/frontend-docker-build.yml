@@ -1,22 +1,6 @@
 name: CI / Frontend Docker Build
 
 on:
-  pull_request:
-    branches: [develop, main]
-    paths:
-      - "orval.config.js"
-      - "schemas/**"
-      - "docker/**"
-      - "src/**"
-      - "public/**"
-      - ".dockerignore"
-      - "package.json"
-      - "package-lock.json"
-      - "next.config.mjs"
-      - "tsconfig.json"
-      - ".github/workflows/frontend-docker-build.yml"
-      - "!**/*.md"
-      - "!**/*.mdx"
   workflow_call:
   workflow_dispatch:
 

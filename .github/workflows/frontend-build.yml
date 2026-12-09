@@ -1,22 +1,6 @@
 name: CI / Frontend Build
 
 on:
-  pull_request:
-    branches: [develop, main]
-    paths:
-      - "orval.config.js"
-      - "schemas/**"
-      - "src/**"
-      - "public/**"
-      - "next.config.mjs"
-      - "tsconfig.json"
-      - "package.json"
-      - "package-lock.json"
-      - "**/*.ts"
-      - "**/*.tsx"
-      - ".github/workflows/frontend-build.yml"
-      - "!**/*.md"
-      - "!**/*.mdx"
   workflow_call:
   workflow_dispatch:
 

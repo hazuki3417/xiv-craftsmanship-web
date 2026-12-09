@@ -1,17 +1,6 @@
 name: CI / Frontend Lint
 
 on:
-  pull_request:
-    branches: [develop, main]
-    paths:
-      - "src/**/*.ts"
-      - "src/**/*.tsx"
-      - "biome.json"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/frontend-lint.yml"
-      - "!**/*.md"
-      - "!**/*.mdx"
   workflow_call:
   workflow_dispatch:
 

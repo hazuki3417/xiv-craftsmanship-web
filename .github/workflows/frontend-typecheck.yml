@@ -1,22 +1,6 @@
 name: CI / Frontend Typecheck
 
 on:
-  pull_request:
-    branches: [develop, main]
-    paths:
-      - "**/*.ts"
-      - "**/*.tsx"
-      - "**/*.js"
-      - "**/*.mjs"
-      - "**/*.jsx"
-      - "**/*.mts"
-      - "schemas/**"
-      - "tsconfig.json"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/frontend-typecheck.yml"
-      - "!**/*.md"
-      - "!**/*.mdx"
   workflow_call:
   workflow_dispatch:
 
