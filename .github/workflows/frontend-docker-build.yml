@@ -33,6 +33,6 @@ jobs:
       - name: Build production Docker image
         run: |
           docker build \
-            -f docker/develop/xiv-craftsmanship-web/Dockerfile \
+            -f docker/xiv-craftsmanship-web/Dockerfile \
             -t xiv-craftsmanship-web:ci \
             .

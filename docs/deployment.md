@@ -17,7 +17,7 @@ npm run build:next
 ### Dockerイメージのビルド
 
 ```bash
-docker build -f docker/develop/xiv-craftsmanship-web/Dockerfile -t xiv-craftsmanship-web .
+docker build -f docker/xiv-craftsmanship-web/Dockerfile -t xiv-craftsmanship-web .
 ```
 
 ## デプロイメント手順
