@@ -48,6 +48,8 @@ builder/runner のイメージをビルドし、実際の Node.js メジャー�
 
 ## 基本CI
 
+Lint / Typecheck / Unit / Build / Interaction は Checkout 後にローカル Composite Action `.github/actions/setup-project/action.yml`を呼び出し、Node.js セットアップ・npm キャッシュ・npm ci を共通化する。共通 Action の変更時は利用する5検査を実行する。Checkout・検査コマンド・Chromium のセットアップは各 Workflow に残す。Docker Build / VRT はコンテナ環境を使用する。結合テスト・生成依頼の共通化は別途評価する。
+
 - frontend-unit-test.yml / frontend-typecheck.yml / frontend-lint.yml / frontend-build.yml は独立したワークフロー。対象差分は各YAMLのpathsに従う。
 - PRのLintは変更されたsrcのTS/TSXに限定し、削除済みファイルを除外する。手動・再利用実行の比較条件はワークフローに従う。ローカル全件Lintも利用できる。
 - 変更箇所の問題を修正し、Lintやテストを無効化して通過させない。
