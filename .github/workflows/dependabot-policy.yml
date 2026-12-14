@@ -1,0 +1,128 @@
+name: Automation / Dependabot Auto-merge
+
+on:
+  pull_request:
+    branches: [develop]
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dependabot-policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    name: Dependabot Auto-merge Policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Keep this check on pull_request so it belongs to the PR, not the base.
+      # No checkout or execution of PR code.
+      - name: Fetch Dependabot metadata
+        id: metadata
+        if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ github.token }}
+          skip-verification: false
+          skip-commit-verification: false
+
+      - name: Select stable npm patch updates
+        id: policy
+        if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          eligible=false
+          if [[ "$DRAFT" == false ]]; then
+            # Reject missing/malformed output; do not rely on aggregate update-type.
+            jq -e 'type == "array" and length > 0' <<< "$DEPENDENCIES" >/dev/null
+            if jq -e '
+              def stable: type == "string" and test("^[1-9][0-9]*\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$");
+              def greater_decimal($old): (length > ($old | length)) or (length == ($old | length) and . > $old);
+              all(.[];
+                type == "object" and
+                .packageEcosystem == "npm_and_yarn" and .directory == "/" and
+                (.dependencyName | type == "string" and length > 0) and
+                (.dependencyType == "direct:production" or .dependencyType == "direct:development") and
+                .maintainerChanges == false and
+                .updateType == "version-update:semver-patch" and
+                (.prevVersion | stable) and (.newVersion | stable) and
+                ((.prevVersion | split(".") | .[0:2]) == (.newVersion | split(".") | .[0:2])) and
+                ((.prevVersion | split(".") | .[2]) as $old |
+                  (.newVersion | split(".") | .[2] | greater_decimal($old)))
+              )
+            ' <<< "$DEPENDENCIES" >/dev/null; then
+              # The only permitted changed paths are the root npm manifest/lockfile.
+              state=$(gh pr view "$PR_NUMBER" --json headRefOid,baseRefName,isDraft,state)
+              jq -e --arg head "$HEAD_SHA" '.headRefOid == $head and .baseRefName == "develop" and .state == "OPEN" and .isDraft == false' <<< "$state" >/dev/null
+              files=$(gh api --paginate --slurp "repos/$GH_REPO/pulls/$PR_NUMBER/files?per_page=100")
+              jq -e --arg count "$CHANGED_FILES" '
+                type == "array" and all(.[]; type == "array") and
+                (map(.[]) | length == ($count | tonumber) and length > 0)
+              ' <<< "$files" >/dev/null
+              if jq -e '
+                map(.[]) | all(.[];
+                  .status == "modified" and
+                  (.filename == "package.json" or .filename == "package-lock.json")
+                )
+              ' <<< "$files" >/dev/null; then
+                eligible=true
+              fi
+            fi
+          fi
+          printf 'eligible=%s\n' "$eligible" >> "$GITHUB_OUTPUT"
+          echo "Eligible for native auto-merge: $eligible"
+
+      - name: Enable or clear native auto-merge
+        if: >-
+          !cancelled() &&
+          github.event.pull_request.user.login == 'dependabot[bot]' &&
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          vars.DEPENDABOT_AUTO_MERGE_ENABLED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ELIGIBLE: ${{ steps.policy.outputs.eligible }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          state=$(gh pr view "$PR_NUMBER" --json headRefOid,baseRefName,isDraft,state,autoMergeRequest)
+          jq -e --arg head "$HEAD_SHA" '.headRefOid == $head and .baseRefName == "develop" and .state == "OPEN"' <<< "$state" >/dev/null
+          active=$(jq -r '.autoMergeRequest != null' <<< "$state")
+          if [[ "$ELIGIBLE" == true ]] && jq -e '.isDraft == false' <<< "$state" >/dev/null; then
+            # Do not request a merge without active, strict required checks.
+            rules=$(gh api "repos/$GH_REPO/rules/branches/develop")
+            if ! jq -e '
+              any(.[]; .type == "pull_request") and
+              any(.[]; .type == "required_status_checks" and .parameters.strict_required_status_checks_policy == true) and
+              (([.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context]) as $checks |
+                all(["Quality Gate Result", "Analyze JavaScript/TypeScript", "Dependabot Auto-merge Policy"][]; . as $name | $checks | index($name) != null))
+            ' <<< "$rules" >/dev/null; then
+              if [[ "$active" == true ]]; then
+                gh pr merge "$PR_NUMBER" --disable-auto
+              fi
+              echo "::error::Required develop rules are missing"
+              exit 1
+            fi
+            if [[ "$active" != true ]]; then
+              gh pr merge "$PR_NUMBER" --auto --merge --match-head-commit "$HEAD_SHA"
+            fi
+          elif [[ "$active" == true ]]; then
+            gh pr merge "$PR_NUMBER" --disable-auto
+          fi
