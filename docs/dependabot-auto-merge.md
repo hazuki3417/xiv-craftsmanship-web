@@ -58,7 +58,7 @@ flowchart TD
 
 ## ポリシーの回帰テスト
 
-Bashとjqが利用できる環境で `bash scripts/ci/test-dependabot-policy.sh` を実行する。各エコシステムの対象・対象外の判定を検証する。OSS本体のテストではなく、当リポジトリの自動マージ条件のテストである。既存のQuality Gateには新しい検査を追加しない。
+Bashとjqが利用できる環境で `bash scripts/ci/test-dependabot-policy.sh` を実行する。各エコシステムの対象・対象外の判定を検証する。OSS本体のテストではなく、当リポジトリの自動マージ条件のテストである。ポリシーファイル・回帰テスト・そのワークフローの変更時には、独立した `CI / Dependabot Policy Tests` でも同じテストを実行し、GitHub runnerのjqで動作することを確認する。既存のQuality Gateの検査内容と必須チェックは変更しない。
 
 ## 設定・段階的な導入
 
