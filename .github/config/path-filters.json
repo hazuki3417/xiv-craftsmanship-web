@@ -55,5 +55,87 @@
     "exclude": [
       "\\.mdx?$"
     ]
+  },
+  "ignored": [
+    "^README\\.md$",
+    "^docs/.*\\.mdx?$",
+    "^tests/vrt/README\\.md$",
+    "^docker/.*\\.mdx?$",
+    "^src/.*\\.mdx?$",
+    "^public/.*\\.mdx?$"
+  ],
+  "build": {
+    "include": [
+      "^src/",
+      "^public/",
+      "^package(-lock)?\\.json$",
+      "^tsconfig\\.json$",
+      "^next\\.config\\.mjs$",
+      "^\\.github/actions/setup-project/",
+      "^\\.github/workflows/frontend-build\\.yml$"
+    ],
+    "exclude": [
+      "^src/.*\\.test\\.tsx?$",
+      "^src/.*\\.stories\\.tsx?$",
+      "\\.mdx?$"
+    ]
+  },
+  "interaction": {
+    "include": [
+      "^src/",
+      "^public/",
+      "^\\.storybook/",
+      "^vitest\\.storybook\\.config\\.ts$",
+      "^package(-lock)?\\.json$",
+      "^tsconfig\\.json$",
+      "^next\\.config\\.mjs$",
+      "^\\.github/actions/setup-project/",
+      "^\\.github/workflows/storybook-interaction\\.yml$"
+    ],
+    "exclude": [
+      "^src/.*\\.test\\.tsx?$",
+      "\\.mdx?$"
+    ]
+  },
+  "vrt": {
+    "include": [
+      "^src/",
+      "^public/",
+      "^\\.storybook/",
+      "^tests/vrt/",
+      "^scripts/vrt/",
+      "^playwright\\.vrt\\.config\\.ts$",
+      "^compose\\.yaml$",
+      "^package(-lock)?\\.json$",
+      "^tsconfig\\.json$",
+      "^next\\.config\\.mjs$",
+      "^\\.github/workflows/storybook-vrt\\.yml$"
+    ],
+    "exclude": [
+      "^src/.*\\.test\\.tsx?$",
+      "\\.mdx?$"
+    ]
+  },
+  "ghcr-build": {
+    "include": [
+      "^docker/",
+      "^\\.dockerignore$",
+      "^package(-lock)?\\.json$",
+      "^next\\.config\\.mjs$",
+      "^\\.github/workflows/(ghcr-build|deploy-to-ghcr|publish-image)\\.yml$"
+    ],
+    "exclude": [
+      "\\.mdx?$"
+    ]
+  },
+  "workflow-validation": {
+    "include": [
+      "^\\.github/(workflows|actions|config|scripts)/",
+      "^\\.github/dependabot\\.yml$",
+      "^scripts/.*\\.(sh|py)$"
+    ],
+    "exclude": [
+      "\\.mdx?$"
+    ]
   }
 }

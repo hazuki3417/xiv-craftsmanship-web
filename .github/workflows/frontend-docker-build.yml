@@ -1,20 +1,6 @@
 name: CI / Frontend Docker Build
 
 on:
-  pull_request:
-    branches: [develop, main]
-    paths:
-      - "docker/**"
-      - "scripts/check-node-version.sh"
-      - ".dockerignore"
-      - "package.json"
-      - "package-lock.json"
-      - "next.config.mjs"
-      - ".github/workflows/frontend-docker-build.yml"
-      - ".github/config/path-filters.json"
-      - "scripts/ci/detect-changes.sh"
-      - "!**/*.md"
-      - "!**/*.mdx"
   workflow_call:
   workflow_dispatch:
 
@@ -22,7 +8,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: frontend-docker-build-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:

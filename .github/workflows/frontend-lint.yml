@@ -1,22 +1,11 @@
 name: CI / Frontend Lint
 
 on:
-  pull_request:
-    branches: [develop, main]
-    paths:
-      - "src/**/*.ts"
-      - "src/**/*.tsx"
-      - "biome.json"
-      - "scripts/ci/lint-frontend.sh"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/frontend-lint.yml"
-      - ".github/config/path-filters.json"
-      - "scripts/ci/detect-changes.sh"
-      - ".github/actions/setup-project/**"
-      - "!**/*.md"
-      - "!**/*.mdx"
   workflow_call:
+    inputs:
+      mode:
+        type: string
+        default: full
   workflow_dispatch:
 
 permissions:
@@ -37,13 +26,13 @@ jobs:
       - uses: ./.github/actions/setup-project
       - name: Lint frontend
         env:
-          EVENT_NAME: ${{ github.event_name }}
+          LINT_MODE: ${{ inputs.mode || 'full' }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
         run: |
-          if [[ "$EVENT_NAME" == "pull_request" ]]; then
-            bash scripts/ci/lint-frontend.sh "$PR_BASE_SHA" "$PR_HEAD_SHA"
-          else
-            bash scripts/ci/lint-frontend.sh
-          fi
+          case "$LINT_MODE" in
+            changed) bash scripts/ci/lint-frontend.sh "$PR_BASE_SHA" "$PR_HEAD_SHA" ;;
+            full) bash scripts/ci/lint-frontend.sh ;;
+            *) echo "Invalid Lint mode: $LINT_MODE" >&2; exit 1 ;;
+          esac
