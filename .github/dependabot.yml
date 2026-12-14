@@ -4,37 +4,32 @@ updates:
     directory: /
     schedule:
       interval: weekly
-      day: monday
+      day: wednesday
       time: "10:00"
       timezone: Asia/Tokyo
     groups:
-      npm-patch:
+      npm-compatible:
         applies-to: version-updates
         patterns:
           - "*"
+        exclude-patterns:
+          - "oxc-parser"
         update-types:
           - "patch"
-
-      npm-minor:
-        applies-to: version-updates
-        patterns:
-          - "*"
-        update-types:
           - "minor"
 
-      npm-major:
+      # Keep the catch-all group last: major and excluded dependencies.
+      npm-review:
         applies-to: version-updates
         patterns:
           - "*"
-        update-types:
-          - "major"
     open-pull-requests-limit: 5
 
   - package-ecosystem: docker
     directory: /docker/xiv-craftsmanship-web
     schedule:
       interval: weekly
-      day: monday
+      day: friday
       time: "10:30"
       timezone: Asia/Tokyo
     groups:
@@ -51,7 +46,7 @@ updates:
       time: "09:30"
       timezone: Asia/Tokyo
     groups:
-      github-actions-patch:
+      github-actions-compatible:
         applies-to: version-updates
         patterns:
           - "*"
@@ -59,22 +54,11 @@ updates:
           - "dependabot/fetch-metadata"
         update-types:
           - "patch"
-
-      github-actions-minor:
-        applies-to: version-updates
-        patterns:
-          - "*"
-        exclude-patterns:
-          - "dependabot/fetch-metadata"
-        update-types:
           - "minor"
 
-      github-actions-major:
+      # Keep the catch-all group last: major and excluded dependencies.
+      github-actions-review:
         applies-to: version-updates
         patterns:
           - "*"
-        exclude-patterns:
-          - "dependabot/fetch-metadata"
-        update-types:
-          - "major"
     open-pull-requests-limit: 5
