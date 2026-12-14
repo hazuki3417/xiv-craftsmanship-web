@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-node -e 'if (Number(process.versions.node.split(".")[0]) !== 24) { console.error("VRT requires Node.js 24; got " + process.version); process.exit(1) }'
+node -e 'if (Number(process.versions.node.split(".")[0]) !== 26) { console.error("VRT requires Node.js 26; got " + process.version); process.exit(1) }'
 expected="$(node scripts/vrt/playwright-version.cjs)"
 if [[ "${VRT_PLAYWRIGHT_VERSION:-}" != "$expected" ]]; then
   echo "VRT image version must match locked Playwright $expected; got ${VRT_PLAYWRIGHT_VERSION:-unset}" >&2

@@ -7,6 +7,7 @@ on:
       - "orval.config.js"
       - "schemas/**"
       - "docker/**"
+      - "scripts/check-node-version.sh"
       - "src/**"
       - "public/**"
       - ".dockerignore"
@@ -39,6 +40,8 @@ jobs:
             -f docker/xiv-craftsmanship-web/Dockerfile \
             -t xiv-craftsmanship-web:ci \
             .
+      - name: Verify Node.js version policy
+        run: bash scripts/check-node-version.sh --reuse-runtime-image
       - name: Verify standalone runtime image
         run: |
           set -euo pipefail

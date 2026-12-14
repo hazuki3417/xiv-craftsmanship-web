@@ -30,7 +30,21 @@ npm run check:lint
 npm run build:next
 ```
 
-型チェックCIでは `check:openapi` で再生成結果とコミット済みコードの一致を検証する。通常のビルド・開発・テストはGit管理された生成コードを使用する。Node.js 24、npm ciによるlockfile準拠のインストール、Vitestの非watch実行を使用する。BiomeのローカルLintは生成コードを除くsrc全体を対象にする。StorybookテストとVRTの実行手順はVRTガイドを参照する。
+型チェックCIでは `check:openapi` で再生成結果とコミット済みコードの一致を検証する。通常のビルド・開発・テストはGit管理された生成コードを使用する。Node.js 26、npm ciによるlockfile準拠のインストール、Vitestの非watch実行を使用する。BiomeのローカルLintは生成コードを除くsrc全体を対象にする。StorybookテストとVRTの実行手順はVRTガイドを参照する。
+
+## Node.js バージョン方針
+
+Node.js の採用メジャーバージョンは `package.json` の `engines.node`（現在は26系）を基準とする。Devbox、CI、VRT、製品Dockerのbuilder/runnerを同じメジャーに揃える。パッチバージョンの完全一致は要求しない。製品Dockerのベースイメージはbuilder/runnerで同じタグとdigestを指定する。
+
+Dependabotによるメジャー更新の提案も受け付けるが、単独ではマージせず、採用バージョン方針との整合を確認する。メジャー移行は個別の変更として互換性を確認し、開発・CI・VRT・Dockerの設定をまとめて更新する。Docker Build CIはbuilderとrunnerの実際のNode.jsメジャーがenginesの方針に一致することを検証する。依存更新の提案だけでバージョン方針を変更しない。
+
+ローカルでもリポジトリルートから同じ検証を実行できる（Bash、jq、Docker が必要）。
+
+```sh
+bash scripts/check-node-version.sh
+```
+
+builder/runner のイメージをビルドし、実際の Node.js メジャーを照合する。不一致またはビルド・実行失敗時は非ゼロで終了する。CIでは既に同じソースからビルドした runtime イメージを再利用するため `--reuse-runtime-image` を指定する。通常のローカル実行では指定しない。
 
 ## 基本CI
 

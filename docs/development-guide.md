@@ -29,6 +29,14 @@ Next.js App Router・React・TypeScriptを使用する。UIはMantineを採用�
 
 OpenAPI変更時は [生成依頼](./mock-api.md#コード生成依頼) またはローカル生成で `src/openapi/` を更新し、`npm run check:openapi` で一致を確認する。
 
+## 自動化・スクリプトの実装方針
+
+- CI/CD、ビルド、検証、運用の汎用スクリプトは原則 Bash で実装する。JSON 等の構造化データは jq など目的に合う既存 CLI を利用し、Bash で無理に解析しない。
+- ローカルでも有用な処理・検証ロジックは `scripts/` 等に配置し、GitHub Actions はその呼び出しと実行制御を担当する。必要に応じ npm scripts や Makefile を入口として利用する。
+- 新規の Python スクリプトや Workflow 内の Python コードは原則追加しない。Bash が不適切な場合は理由と代替案を提示して判断を得る。アプリケーション固有の TypeScript / JavaScript 等の既存技術選定は変更しない。
+- 既にマージ済みの Python 実装は直ちに一括置換せず、関連改修のタイミングで必要性と移行リスクを評価し、段階的に対応する。
+- スクリプトの前提ツール、ローカル実行方法、失敗時の終了コードを明記する。
+
 ## ブランチ運用
 
 - `develop` はデフォルトかつ開発の基準ブランチ。機能開発・不具合修正・保守ブランチは原則 `develop` から作成し、PRも `develop` に向ける。
