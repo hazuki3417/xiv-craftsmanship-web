@@ -39,6 +39,16 @@ jobs:
             -f docker/xiv-craftsmanship-web/Dockerfile \
             -t xiv-craftsmanship-web:ci \
             .
+      - name: Verify Node.js version policy
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=$(python3 -c 'import json,re; s=json.load(open("package.json"))["engines"]["node"]; m=re.fullmatch(r">=(\d+)\.0\.0 <(\d+)",s); assert m and int(m[2]) == int(m[1])+1; print(m[1])')
+          docker build --target builder -f docker/xiv-craftsmanship-web/Dockerfile -t xiv-craftsmanship-web:ci-builder .
+          for image in xiv-craftsmanship-web:ci-builder xiv-craftsmanship-web:ci; do
+            actual=$(docker run --rm --entrypoint node "$image" -p 'process.versions.node.split(".")[0]')
+            test "$actual" = "$expected" || { echo "$image: expected Node.js $expected, got $actual" >&2; exit 1; }
+          done
       - name: Verify standalone runtime image
         run: |
           set -euo pipefail
