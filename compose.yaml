@@ -1,10 +1,10 @@
 services:
   vrt:
-    image: xiv-craftsmanship-vrt-node24:playwright-${VRT_PLAYWRIGHT_VERSION:?Use scripts/vrt/compose.sh}
+    image: xiv-craftsmanship-vrt-node26:playwright-${VRT_PLAYWRIGHT_VERSION:?Use scripts/vrt/compose.sh}
     build:
       dockerfile_inline: |
         FROM mcr.microsoft.com/playwright:v${VRT_PLAYWRIGHT_VERSION:?Use scripts/vrt/compose.sh}-noble
-        COPY --from=node:24-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+        COPY --from=node:26-bookworm-slim /usr/local/bin/node /usr/local/bin/node
     profiles: [vrt]
     init: true
     ipc: host

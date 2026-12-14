@@ -10,7 +10,7 @@ FFXIVの製作計画と必要素材の管理を支援するWebアプリケーシ
 
 ## 開発環境
 
-Node.js 24、Next.js 16、React 19、TypeScript、Mantine、Vitest、Biomeを使用します。依存関係はリポジトリルートの `package-lock.json` を正本とします。
+Node.js 26、Next.js 16、React 19、TypeScript、Mantine、Vitest、Biomeを使用します。依存関係はリポジトリルートの `package-lock.json` を正本とします。
 
 ```sh
 devbox shell

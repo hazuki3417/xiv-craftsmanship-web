@@ -4,7 +4,7 @@ DB・API・Web の公開済み GHCR イメージのみを起動する。既存 V
 
 ## 手動起動・疎通確認
 
-Docker Compose v2（up --wait 対応）と Node.js 24 が必要。非公開パッケージの場合は GHCR に読み取り権限のある認証情報で docker login ghcr.io を実行しておく。
+Docker Compose v2（up --wait 対応）と Node.js 26 が必要。非公開パッケージの場合は GHCR に読み取り権限のある認証情報で docker login ghcr.io を実行しておく。
 
 ```sh
 bash scripts/integration/smoke.sh
