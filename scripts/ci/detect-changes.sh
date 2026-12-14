@@ -25,7 +25,7 @@ jq -n --slurpfile config .github/config/path-filters.json \
   | ($c | del(.all, .lint) | to_entries) as $checks
   | if (($c.all | patterns) and ($c.lint.include | patterns) and
         ($c.lint.exclude | patterns) and ($c.lint.full | patterns) and
-        ($c | has("docker-build") and has("typecheck")) and
+        ($c | has("docker-build") and has("typecheck") and has("unit-test")) and
         all($checks[]; (.value.include | patterns) and (.value.exclude | patterns)))
     then . else error("Invalid filter configuration") end
   | [$c.all[], $c.lint.include[], $c.lint.exclude[], $c.lint.full[],

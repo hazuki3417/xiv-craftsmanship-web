@@ -64,15 +64,15 @@ Lint / Typecheck / Unit / Build / Interaction は Checkout 後にローカル Co
 
 ## 変更影響ルール
 
-`.github/config/path-filters.json` に Lint、Docker Build、Typecheck の判定ルールを定義する。パターンは GitHub Actions の glob ではなく jq の正規表現（リポジトリルート相対パス）とし、必要に応じて ^ / $ で範囲を限定する。include は包含、exclude は除外、lint.full は全件Lint、all は共通の全検査条件を表す。全件条件は差分条件に優先する。
+`.github/config/path-filters.json` に Lint、Docker Build、Typecheck、Unit Test の判定ルールを定義する。パターンは GitHub Actions の glob ではなく jq の正規表現（リポジトリルート相対パス）とし、必要に応じて ^ / $ で範囲を限定する。include は包含、exclude は除外、lint.full は全件Lint、all は共通の全検査条件を表す。全件条件は差分条件に優先する。
 
 ```sh
 bash scripts/ci/detect-changes.sh develop HEAD
 ```
 
-Git の merge-base からの変更を取得し、Lint の mode（full / changed / skip）と対象ファイル、Docker Build / Typecheck の実行要否を JSON で出力する。移動は削除・追加として扱い、削除ファイルは差分Lintの対象外とする。Git や設定解析の失敗は非ゼロ終了とする。Lint スクリプトはこの判定結果を利用する。
+Git の merge-base からの変更を取得し、Lint の mode（full / changed / skip）と対象ファイル、Docker Build / Typecheck / Unit Test の実行要否を JSON で出力する。移動は削除・追加として扱い、削除ファイルは差分Lintの対象外とする。Git や設定解析の失敗は非ゼロ終了とする。Lint スクリプトはこの判定結果を利用する。
 
-現段階では Lint/Docker Build/Typecheck を定義している。Typecheck は JavaScript / TypeScript、schemas、tsconfig、依存関係、共通Action、自身のWorkflowの変更を対象とし、実行時はOpenAPI整合性検証と型検査を全件行う。Docker Build / Typecheck の実行要否は後続 Quality Gate で利用する予定であり、現行 Workflow の paths は移行完了まで維持する。未知パスの全検査へのフォールバックと他検査の定義は、全マトリクス確定時に追加する。
+現段階では Lint/Docker Build/Typecheck/Unit Test を定義している。Typecheck は JavaScript / TypeScript、schemas、tsconfig、依存関係、共通Action、自身のWorkflowの変更を対象とし、実行時はOpenAPI整合性検証と型検査を全件行う。Unit Test は src の TS/TSX（単体テスト・Story・生成コードを含む）、Vitest設定、tsconfig、依存関係、共通Action、自身のWorkflowの変更を対象とし、全件実行する。schemas・orval設定のみの変更はTypecheckに委ねる。Docker Build / Typecheck / Unit Test の実行要否は後続 Quality Gate で利用する予定であり、現行 Workflow の paths は移行完了まで維持する。未知パスの全検査へのフォールバックと他検査の定義は、全マトリクス確定時に追加する。
 
 ## PRの発火条件
 

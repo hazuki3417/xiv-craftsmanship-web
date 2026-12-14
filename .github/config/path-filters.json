@@ -42,5 +42,18 @@
       "^\\.github/workflows/frontend-typecheck\\.yml$"
     ],
     "exclude": []
+  },
+  "unit-test": {
+    "include": [
+      "^src/.*\\.tsx?$",
+      "^vitest\\.config\\.ts$",
+      "^tsconfig\\.json$",
+      "^package(-lock)?\\.json$",
+      "^\\.github/actions/setup-project/",
+      "^\\.github/workflows/frontend-unit-test\\.yml$"
+    ],
+    "exclude": [
+      "\\.mdx?$"
+    ]
   }
 }

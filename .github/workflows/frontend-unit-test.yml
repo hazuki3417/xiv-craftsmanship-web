@@ -4,14 +4,15 @@ on:
   pull_request:
     branches: [develop, main]
     paths:
-      - "orval.config.js"
-      - "schemas/**"
-      - "src/**"
+      - "src/**/*.ts"
+      - "src/**/*.tsx"
       - "vitest.config.ts"
       - "tsconfig.json"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/frontend-unit-test.yml"
+      - ".github/config/path-filters.json"
+      - "scripts/ci/detect-changes.sh"
       - ".github/actions/setup-project/**"
       - "!**/*.md"
       - "!**/*.mdx"
