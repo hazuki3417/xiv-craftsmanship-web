@@ -1,0 +1,90 @@
+name: Automation / Dependabot Policy
+
+on:
+  pull_request_target:
+    branches: [develop]
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+  issue_comment:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: PR number for read-only policy evaluation
+        type: number
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: dependabot-policy-${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_request }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop') ||
+      (github.event_name == 'pull_request_target' &&
+       (github.event.pull_request.user.login == 'dependabot[bot]' || vars.DEPENDABOT_POLICY_ENABLED == 'true')) ||
+      (github.event_name == 'issue_comment' && vars.DEPENDABOT_POLICY_ENABLED == 'true' &&
+       github.event.issue.pull_request && github.event.comment.author_association == 'OWNER' &&
+       github.event.comment.user.login == github.repository_owner &&
+       startsWith(github.event.comment.body, '/dependabot approve '))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      decision: ${{ steps.inspect.outputs.decision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - name: Inspect PR without executing its code
+        id: inspect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_request }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          decision=$(bash scripts/ci/inspect-dependabot-pr.sh "$REPO" "$NUMBER")
+          jq . <<< "$decision"
+          printf 'decision=%s\n' "$(jq -c 'del(.reasons)' <<< "$decision")" >> "$GITHUB_OUTPUT"
+
+  apply:
+    needs: inspect
+    if: vars.DEPENDABOT_POLICY_ENABLED == 'true' && github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - name: Publish policy status and optionally enable native auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          DECISION: ${{ needs.inspect.outputs.decision }}
+          EVENT_NAME: ${{ github.event_name }}
+          OWNER_COMMENT: ${{ github.event.comment.author_association == 'OWNER' && github.event.comment.user.login == github.repository_owner }}
+          COMMENT_BODY: ${{ github.event.comment.body || '' }}
+          AUTO: ${{ vars.DEPENDABOT_AUTO_MERGE_ENABLED == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mode=evaluate
+          approval=''
+          if [[ "$EVENT_NAME" == issue_comment ]]; then
+            [[ "$OWNER_COMMENT" == true && "$COMMENT_BODY" =~ ^/dependabot[[:space:]]approve[[:space:]]([a-f0-9]{40})$ ]]
+            mode=approve
+            approval="${BASH_REMATCH[1]}"
+          fi
+          printf '%s\n' "$DECISION" > "$RUNNER_TEMP/dependabot-decision.json"
+          bash scripts/ci/apply-dependabot-policy.sh "$REPO" "$RUNNER_TEMP/dependabot-decision.json" "$AUTO" "$mode" "$approval"
