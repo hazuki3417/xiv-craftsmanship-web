@@ -40,25 +40,27 @@ def compatible_tag($old; $new):
       (($b.minor | greater($a.minor)) or
         ($a.minor == $b.minor and $a.patch != null and ($b.patch | greater($a.patch))))));
 def docker_file:
-  complete_patch and .filename == "docker/xiv-craftsmanship-web/Dockerfile" and .additions == 2 and
-  (changed_lines("-") | map(docker_ref) | sort_by(.stage)) as $old |
-  (changed_lines("+") | map(docker_ref) | sort_by(.stage)) as $new |
-  ([$old, $new] | all(.[];
-    length == 2 and all(.[]; . != null) and map(.stage) == ["builder", "runner"] and
-    .[0].tag == .[1].tag and .[0].digest == .[1].digest)) and
-  $old[0].digest != $new[0].digest and compatible_tag($old[0].tag; $new[0].tag);
+  if complete_patch and .filename == "docker/xiv-craftsmanship-web/Dockerfile" and .additions == 2 then
+    (changed_lines("-") | map(docker_ref) | sort_by(.stage)) as $old |
+    (changed_lines("+") | map(docker_ref) | sort_by(.stage)) as $new |
+    ([$old, $new] | all(.[];
+      length == 2 and all(.[]; . != null) and map(.stage) == ["builder", "runner"] and
+      .[0].tag == .[1].tag and .[0].digest == .[1].digest)) and
+    $old[0].digest != $new[0].digest and compatible_tag($old[0].tag; $new[0].tag)
+  else false end;
 def action_ref:
   parse("^(?<prefix>[ \\t]*(?:- )?uses:[ \\t]*)(?<name>[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+)@(?<sha>[0-9a-f]{40})[ \\t]*(?:#.*)?$");
 def action_file($names):
-  complete_patch and
-  (.filename | test("^\\.github/(workflows/[^/]+\\.ya?ml|actions/.+/action\\.ya?ml)$")) and
-  .filename != ".github/workflows/dependabot-policy.yml" and
-  (changed_lines("-") | map(action_ref)) as $old |
-  (changed_lines("+") | map(action_ref)) as $new |
-  all(range(0; $old | length); . as $i |
-    $old[$i] != null and $new[$i] != null and
-    $old[$i].prefix == $new[$i].prefix and $old[$i].name == $new[$i].name and
-    $old[$i].sha != $new[$i].sha and ($names | index($old[$i].name) != null));
+  if complete_patch and
+    (.filename | test("^\\.github/(workflows/[^/]+\\.ya?ml|actions/.+/action\\.ya?ml)$")) and
+    .filename != ".github/workflows/dependabot-policy.yml" then
+    (changed_lines("-") | map(action_ref)) as $old |
+    (changed_lines("+") | map(action_ref)) as $new |
+    all(range(0; $old | length); . as $i |
+      $old[$i] != null and $new[$i] != null and
+      $old[$i].prefix == $new[$i].prefix and $old[$i].name == $new[$i].name and
+      $old[$i].sha != $new[$i].sha and ($names | index($old[$i].name) != null))
+  else false end;
 . as $deps | $files[0] as $changed |
 if ($deps | type != "array" or length == 0) or ($changed | type != "array" or length == 0) then false
 elif ($deps | all(.[]; known_dependency and .packageEcosystem == "npm_and_yarn" and .directory == "/" and compatible(false))) then
