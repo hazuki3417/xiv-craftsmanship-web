@@ -56,6 +56,10 @@ flowchart TD
 
 通常PRではPolicyチェックが処理なしで成功する。対象外のDependabot PRも判定が正常に完了すれば手動マージできる。メタデータ取得失敗、不正・空のJSON、変更ファイル取得失敗、HEAD不一致、必要なRulesetsの欠落ではチェックが失敗する。有効化済みの場合は対象外または判定失敗時に現在のHEADを確認して既存Auto-mergeを解除する。解除操作も失敗した場合は手動で確認する。
 
+## ポリシーの回帰テスト
+
+Bashとjqが利用できる環境で `bash scripts/ci/test-dependabot-policy.sh` を実行する。各エコシステムの対象・対象外の判定を検証する。OSS本体のテストではなく、当リポジトリの自動マージ条件のテストである。既存のQuality Gateには新しい検査を追加しない。
+
 ## 設定・段階的な導入
 
 1. ワークフローをdevelopへ手動でマージする。変数 `DEPENDABOT_AUTO_MERGE_ENABLED` は未設定またはfalse、Allow auto-mergeは無効のままにする。
