@@ -24,11 +24,35 @@ develop向け、同一リポジトリ、Dependabot作成、draftでないPRを�
 - Docker: 現在使用する公式 `node` イメージに限定し、`docker/xiv-craftsmanship-web/Dockerfile` のbuilder・runnerの2つのFROM参照のみが変わることを確認する。両ステージでタグと完全なdigestが一致し、変更前後でNode.jsのメジャーとAlpineの種類が変わらないことを要求する。同一タグはdigestの変更を許可する。バージョン付きタグの変更は両方が同じ桁数の数値バージョン（例: 26.1.2-alpine）で、MinorまたはPatchが増加する場合のみ許可する。fetch-metadataがdigest変更をMajorと分類する場合があるため、Dockerの更新種別は実差分から判定する。
 - GitHub Actions: `uses:` のAction名を維持した完全なSHAの更新に限定する。Actionが利用されるWorkflowやComposite Action以外の変更を除外する。新しいActionを追加したり、入力や権限を変えたりするPRは手動とする。通常の品質判定・リリース用Actionも同じ条件で扱う。自動マージの判定に使用する `dependabot/fetch-metadata` や `dependabot-policy.yml` 自身を変更するPRは手動とし、更新された判定Actionを実行する前に除外する。
 
-### グループ設定
+### グループ設定と更新時期
 
-npmとGitHub Actionsの通常更新は、エコシステムごとにpatch/minor/majorへ分割する。fetch-metadataはグループから除外し、単独PRで更新する。Dockerは既存のグループを維持する。各グループの `applies-to: version-updates` はセキュリティ更新のグループ設定ではない。
+通常のバージョン更新は、同じエコシステムで同じ判断が必要な更新をまとめる。自動マージ候補のPatch・Minorを統合し、それ以外の更新もエコシステム単位でまとめる。依存関係ごとのPRを減らし、同じファイルの変更による競合やCIの再実行を減らす。
 
-グループ名ではなく、実際のメタデータと変更ファイルから対象を判定する。0.x、Major、判定不能な依存関係等が混在する場合は、グループ全体を手動マージとする。グループ変更後に既存PRが閉じられたり再作成されたりする場合があるため、新しいPRの内容と実行結果を確認する。
+| エコシステム | グループ | 更新内容 |
+| --- | --- | --- |
+| npm | `npm-compatible` | Patch・Minor（`oxc-parser` を除く） |
+| npm | `npm-review` | 上記に該当しない更新（Major、`oxc-parser` 等） |
+| GitHub Actions | `github-actions-compatible` | Patch・Minor（`dependabot/fetch-metadata` を除く） |
+| GitHub Actions | `github-actions-review` | 上記に該当しない更新（Major、`dependabot/fetch-metadata` 等） |
+| Docker | `docker-images` | 既存のイメージ更新グループ |
+
+複数のグループの条件に該当する更新は、先に定義されたグループへ割り当てられる想定で設定する。全件に一致するreviewグループは最後に定義する。現在0.x系の `oxc-parser` はcompatibleから除外する。0.x系の依存関係を追加した場合や安定版へ移行した場合は除外設定を見直す。各グループの `applies-to: version-updates` はセキュリティ更新の設定ではない。セキュリティ更新設定は変更しない。
+
+グループ名で自動マージの可否は決まらない。実際のメタデータと変更ファイルを判定し、対象外の更新が1件でも含まれる場合はグループ全体を手動マージとする。
+
+更新確認は毎週、次の曜日・時刻に実行されるよう設定する。時刻は日本時間とし、CIが同じ日に集中する機会を減らす。
+
+| 曜日・時刻 | エコシステム |
+| --- | --- |
+| 月曜日 09:30 | GitHub Actions |
+| 水曜日 10:00 | npm |
+| 金曜日 10:30 | Docker |
+
+スケジュールはエコシステム単位の設定であり、グループの作成順序や正確な開始時刻、前のPRのマージ完了を保証しない。PR上限は各エコシステム5件を維持する。手動マージ待ちのPRが新しい更新を妨げないよう、上限を1件にはしない。
+
+compatibleとreviewの両方が作成された場合、自動マージ対象のPRを先にマージし、reviewを最新のdevelopに更新した上で確認する。競合時は `@dependabot rebase` で更新を依頼する。グループ変更後は既存PRが閉じられたり再作成されたりする場合があるため、新しいPRの内容と実行結果を通常運用の中で確認する。グループ設定の変更だけを理由として、実証済みの自動マージ経路の検証を繰り返さない。
+
+参考: [Dependabotの設定オプション](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference)。
 
 ### メタデータ・権限
 
@@ -64,7 +88,7 @@ Bashとjqが利用できる環境で `bash scripts/ci/test-dependabot-policy.sh`
 
 1. ワークフローをdevelopへ手動でマージする。変数 `DEPENDABOT_AUTO_MERGE_ENABLED` は未設定またはfalse、Allow auto-mergeは無効のままにする。
 2. Settings → Rules → Rulesetsでdevelop向けの既存RulesetをActiveにし、PR必須、承認数0、最新base必須、下記の必須ステータスチェックを追加する。既存の削除・force-push禁止は維持し、Bypassを追加しない。従来のブランチ保護も確認する。mainは変更しない。
-3. 更新後のポリシーとグループ設定をマージした後、Dependabotの更新確認を実行する。安定版npm patch/minor、Actions patch/minor、Docker digest更新が対象となり、Major・0.x・判定不能な更新が対象外となることを確認する。既存PR #92/#94は変更内容上は対象候補だが、再作成された場合は新規PRで検証する。変数未設定またはfalseのままなのでAuto-mergeは設定されない。
+3. 更新後のポリシーとグループ設定をマージした後、Dependabotの更新確認を実行する。安定版npm patch/minor、Actions patch/minor、Docker digest更新が対象となり、Major・0.x・判定不能な更新が対象外となることを確認する。実PRまたは回帰テストで各条件の判定を確認する。変数未設定またはfalseのままなのでAuto-mergeは設定されない。
 4. 必須チェックの失敗・キャンセル時にマージが禁止されること、新HEADに対してチェックが必要になることを確認する。Policyチェックの発行元、Rulesetsの実効設定、GITHUB_TOKENの書き込み権限を確認する。
 5. Settings → General → Pull Requests で Allow auto-mergeを有効にする。既存のmerge commit方式を維持する。Settings → Secrets and variables → Actions → Variablesで `DEPENDABOT_AUTO_MERGE_ENABLED=true` を設定する。対象PRで `gh pr merge --auto --merge --match-head-commit` が実行され、必須チェック成功後にマージされることを確認する。
 
