@@ -4,17 +4,12 @@ on:
   pull_request:
     branches: [develop, main]
     paths:
-      - "orval.config.js"
-      - "schemas/**"
       - "docker/**"
       - "scripts/check-node-version.sh"
-      - "src/**"
-      - "public/**"
       - ".dockerignore"
       - "package.json"
       - "package-lock.json"
       - "next.config.mjs"
-      - "tsconfig.json"
       - ".github/workflows/frontend-docker-build.yml"
       - "!**/*.md"
       - "!**/*.mdx"

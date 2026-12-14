@@ -5,7 +5,7 @@
 | 検証 | 責務・実行環境 | 実行条件 |
 | --- | --- | --- |
 | 型チェック | TypeScript・OpenAPI生成コードと正本の一致検証 | develop/main向けPRの対象差分、手動、GHCR公開前 |
-| Lint | Biome、変更されたsrcのTS/TSX | 同上 |
+| Lint | Biome、差分またはsrc全件 | 同上 |
 | Build | Next.js本番ビルド | 同上 |
 | Unit | Vitest、Domain/Application/Infrastructure・表示用純粋関数 | 同上 |
 | Interaction | Storybook play、Chromium、共有3画面幅 | develop/main向けPRの対象差分、手動、GHCR公開前 |
@@ -51,7 +51,7 @@ builder/runner のイメージをビルドし、実際の Node.js メジャー�
 Lint / Typecheck / Unit / Build / Interaction は Checkout 後にローカル Composite Action `.github/actions/setup-project/action.yml`を呼び出し、Node.js セットアップ・npm キャッシュ・npm ci を共通化する。共通 Action の変更時は利用する5検査を実行する。Checkout・検査コマンド・Chromium のセットアップは各 Workflow に残す。Docker Build / VRT はコンテナ環境を使用する。結合テスト・生成依頼の共通化は別途評価する。
 
 - frontend-unit-test.yml / frontend-typecheck.yml / frontend-lint.yml / frontend-build.yml は独立したワークフロー。対象差分は各YAMLのpathsに従う。
-- PRのLintは変更されたsrcのTS/TSXに限定し、削除済みファイルを除外する。手動・再利用実行の比較条件はワークフローに従う。ローカル全件Lintも利用できる。
+- PRのLintは通常、merge-baseからの変更されたsrcのTS/TSXに限定し、削除済みファイルと生成コードを除外する。Biome設定・依存関係・Lint実装・共通Action・品質ゲート関連の変更時、および非PRの手動・再利用実行時はsrc全件を検査する。`bash scripts/ci/lint-frontend.sh` で全件、`bash scripts/ci/lint-frontend.sh <base-ref> <head-ref>` で差分判定をローカル再現できる（対象headに対応するソースをcheckoutし、Git/Bash/Node.js/npmとインストール済み依存が必要）。
 - 変更箇所の問題を修正し、Lintやテストを無効化して通過させない。
 - `npm run check:format` はsrc全体のフォーマット検証、`npm run format:src` は整形の適用を行う。PRの差分Lintとは独立している。
 - CIはnpm ci、読み取り権限、PR更新時の旧実行キャンセルを基本とする。成功は実際のActions結果で確認する。
@@ -64,6 +64,6 @@ Lint / Typecheck / Unit / Build / Interaction は Checkout 後にローカル Co
 
 ## PRの発火条件
 
-Markdownのみの差分では自動検証を起動しない。各CIは自身のワークフローと実行に関係するソース・依存関係・設定に限定する。他のCIのYAML変更だけでは発火しない。UnitはStoryの契約テストを含むためsrc内のStory変更も対象。Interaction/VRTは単体テストファイルを対象外とし、VRTのREADME変更も除外する。Typecheck/Buildはtsconfigの対象となるテスト・設定のTypeScriptも検証する。GHCRのPRビルド検証と公開前の再利用CI、mainの公開条件は維持する。結合テストはPRのパス判定の対象外とする。
+Markdownのみの差分では自動検証を起動しない。各CIは自身のワークフローと実行に関係するソース・依存関係・設定に限定する。Docker Buildは配布コンテナの構築・実行環境・パッケージングを責務とし、PRではdocker/**、.dockerignore、package.json、package-lock.json、next.config.mjs、Node.jsバージョン検証スクリプト、自身のWorkflowの変更を対象とする。通常のsrc・tsconfig・OpenAPI・静的資産変更だけでは発火させない。リリース・GHCR公開前の非PR Quality Gateでは全検査を維持する。GHCRの独立PRビルド条件は別途見直す。他のCIのYAML変更だけでは発火しない。UnitはStoryの契約テストを含むためsrc内のStory変更も対象。Interaction/VRTは単体テストファイルを対象外とし、VRTのREADME変更も除外する。Typecheck/Buildはtsconfigの対象となるテスト・設定のTypeScriptも検証する。GHCRのPRビルド検証と公開前の再利用CI、mainの公開条件は維持する。結合テストはPRのパス判定の対象外とする。
 
 パス判定はPR全体の差分に基づく。手動実行・workflow_callはパス制限を受けない。必須チェック設定にパス制限付きワークフローを登録する場合はスキップ時の待機状態に注意する。

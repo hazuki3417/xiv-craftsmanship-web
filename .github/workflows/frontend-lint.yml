@@ -7,6 +7,7 @@ on:
       - "src/**/*.ts"
       - "src/**/*.tsx"
       - "biome.json"
+      - "scripts/ci/lint-frontend.sh"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/frontend-lint.yml"
@@ -32,31 +33,15 @@ jobs:
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup-project
-      - name: Lint changed frontend TypeScript files
+      - name: Lint frontend
         env:
+          EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
         run: |
-          base="${PR_BASE_SHA:-$(git rev-parse HEAD^)}"
-          head="${PR_HEAD_SHA:-$(git rev-parse HEAD)}"
-          # Ignore unchanged-content renames caused by flattening app/src to src.
-          # Changed/new files are still checked. Diff from the repository root.
-          mapfile -d '' -t changed < <(git diff -M --name-only -z --diff-filter=ACM "$base" "$head" --)
-          files=()
-          for file in "${changed[@]}"; do
-            case "$file" in
-              src/openapi/*)
-                ;;
-              src/*.ts|src/*.tsx)
-                files+=("$file")
-                ;;
-            esac
-          done
-          if (( ${#files[@]} == 0 )); then
-            echo "No changed frontend TypeScript files to lint."
-            exit 0
+          if [[ "$EVENT_NAME" == "pull_request" ]]; then
+            bash scripts/ci/lint-frontend.sh "$PR_BASE_SHA" "$PR_HEAD_SHA"
+          else
+            bash scripts/ci/lint-frontend.sh
           fi
-          printf 'Linting changed frontend files:\\n'
-          printf '  %s\\n' "${files[@]}"
-          npm exec -- biome lint "${files[@]}"
