@@ -8,9 +8,26 @@ updates:
       time: "10:00"
       timezone: Asia/Tokyo
     groups:
-      npm-dependencies:
+      npm-patch:
+        applies-to: version-updates
         patterns:
           - "*"
+        update-types:
+          - "patch"
+
+      npm-minor:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+
+      npm-major:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "major"
     open-pull-requests-limit: 5
 
   - package-ecosystem: docker
