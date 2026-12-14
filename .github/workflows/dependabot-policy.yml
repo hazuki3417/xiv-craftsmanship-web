@@ -1,90 +1,76 @@
-name: Automation / Dependabot Policy
+name: Automation / Dependabot Auto-merge
 
 on:
-  pull_request_target:
+  pull_request:
     branches: [develop]
     types: [opened, reopened, synchronize, ready_for_review, edited]
-  issue_comment:
-    types: [created]
-  workflow_dispatch:
-    inputs:
-      pull_request:
-        description: PR number for read-only policy evaluation
-        type: number
-        required: true
 
 permissions:
   contents: read
-  pull-requests: read
-
-concurrency:
-  group: dependabot-policy-${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_request }}
-  cancel-in-progress: false
 
 jobs:
-  inspect:
-    if: >-
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop') ||
-      (github.event_name == 'pull_request_target' &&
-       (github.event.pull_request.user.login == 'dependabot[bot]' || vars.DEPENDABOT_POLICY_ENABLED == 'true')) ||
-      (github.event_name == 'issue_comment' && vars.DEPENDABOT_POLICY_ENABLED == 'true' &&
-       github.event.issue.pull_request && github.event.comment.author_association == 'OWNER' &&
-       github.event.comment.user.login == github.repository_owner &&
-       startsWith(github.event.comment.body, '/dependabot approve '))
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      decision: ${{ steps.inspect.outputs.decision }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          persist-credentials: false
-      - name: Inspect PR without executing its code
-        id: inspect
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || inputs.pull_request }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          decision=$(bash scripts/ci/inspect-dependabot-pr.sh "$REPO" "$NUMBER")
-          jq . <<< "$decision"
-          printf 'decision=%s\n' "$(jq -c 'del(.reasons)' <<< "$decision")" >> "$GITHUB_OUTPUT"
-
-  apply:
-    needs: inspect
-    if: vars.DEPENDABOT_POLICY_ENABLED == 'true' && github.event_name != 'workflow_dispatch'
+  policy:
+    name: Dependabot Auto-merge Policy
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
       pull-requests: write
-      statuses: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # No checkout or execution of PR code. Use Dependabot's official metadata.
+      - name: Fetch Dependabot metadata
+        id: metadata
+        if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+        uses: dependabot/fetch-metadata@v2
         with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
-          persist-credentials: false
-      - name: Publish policy status and optionally enable native auto-merge
+          github-token: ${{ github.token }}
+
+      - name: Select stable npm patch updates
+        id: policy
+        if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          DECISION: ${{ needs.inspect.outputs.decision }}
-          EVENT_NAME: ${{ github.event_name }}
-          OWNER_COMMENT: ${{ github.event.comment.author_association == 'OWNER' && github.event.comment.user.login == github.repository_owner }}
-          COMMENT_BODY: ${{ github.event.comment.body || '' }}
-          AUTO: ${{ vars.DEPENDABOT_AUTO_MERGE_ENABLED == 'true' }}
+          ECOSYSTEM: ${{ steps.metadata.outputs.package-ecosystem }}
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+          DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies }}
+          DRAFT: ${{ github.event.pull_request.draft }}
         shell: bash
         run: |
           set -euo pipefail
-          mode=evaluate
-          approval=''
-          if [[ "$EVENT_NAME" == issue_comment ]]; then
-            [[ "$OWNER_COMMENT" == true && "$COMMENT_BODY" =~ ^/dependabot[[:space:]]approve[[:space:]]([a-f0-9]{40})$ ]]
-            mode=approve
-            approval="${BASH_REMATCH[1]}"
+          eligible=false
+          if [[ "$DRAFT" == false && "$ECOSYSTEM" == npm_and_yarn && "$UPDATE_TYPE" == version-update:semver-patch && -n "$DEPENDENCIES" ]]; then
+            # Require complete official metadata for every member of a group.
+            if jq -e '
+              def stable: type == "string" and test("^[1-9][0-9]*\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$");
+              type == "array" and length > 0 and
+              all(.[]; .updateType == "version-update:semver-patch" and
+                (.previousVersion | stable) and (.newVersion | stable) and
+                ((.previousVersion | split(".") | .[0:2]) == (.newVersion | split(".") | .[0:2])) and
+                ((.newVersion | split(".") | .[2] | tonumber) > (.previousVersion | split(".") | .[2] | tonumber)))
+            ' <<< "$DEPENDENCIES" >/dev/null; then
+              eligible=true
+            fi
           fi
-          printf '%s\n' "$DECISION" > "$RUNNER_TEMP/dependabot-decision.json"
-          bash scripts/ci/apply-dependabot-policy.sh "$REPO" "$RUNNER_TEMP/dependabot-decision.json" "$AUTO" "$mode" "$approval"
+          printf 'eligible=%s\n' "$eligible" >> "$GITHUB_OUTPUT"
+          echo "Eligible for native auto-merge: $eligible"
+
+      - name: Enable or clear native auto-merge
+        if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository && vars.DEPENDABOT_AUTO_MERGE_ENABLED == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          ELIGIBLE: ${{ steps.policy.outputs.eligible }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          state=$(gh pr view "$PR_NUMBER" --json headRefOid,autoMergeRequest)
+          jq -e --arg head "$HEAD_SHA" '.headRefOid == $head' <<< "$state" >/dev/null
+          active=$(jq -r '.autoMergeRequest != null' <<< "$state")
+          if [[ "$ELIGIBLE" == true ]]; then
+            if [[ "$active" != true ]]; then
+              gh pr merge "$PR_NUMBER" --auto --merge --match-head-commit "$HEAD_SHA"
+            fi
+          elif [[ "$active" == true ]]; then
+            gh pr merge "$PR_NUMBER" --disable-auto
+          fi

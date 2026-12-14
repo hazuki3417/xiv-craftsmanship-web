@@ -25,6 +25,4 @@ jobs:
           bash -n .github/scripts/release-state.sh
           for script in scripts/ci/*.sh; do bash -n "$script"; done
           bash scripts/ci/test-path-filters.sh
-          bash scripts/ci/test-dependabot-policy.sh
-          bash scripts/ci/test-dependabot-integration.sh
           python3 -m py_compile .github/scripts/registry-inspect.py
