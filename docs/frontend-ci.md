@@ -32,6 +32,12 @@ npm run build:next
 
 型チェックCIでは `check:openapi` で再生成結果とコミット済みコードの一致を検証する。通常のビルド・開発・テストはGit管理された生成コードを使用する。Node.js 24、npm ciによるlockfile準拠のインストール、Vitestの非watch実行を使用する。BiomeのローカルLintは生成コードを除くsrc全体を対象にする。StorybookテストとVRTの実行手順はVRTガイドを参照する。
 
+## Node.js バージョン方針
+
+Node.js の採用メジャーバージョンは `package.json` の `engines.node`（現在は24系）を基準とする。Devbox、CI、VRT、製品Dockerのbuilder/runnerを同じメジャーに揃える。パッチバージョンの完全一致は要求しない。製品Dockerのベースイメージはbuilder/runnerで同じタグとdigestを指定する。
+
+Dependabotでは製品DockerのNode.jsメジャー更新を除外し、同一メジャー内の更新を継続する。メジャー移行は個別の変更として互換性を確認し、開発・CI・VRT・Dockerの設定をまとめて更新する。Docker Build CIはbuilderとrunnerの実際のNode.jsメジャーがenginesの方針に一致することを検証する。依存更新の提案だけでバージョン方針を変更しない。
+
 ## 基本CI
 
 - frontend-unit-test.yml / frontend-typecheck.yml / frontend-lint.yml / frontend-build.yml は独立したワークフロー。対象差分は各YAMLのpathsに従う。
