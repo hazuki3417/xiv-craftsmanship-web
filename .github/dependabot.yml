@@ -51,7 +51,30 @@ updates:
       time: "09:30"
       timezone: Asia/Tokyo
     groups:
-      github-actions:
+      github-actions-patch:
+        applies-to: version-updates
         patterns:
           - "*"
+        exclude-patterns:
+          - "dependabot/fetch-metadata"
+        update-types:
+          - "patch"
+
+      github-actions-minor:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "dependabot/fetch-metadata"
+        update-types:
+          - "minor"
+
+      github-actions-major:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "dependabot/fetch-metadata"
+        update-types:
+          - "major"
     open-pull-requests-limit: 5
