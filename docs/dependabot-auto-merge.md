@@ -14,6 +14,12 @@
 
 minor、major、0.x、プレリリース、間接依存、Docker、GitHub Actions、メンテナー変更指標あり、判定不能、上記に該当しないファイルの変更は手動マージとする。セキュリティ更新も同じ条件で判定し、検査の省略や例外的な自動マージは行わない。アラート検索は有効化しない。メンテナー変更指標はパッケージ所有者の独立した監査ではない。
 
+### npmのグループ設定
+
+通常のバージョン更新を `npm-patch`、`npm-minor`、`npm-major` に分割する。更新種別の混在によってpatch更新が手動マージになることを減らす。各グループの `applies-to: version-updates` はセキュリティ更新のグループ設定ではない。自動マージの可否はグループ名ではなく、実際のメタデータと変更ファイルをもとに判定する。0.xのpatchや判定不能な更新が混在する場合、patchグループでも手動マージとする。
+
+グループ設定変更後、Dependabotの更新確認で既存PRが閉じられたり再作成されたりする場合がある。新規PRの内容と実行結果を確認する。DockerとGitHub Actionsのグループは変更しない。
+
 ### メタデータ・権限
 
 [fetch-metadata v3.1.0](https://github.com/dependabot/fetch-metadata/releases/tag/v3.1.0) を完全なSHA `25dd0e34f4fe68f24cc83900b1fe3fe149efef98` で固定する。[公式出力仕様](https://github.com/dependabot/fetch-metadata/blob/v3.1.0/action.yml) の `updated-dependencies-json` を使用し、配列内の `prevVersion`、`newVersion`、`updateType` 等を全件判定する。集約 `update-type` は判定不能な項目を除いて最大の更新種別を返すため、単独では使用しない。コミット検証は無効化しない。公式メタデータは依存更新情報であり、lockfile内の全変更を独自監査するものではない。
@@ -44,10 +50,9 @@ flowchart TD
 
 1. ワークフローをdevelopへ手動でマージする。変数 `DEPENDABOT_AUTO_MERGE_ENABLED` は未設定またはfalse、Allow auto-mergeは無効のままにする。
 2. Settings → Rules → Rulesetsでdevelop向けの既存RulesetをActiveにし、PR必須、承認数0、最新base必須、下記の必須ステータスチェックを追加する。既存の削除・force-push禁止は維持し、Bypassを追加しない。従来のブランチ保護も確認する。mainは変更しない。
-3. 既存PR #92（Actions）、#93（npm混合）、#94（Docker）を更新・再実行し、対象外となることを確認する。新規の安定版npm patch PRで正例を確認する。変数未設定のままなのでAuto-mergeは設定されない。
+3. 既存PR #92（Actions）、#93（npm混合）、#94（Docker）を更新・再実行し、対象外となることを確認する。対象外の検証後にnpmグループをpatch/minor/majorに分割し、新規の安定版npm patch PRで正例を確認する。変数未設定のままなのでAuto-mergeは設定されない。
 4. 必須チェックの失敗・キャンセル時にマージが禁止されること、新HEADに対してチェックが必要になることを確認する。Policyチェックの発行元、Rulesetsの実効設定、GITHUB_TOKENの書き込み権限を確認する。
 5. Settings → General → Pull Requests で Allow auto-mergeを有効にする。既存のmerge commit方式を維持する。Settings → Secrets and variables → Actions → Variablesで `DEPENDABOT_AUTO_MERGE_ENABLED=true` を設定する。対象PRで `gh pr merge --auto --merge --match-head-commit` が実行され、必須チェック成功後にマージされることを確認する。
-6. 既存PRを負例として検証した後、Dependabotのnpmグループをpatch/minor/majorに分割する。グループ分割は既存PRの再作成に影響し得るため、別の変更として実施する。
 
 | 必須チェック | 発行元 |
 | --- | --- |
