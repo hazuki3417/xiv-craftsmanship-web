@@ -22,22 +22,11 @@ jobs:
       pull-requests: write
     steps:
       # Keep this check on pull_request so it belongs to the PR, not the base.
-      # No checkout or execution of PR code.
-      - name: Fetch Dependabot metadata
-        id: metadata
-        if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
-        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
-        with:
-          github-token: ${{ github.token }}
-          skip-verification: false
-          skip-commit-verification: false
-
-      - name: Select stable npm patch updates
-        id: policy
+      # Never check out or execute PR code in this write-capable job.
+      - name: Inspect changed files
+        id: files
         if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
         env:
-          DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
-          DRAFT: ${{ github.event.pull_request.draft }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -46,42 +35,55 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          state=$(gh pr view "$PR_NUMBER" --json headRefOid,baseRefName,state)
+          jq -e --arg head "$HEAD_SHA" '.headRefOid == $head and .baseRefName == "develop" and .state == "OPEN"' <<< "$state" >/dev/null
+          pages=$(gh api --paginate --slurp "repos/$GH_REPO/pulls/$PR_NUMBER/files?per_page=100")
+          jq -e --arg count "$CHANGED_FILES" '
+            type == "array" and all(.[]; type == "array") and
+            (map(.[]) | length == ($count | tonumber) and length > 0)
+          ' <<< "$pages" >/dev/null
+          jq 'map(.[])' <<< "$pages" > "$RUNNER_TEMP/dependabot-files.json"
+          inspect=true
+          # A PR changing this workflow must not execute its updated metadata Action.
+          if jq -e 'any(.[]; .filename == ".github/workflows/dependabot-policy.yml" or .previous_filename == ".github/workflows/dependabot-policy.yml")' "$RUNNER_TEMP/dependabot-files.json" >/dev/null; then
+            inspect=false
+          fi
+          printf 'inspect=%s\n' "$inspect" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch Dependabot metadata
+        id: metadata
+        if: steps.files.outputs.inspect == 'true'
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ github.token }}
+          skip-verification: false
+          skip-commit-verification: false
+
+      - name: Select eligible dependency updates
+        id: policy
+        if: steps.files.outcome == 'success'
+        env:
+          DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+          INSPECT: ${{ steps.files.outputs.inspect }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
           eligible=false
-          if [[ "$DRAFT" == false ]]; then
-            # Reject missing/malformed output; do not rely on aggregate update-type.
+          if [[ "$DRAFT" == false && "$INSPECT" == true ]]; then
             jq -e 'type == "array" and length > 0' <<< "$DEPENDENCIES" >/dev/null
-            if jq -e '
-              def stable: type == "string" and test("^[1-9][0-9]*\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$");
-              def greater_decimal($old): (length > ($old | length)) or (length == ($old | length) and . > $old);
-              all(.[];
-                type == "object" and
-                .packageEcosystem == "npm_and_yarn" and .directory == "/" and
-                (.dependencyName | type == "string" and length > 0) and
-                (.dependencyType == "direct:production" or .dependencyType == "direct:development") and
-                .maintainerChanges == false and
-                .updateType == "version-update:semver-patch" and
-                (.prevVersion | stable) and (.newVersion | stable) and
-                ((.prevVersion | split(".") | .[0:2]) == (.newVersion | split(".") | .[0:2])) and
-                ((.prevVersion | split(".") | .[2]) as $old |
-                  (.newVersion | split(".") | .[2] | greater_decimal($old)))
-              )
-            ' <<< "$DEPENDENCIES" >/dev/null; then
-              # The only permitted changed paths are the root npm manifest/lockfile.
-              state=$(gh pr view "$PR_NUMBER" --json headRefOid,baseRefName,isDraft,state)
-              jq -e --arg head "$HEAD_SHA" '.headRefOid == $head and .baseRefName == "develop" and .state == "OPEN" and .isDraft == false' <<< "$state" >/dev/null
-              files=$(gh api --paginate --slurp "repos/$GH_REPO/pulls/$PR_NUMBER/files?per_page=100")
-              jq -e --arg count "$CHANGED_FILES" '
-                type == "array" and all(.[]; type == "array") and
-                (map(.[]) | length == ($count | tonumber) and length > 0)
-              ' <<< "$files" >/dev/null
-              if jq -e '
-                map(.[]) | all(.[];
-                  .status == "modified" and
-                  (.filename == "package.json" or .filename == "package-lock.json")
-                )
-              ' <<< "$files" >/dev/null; then
-                eligible=true
-              fi
+            # Read the policy from the immutable base commit, not from the PR.
+            gh api -H 'Accept: application/vnd.github.raw+json' \
+              "repos/$GH_REPO/contents/scripts/ci/dependabot-policy.jq?ref=$BASE_SHA" \
+              > "$RUNNER_TEMP/dependabot-policy.jq"
+            eligible=$(jq -c --slurpfile files "$RUNNER_TEMP/dependabot-files.json" \
+              -f "$RUNNER_TEMP/dependabot-policy.jq" <<< "$DEPENDENCIES")
+            if [[ "$eligible" != true && "$eligible" != false ]]; then
+              echo "::error::Unexpected dependency policy result"
+              exit 1
             fi
           fi
           printf 'eligible=%s\n' "$eligible" >> "$GITHUB_OUTPUT"
