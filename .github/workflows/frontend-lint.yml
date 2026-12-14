@@ -11,6 +11,8 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/frontend-lint.yml"
+      - ".github/config/path-filters.json"
+      - "scripts/ci/detect-changes.sh"
       - ".github/actions/setup-project/**"
       - "!**/*.md"
       - "!**/*.mdx"
