@@ -5,8 +5,12 @@
     "^scripts/ci/(detect-changes|check-gate-results|test-path-filters)\\.sh$"
   ],
   "lint": {
-    "include": ["^src/.*\\.tsx?$"],
-    "exclude": ["^src/openapi/"],
+    "include": [
+      "^src/.*\\.tsx?$"
+    ],
+    "exclude": [
+      "^src/openapi/"
+    ],
     "full": [
       "^biome\\.json$",
       "^package(-lock)?\\.json$",
@@ -24,6 +28,19 @@
       "^scripts/check-node-version\\.sh$",
       "^\\.github/workflows/frontend-docker-build\\.yml$"
     ],
-    "exclude": ["\\.mdx?$"]
+    "exclude": [
+      "\\.mdx?$"
+    ]
+  },
+  "typecheck": {
+    "include": [
+      "\\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$",
+      "^schemas/",
+      "^tsconfig\\.json$",
+      "^package(-lock)?\\.json$",
+      "^\\.github/actions/setup-project/",
+      "^\\.github/workflows/frontend-typecheck\\.yml$"
+    ],
+    "exclude": []
   }
 }

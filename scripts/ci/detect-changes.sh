@@ -22,12 +22,14 @@ jq -n --slurpfile config .github/config/path-filters.json \
   def patterns: type == "array" and all(.[]; type == "string" and length > 0);
   def matches($rules): . as $path | any($rules[]; . as $rule | $path | test($rule));
   (if ($config | length) != 1 then error("Expected one filter configuration") else $config[0] end) as $c
+  | ($c | del(.all, .lint) | to_entries) as $checks
   | if (($c.all | patterns) and ($c.lint.include | patterns) and
         ($c.lint.exclude | patterns) and ($c.lint.full | patterns) and
-        ($c["docker-build"].include | patterns) and ($c["docker-build"].exclude | patterns))
+        ($c | has("docker-build") and has("typecheck")) and
+        all($checks[]; (.value.include | patterns) and (.value.exclude | patterns)))
     then . else error("Invalid filter configuration") end
   | [$c.all[], $c.lint.include[], $c.lint.exclude[], $c.lint.full[],
-     $c["docker-build"].include[], $c["docker-build"].exclude[]] as $rules
+     ($checks[].value | .include[], .exclude[])] as $rules
   | reduce $rules[] as $rule (true; ("" | test($rule)) as $valid | .)
   | ($all | paths) as $changed
   | ($existing | paths) as $present
@@ -38,6 +40,7 @@ jq -n --slurpfile config .github/config/path-filters.json \
         mode: (if $full or any($changed[]; matches($c.lint.full)) then "full"
                elif ($lint_files | length) > 0 then "changed" else "skip" end),
         files: $lint_files
-      },
-      "docker-build": ($full or any($changed[]; matches($c["docker-build"].include) and (matches($c["docker-build"].exclude) | not)))
-    }'
+      }
+    } + (reduce $checks[] as $check ({};
+      .[$check.key] = ($full or any($changed[];
+        matches($check.value.include) and (matches($check.value.exclude) | not)))))'
