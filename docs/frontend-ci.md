@@ -5,7 +5,7 @@
 | 検証 | 責務・実行環境 | 実行条件 |
 | --- | --- | --- |
 | 型チェック | TypeScript・OpenAPI生成コードと正本の一致検証 | develop/main向けPRの対象差分、手動、GHCR公開前 |
-| Lint | Biome、変更されたsrcのTS/TSX | 同上 |
+| Lint | Biome、差分またはsrc全件 | 同上 |
 | Build | Next.js本番ビルド | 同上 |
 | Unit | Vitest、Domain/Application/Infrastructure・表示用純粋関数 | 同上 |
 | Interaction | Storybook play、Chromium、共有3画面幅 | develop/main向けPRの対象差分、手動、GHCR公開前 |
@@ -48,8 +48,10 @@ builder/runner のイメージをビルドし、実際の Node.js メジャー�
 
 ## 基本CI
 
-- frontend-unit-test.yml / frontend-typecheck.yml / frontend-lint.yml / frontend-build.yml は独立したワークフロー。対象差分は各YAMLのpathsに従う。
-- PRのLintは変更されたsrcのTS/TSXに限定し、削除済みファイルを除外する。手動・再利用実行の比較条件はワークフローに従う。ローカル全件Lintも利用できる。
+Lint / Typecheck / Unit / Build / Interaction は Checkout 後にローカル Composite Action `.github/actions/setup-project/action.yml`を呼び出し、Node.js セットアップ・npm キャッシュ・npm ci を共通化する。共通 Action の変更時は利用する5検査を実行する。Checkout・検査コマンド・Chromium のセットアップは各 Workflow に残す。Docker Build / VRT はコンテナ環境を使用する。結合テスト・生成依頼の共通化は別途評価する。
+
+- frontend-unit-test.yml / frontend-typecheck.yml / frontend-lint.yml / frontend-build.yml は再利用可能なワークフロー。PRの実行条件はQuality Gateの外部設定に従う。
+- PRのLintは通常、merge-baseからの変更されたsrcのTS/TSXに限定し、削除済みファイルと生成コードを除外する。Biome設定・依存関係・Lint実装・共通Action・品質ゲート関連の変更時、および非PRの手動・再利用実行時はsrc全件を検査する。`bash scripts/ci/lint-frontend.sh` で全件、`bash scripts/ci/lint-frontend.sh <base-ref> <head-ref>` で差分判定をローカル再現できる（対象headに対応するソースをcheckoutし、Git/Bash/jq/Node.js/npmとインストール済み依存が必要）。
 - 変更箇所の問題を修正し、Lintやテストを無効化して通過させない。
 - `npm run check:format` はsrc全体のフォーマット検証、`npm run format:src` は整形の適用を行う。PRの差分Lintとは独立している。
 - CIはnpm ci、読み取り権限、PR更新時の旧実行キャンセルを基本とする。成功は実際のActions結果で確認する。
@@ -60,8 +62,24 @@ builder/runner のイメージをビルドし、実際の Node.js メジャー�
 
 開発用GHCR公開はdevelopから手動実行する。mainの既存公開条件は維持し、PRはビルド検証のみ。Smoke・E2Eは手動実行のみとし、イメージ公開完了とテスト対象の組合せを確認してから実行する。PR・push・イメージ公開によるE2E連動とリポジトリ間の自動実行連携は対象外。[デプロイガイド](./deployment.md)・[結合テスト運用ADR](./decisions/integration-testing-policy.md)を参照する。
 
-## PRの発火条件
+## 変更影響ルールと品質ゲート
 
-Markdownのみの差分では自動検証を起動しない。各CIは自身のワークフローと実行に関係するソース・依存関係・設定に限定する。他のCIのYAML変更だけでは発火しない。UnitはStoryの契約テストを含むためsrc内のStory変更も対象。Interaction/VRTは単体テストファイルを対象外とし、VRTのREADME変更も除外する。Typecheck/Buildはtsconfigの対象となるテスト・設定のTypeScriptも検証する。GHCRのPRビルド検証と公開前の再利用CI、mainの公開条件は維持する。結合テストはPRのパス判定の対象外とする。
+`.github/config/path-filters.json` を変更影響の正本とする。jq正規表現（ルート相対パス）で include/exclude、lint.full、all（全検査）、ignored（検査不要の既知パス）を定義する。未知パス・空差分・共通ルール変更は全検査。Git/設定解析失敗は不合格。移動は削除・追加として扱う。
 
-パス判定はPR全体の差分に基づく。手動実行・workflow_callはパス制限を受けない。必須チェック設定にパス制限付きワークフローを登録する場合はスキップ時の待機状態に注意する。
+```sh
+bash scripts/ci/detect-changes.sh develop HEAD # PR相当
+bash scripts/ci/detect-changes.sh # 全検査計画
+bash scripts/ci/test-path-filters.sh # 回帰テスト
+```
+
+PRはpaths制限なしでQuality Gateを起動し、変更検知→必要な再利用Workflow→Quality Gate Resultの順に処理する。Lintは差分/全件、他検査は対象なら全件。集約は期待実行のsuccess、期待省略のskippedのみ合格とし、検知失敗・欠落・キャンセル・予期しない実行を不合格とする。手動・非PR呼び出しは全検査。GHCR Build Validationは公開せずbuildxを検証し、公開Workflowは既存の手動運用を維持する。VRT比較には承認済み画像が必要で、候補生成は手動のみ。CodeQLは独立して既存のPR/push/schedule/dispatchを維持する。RulesetsにはQuality Gate ResultとCodeQLの実際のチェック名を確認して登録する（別途設定）。
+
+```mermaid
+flowchart TD
+  A[PR / 手動 / release caller] --> B[変更検知]
+  C[path-filters.json] --> B
+  B --> D[必要な検査を並列実行]
+  B --> E[Quality Gate Result]
+  D --> E
+  E --> F[合格時のみ後続処理]
+```

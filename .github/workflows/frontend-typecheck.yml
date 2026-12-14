@@ -1,22 +1,6 @@
 name: CI / Frontend Typecheck
 
 on:
-  pull_request:
-    branches: [develop, main]
-    paths:
-      - "**/*.ts"
-      - "**/*.tsx"
-      - "**/*.js"
-      - "**/*.mjs"
-      - "**/*.jsx"
-      - "**/*.mts"
-      - "schemas/**"
-      - "tsconfig.json"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/frontend-typecheck.yml"
-      - "!**/*.md"
-      - "!**/*.mdx"
   workflow_call:
   workflow_dispatch:
 
@@ -33,13 +17,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: "26"
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - name: Install dependencies
-        run: npm ci
+      - uses: ./.github/actions/setup-project
       - name: Verify generated OpenAPI client
         run: npm run check:openapi
       - name: TypeScript

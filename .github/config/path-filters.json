@@ -1,0 +1,141 @@
+{
+  "all": [
+    "^\\.github/config/path-filters\\.json$",
+    "^\\.github/workflows/quality-gate\\.yml$",
+    "^scripts/ci/(detect-changes|check-gate-results|test-path-filters)\\.sh$"
+  ],
+  "lint": {
+    "include": [
+      "^src/.*\\.tsx?$"
+    ],
+    "exclude": [
+      "^src/openapi/"
+    ],
+    "full": [
+      "^biome\\.json$",
+      "^package(-lock)?\\.json$",
+      "^\\.github/workflows/frontend-lint\\.yml$",
+      "^\\.github/actions/setup-project/",
+      "^scripts/ci/lint-frontend\\.sh$"
+    ]
+  },
+  "docker-build": {
+    "include": [
+      "^docker/",
+      "^\\.dockerignore$",
+      "^package(-lock)?\\.json$",
+      "^next\\.config\\.mjs$",
+      "^scripts/check-node-version\\.sh$",
+      "^\\.github/workflows/frontend-docker-build\\.yml$"
+    ],
+    "exclude": [
+      "\\.mdx?$"
+    ]
+  },
+  "typecheck": {
+    "include": [
+      "\\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$",
+      "^schemas/",
+      "^tsconfig\\.json$",
+      "^package(-lock)?\\.json$",
+      "^\\.github/actions/setup-project/",
+      "^\\.github/workflows/frontend-typecheck\\.yml$"
+    ],
+    "exclude": []
+  },
+  "unit-test": {
+    "include": [
+      "^src/.*\\.tsx?$",
+      "^vitest\\.config\\.ts$",
+      "^tsconfig\\.json$",
+      "^package(-lock)?\\.json$",
+      "^\\.github/actions/setup-project/",
+      "^\\.github/workflows/frontend-unit-test\\.yml$"
+    ],
+    "exclude": [
+      "\\.mdx?$"
+    ]
+  },
+  "ignored": [
+    "^README\\.md$",
+    "^docs/.*\\.mdx?$",
+    "^tests/vrt/README\\.md$",
+    "^docker/.*\\.mdx?$",
+    "^src/.*\\.mdx?$",
+    "^public/.*\\.mdx?$"
+  ],
+  "build": {
+    "include": [
+      "^src/",
+      "^public/",
+      "^package(-lock)?\\.json$",
+      "^tsconfig\\.json$",
+      "^next\\.config\\.mjs$",
+      "^\\.github/actions/setup-project/",
+      "^\\.github/workflows/frontend-build\\.yml$"
+    ],
+    "exclude": [
+      "^src/.*\\.test\\.tsx?$",
+      "^src/.*\\.stories\\.tsx?$",
+      "\\.mdx?$"
+    ]
+  },
+  "interaction": {
+    "include": [
+      "^src/",
+      "^public/",
+      "^\\.storybook/",
+      "^vitest\\.storybook\\.config\\.ts$",
+      "^package(-lock)?\\.json$",
+      "^tsconfig\\.json$",
+      "^next\\.config\\.mjs$",
+      "^\\.github/actions/setup-project/",
+      "^\\.github/workflows/storybook-interaction\\.yml$"
+    ],
+    "exclude": [
+      "^src/.*\\.test\\.tsx?$",
+      "\\.mdx?$"
+    ]
+  },
+  "vrt": {
+    "include": [
+      "^src/",
+      "^public/",
+      "^\\.storybook/",
+      "^tests/vrt/",
+      "^scripts/vrt/",
+      "^playwright\\.vrt\\.config\\.ts$",
+      "^compose\\.yaml$",
+      "^package(-lock)?\\.json$",
+      "^tsconfig\\.json$",
+      "^next\\.config\\.mjs$",
+      "^\\.github/workflows/storybook-vrt\\.yml$"
+    ],
+    "exclude": [
+      "^src/.*\\.test\\.tsx?$",
+      "\\.mdx?$"
+    ]
+  },
+  "ghcr-build": {
+    "include": [
+      "^docker/",
+      "^\\.dockerignore$",
+      "^package(-lock)?\\.json$",
+      "^next\\.config\\.mjs$",
+      "^\\.github/workflows/(ghcr-build|deploy-to-ghcr|publish-image)\\.yml$"
+    ],
+    "exclude": [
+      "\\.mdx?$"
+    ]
+  },
+  "workflow-validation": {
+    "include": [
+      "^\\.github/(workflows|actions|config|scripts)/",
+      "^\\.github/dependabot\\.yml$",
+      "^scripts/.*\\.(sh|py)$"
+    ],
+    "exclude": [
+      "\\.mdx?$"
+    ]
+  }
+}

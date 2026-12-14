@@ -1,18 +1,11 @@
 name: CI / Frontend Lint
 
 on:
-  pull_request:
-    branches: [develop, main]
-    paths:
-      - "src/**/*.ts"
-      - "src/**/*.tsx"
-      - "biome.json"
-      - "package.json"
-      - "package-lock.json"
-      - ".github/workflows/frontend-lint.yml"
-      - "!**/*.md"
-      - "!**/*.mdx"
   workflow_call:
+    inputs:
+      mode:
+        type: string
+        default: full
   workflow_dispatch:
 
 permissions:
@@ -30,38 +23,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: "26"
-          cache: npm
-          cache-dependency-path: package-lock.json
-      - name: Install dependencies
-        run: npm ci
-      - name: Lint changed frontend TypeScript files
+      - uses: ./.github/actions/setup-project
+      - name: Lint frontend
         env:
+          LINT_MODE: ${{ inputs.mode || 'full' }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         shell: bash
         run: |
-          base="${PR_BASE_SHA:-$(git rev-parse HEAD^)}"
-          head="${PR_HEAD_SHA:-$(git rev-parse HEAD)}"
-          # Ignore unchanged-content renames caused by flattening app/src to src.
-          # Changed/new files are still checked. Diff from the repository root.
-          mapfile -d '' -t changed < <(git diff -M --name-only -z --diff-filter=ACM "$base" "$head" --)
-          files=()
-          for file in "${changed[@]}"; do
-            case "$file" in
-              src/openapi/*)
-                ;;
-              src/*.ts|src/*.tsx)
-                files+=("$file")
-                ;;
-            esac
-          done
-          if (( ${#files[@]} == 0 )); then
-            echo "No changed frontend TypeScript files to lint."
-            exit 0
-          fi
-          printf 'Linting changed frontend files:\\n'
-          printf '  %s\\n' "${files[@]}"
-          npm exec -- biome lint "${files[@]}"
+          case "$LINT_MODE" in
+            changed) bash scripts/ci/lint-frontend.sh "$PR_BASE_SHA" "$PR_HEAD_SHA" ;;
+            full) bash scripts/ci/lint-frontend.sh ;;
+            *) echo "Invalid Lint mode: $LINT_MODE" >&2; exit 1 ;;
+          esac
