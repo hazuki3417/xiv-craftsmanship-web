@@ -38,7 +38,7 @@ Node.js の採用メジャーバージョンは `package.json` の `engines.node
 
 Dependabotによるメジャー更新の提案も受け付けるが、単独ではマージせず、採用バージョン方針との整合を確認する。メジャー移行は個別の変更として互換性を確認し、開発・CI・VRT・Dockerの設定をまとめて更新する。Docker Build CIはbuilderとrunnerの実際のNode.jsメジャーがenginesの方針に一致することを検証する。依存更新の提案だけでバージョン方針を変更しない。
 
-ローカルでもリポジトリルートから同じ検証を実行できる（Bash、Python 3、Docker が必要）。
+ローカルでもリポジトリルートから同じ検証を実行できる（Bash、jq、Docker が必要）。
 
 ```sh
 bash scripts/check-node-version.sh

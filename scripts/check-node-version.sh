@@ -12,7 +12,37 @@ if [[ -n "$reuse" && "$reuse" != "--reuse-runtime-image" ]]; then
   exit 2
 fi
 
-expected=$(python3 -c 'import json,re; s=json.load(open("package.json"))["engines"]["node"]; m=re.fullmatch(r">=(\d+)\.0\.0 <(\d+)",s); assert m and int(m[2]) == int(m[1])+1; print(m[1])')
+# Parse JSON with jq; validate the supported single-major range in Bash.
+range=$(jq -er '.engines.node | strings' package.json)
+pattern='^>=([1-9][0-9]*)\.0\.0 <([1-9][0-9]*)
+dockerfile=docker/xiv-craftsmanship-web/Dockerfile
+builder=xiv-craftsmanship-web:ci-builder
+runtime=xiv-craftsmanship-web:ci
+
+docker build --target builder -f "$dockerfile" -t "$builder" .
+if [[ "$reuse" != "--reuse-runtime-image" ]]; then
+  docker build -f "$dockerfile" -t "$runtime" .
+fi
+
+for image in "$builder" "$runtime"; do
+  actual=$(docker run --rm --entrypoint node "$image" -p 'process.versions.node.split(".")[0]')
+  if [[ "$actual" != "$expected" ]]; then
+    echo "$image: expected Node.js $expected, got $actual" >&2
+    exit 1
+  fi
+  echo "$image: Node.js $actual matches policy"
+done
+
+if [[ ! "$range" =~ $pattern ]]; then
+  echo "Unsupported engines.node range: $range" >&2
+  exit 1
+fi
+expected="${BASH_REMATCH[1]}"
+upper="${BASH_REMATCH[2]}"
+if (( upper != expected + 1 )); then
+  echo "engines.node must describe a single major version: $range" >&2
+  exit 1
+fi
 dockerfile=docker/xiv-craftsmanship-web/Dockerfile
 builder=xiv-craftsmanship-web:ci-builder
 runtime=xiv-craftsmanship-web:ci
