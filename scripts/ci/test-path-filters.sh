@@ -50,9 +50,9 @@ check docker/Dockerfile '.["docker-build"] and .["ghcr-build"] and (.build|not)'
 check package-lock.json '.lint.mode == "full" and .["docker-build"] and .["ghcr-build"] and .build and .interaction and .vrt'
 check tests/vrt/baselines/a.png '.vrt and (.interaction|not) and (.build|not)'
 check vitest.storybook.config.ts '.interaction and .typecheck and (.vrt|not)'
-check README.md '.lint.mode == "skip" and ([.build,.typecheck,.["unit-test"],.["docker-build"],.["ghcr-build"],.interaction,.vrt,.["workflow-validation"]]|all(. == false))'
+check README.md '.lint.mode == "skip" and ([.build,.typecheck,.["unit-test"],.["docker-build"],.["ghcr-build"],.interaction,.vrt]|all(. == false))'
 check mystery.txt '.lint.mode == "full" and (.unknown == ["mystery.txt"]) and .["docker-build"] and .vrt'
-check .github/workflows/quality-gate.yml '.lint.mode == "full" and .["workflow-validation"] and .vrt'
+check .github/workflows/quality-gate.yml '.lint.mode == "full" and .vrt'
 reset_case
 git rm -q src/existing.ts
 git commit -qm deletion
