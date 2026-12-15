@@ -7,7 +7,7 @@ fi
 jq -e -n --slurpfile plans "$1" --slurpfile results "$2" '
   if ($plans | length) != 1 or ($results | length) != 1 then error("Expected one plan and one result") else . end
   | $plans[0] as $p | $results[0] as $r
-  | ["build","docker-build","ghcr-build","interaction","typecheck","unit-test","vrt","workflow-validation"] as $checks
+  | ["build","docker-build","ghcr-build","interaction","typecheck","unit-test","vrt"] as $checks
   | if ($r.detect.result != "success") or (($p.lint.mode | IN("full","changed","skip")) | not)
        or any($checks[]; . as $k | ($p[$k] | type) != "boolean")
     then error("Missing or invalid detection result") else . end

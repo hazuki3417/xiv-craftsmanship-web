@@ -8,6 +8,7 @@
 - `playwright.vrt.config.ts` はStorybookを起動し、ブラウザ・ロケール・スナップショット・レポートの設定を管理します。
 - `compose.yaml` はpackage-lock.jsonのPlaywrightバージョンに対応するイメージとNode.js 26を用いてVRTの環境を分離します。
 - CIでは操作テストとVRTを独立したワークフローで実行します。
+- VRT比較ではGitHub Actionsのmatrixで4 Runnerに分割し、各RunnerでPlaywrightの `--workers=2 --shard=N/4`（Nは1〜4）を指定します。既存の `fullyParallel: true` によりテストケース単位で分割され、全Shardが成功した場合のみVRTが合格します。一つのShardが失敗しても他のShardは継続され、診断情報は `vrt-compose-diagnostics-1` から `vrt-compose-diagnostics-4` に個別に保存されます。候補画像の生成は従来どおり単一Runnerで実行されます。
 
 VRTはStorybookのキャンバスの撮影・比較に限定します。アプリケーションのE2Eは別のPlaywright設定と公開済みWeb/API/DBイメージを使用します。[結合テストガイド](../../docs/integration-testing.md)を参照してください。
 

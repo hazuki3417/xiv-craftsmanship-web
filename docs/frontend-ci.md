@@ -72,6 +72,8 @@ bash scripts/ci/detect-changes.sh # 全検査計画
 bash scripts/ci/test-path-filters.sh # 回帰テスト
 ```
 
+Workflowの構築・変更時の動作は実際のWorkflowの実行結果で確認する。Workflowの構文検査やCIスクリプトのテストを実行するための専用Workflowは設けない。上記の回帰テストは必要に応じてローカルで実行する。
+
 PRはpaths制限なしでQuality Gateを起動し、変更検知→必要な再利用Workflow→Quality Gate Resultの順に処理する。Lintは差分/全件、他検査は対象なら全件。集約は期待実行のsuccess、期待省略のskippedのみ合格とし、検知失敗・欠落・キャンセル・予期しない実行を不合格とする。手動・非PR呼び出しは全検査。GHCR Build Validationは公開せずbuildxを検証し、公開Workflowは既存の手動運用を維持する。VRT比較には承認済み画像が必要で、候補生成は手動のみ。CodeQLは独立して既存のPR/push/schedule/dispatchを維持する。RulesetsにはQuality Gate ResultとCodeQLの実際のチェック名を確認して登録する（別途設定）。
 
 ```mermaid
