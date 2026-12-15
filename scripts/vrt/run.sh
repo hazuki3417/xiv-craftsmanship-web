@@ -12,5 +12,5 @@ node -e 'const expected = process.env.VRT_PLAYWRIGHT_VERSION; for (const name of
 if [[ "${VRT_UPDATE:-}" == "1" ]]; then
   npm run test:visual:update
 else
-  npm run test:visual
+  npm run test:visual -- "$@"
 fi
