@@ -127,15 +127,5 @@
     "exclude": [
       "\\.mdx?$"
     ]
-  },
-  "workflow-validation": {
-    "include": [
-      "^\\.github/(workflows|actions|config|scripts)/",
-      "^\\.github/dependabot\\.yml$",
-      "^scripts/.*\\.(sh|py)$"
-    ],
-    "exclude": [
-      "\\.mdx?$"
-    ]
   }
 }
