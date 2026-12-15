@@ -28,13 +28,17 @@ jobs:
         run: |
           bash scripts/vrt/compose.sh run --rm --entrypoint /bin/bash vrt -euc '
             node --version
+            node -p "JSON.stringify({availableParallelism: require(\"node:os\").availableParallelism(), totalMemoryBytes: require(\"node:os\").totalmem()})"
+            for f in /sys/fs/cgroup/cpu.max /sys/fs/cgroup/memory.max; do
+              if test -r "$f"; then printf "%s: " "$f"; cat "$f"; fi
+            done
             fc-list | head -n 10 || true
           '
       - name: Compare approved baselines
         if: inputs.mode != 'generate'
         run: |
           if find tests/vrt/baselines -maxdepth 1 -name '*.png' -print -quit 2>/dev/null | grep -q .; then
-            bash scripts/vrt/compose.sh run --rm vrt
+            bash scripts/vrt/compose.sh run --rm vrt 'bash scripts/vrt/run.sh --workers=4'
           else
             echo "Approved VRT baselines are required for comparison. Run manual generate mode." >&2
             exit 1
