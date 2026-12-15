@@ -24,7 +24,7 @@ jq -ce -n --slurpfile config .github/config/path-filters.json --argjson force "$
   def selected($rule): matches($rule.include) and (matches($rule.exclude) | not);
   (if ($config | length) != 1 then error("Expected one configuration") else $config[0] end) as $c
   | ($c | del(.all, .ignored, .lint) | to_entries) as $checks
-  | ["build","docker-build","ghcr-build","interaction","typecheck","unit-test","vrt","workflow-validation"] as $required
+  | ["build","docker-build","ghcr-build","interaction","typecheck","unit-test","vrt"] as $required
   | if (($c.all | patterns) and ($c.ignored | patterns) and ($c.lint.include | patterns) and
         ($c.lint.exclude | patterns) and ($c.lint.full | patterns) and
         ([$checks[].key] | sort) == $required and
