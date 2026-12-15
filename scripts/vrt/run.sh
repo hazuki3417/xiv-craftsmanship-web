@@ -10,7 +10,7 @@ fi
 npm ci
 node -e 'const expected = process.env.VRT_PLAYWRIGHT_VERSION; for (const name of ["playwright", "@playwright/test", "playwright-core"]) { const actual = require(name + "/package.json").version; if (actual !== expected) { console.error(name + " version mismatch: " + actual + " != " + expected); process.exit(1) } }'
 if [[ "${VRT_UPDATE:-}" == "1" ]]; then
-  npm run test:visual:update
+  npm run test:visual:update -- "$@"
 else
   npm run test:visual -- "$@"
 fi

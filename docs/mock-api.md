@@ -14,7 +14,7 @@
 
 ## コード生成依頼
 
-[常設Issue #52](https://github.com/hazuki3417/xiv-craftsmanship-web/issues/52) に `/openapi generate <対象ブランチ>` とコメントするか、Actionsの `Automation / OpenAPI Code Generation` を対象ブランチ指定で手動実行する。生成結果の `src/openapi/` のみを生成元ブランチに向けたPRとして作成・更新する。差分なしならPRを作らない。レビュー・マージは手動。Issueコメントによる起動はワークフローがデフォルトブランチdevelopに導入された後に利用できる。
+[常設Issue #52](https://github.com/hazuki3417/xiv-craftsmanship-web/issues/52) に `/openapi generate <対象ブランチ>` とコメントするか、Actionsの `Automation / OpenAPI Code Generation` を対象ブランチ指定で手動実行する。生成結果の `src/openapi/` のみを生成元ブランチに向けたPRとして作成・更新する。差分なしならPRを作らない。利用者が候補PRをレビューしてマージする。Issueコメントによる起動はワークフローがデフォルトブランチdevelopに導入された後に利用できる。生成と候補PR作成は権限の異なるJobで実行される。生成後に対象ブランチが更新されている場合は、候補PRを作成せずに終了するため、利用者は再度生成を依頼する。Issueコメントと手動実行のどちらで依頼しても同じ候補ブランチに対する書き込みが制御される。
 
 ## 起動
 
