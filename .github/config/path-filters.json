@@ -19,14 +19,15 @@
       "^scripts/ci/lint-frontend\\.sh$"
     ]
   },
-  "docker-build": {
+  "container-validation": {
     "include": [
       "^docker/",
       "^\\.dockerignore$",
       "^package(-lock)?\\.json$",
       "^next\\.config\\.mjs$",
       "^scripts/check-node-version\\.sh$",
-      "^\\.github/workflows/frontend-docker-build\\.yml$"
+      "^\\.github/workflows/container-validation\\.yml$",
+      "^\\.github/workflows/(deploy-to-ghcr|publish-image)\\.yml$"
     ],
     "exclude": [
       "\\.mdx?$"
@@ -113,18 +114,6 @@
     ],
     "exclude": [
       "^src/.*\\.test\\.tsx?$",
-      "\\.mdx?$"
-    ]
-  },
-  "ghcr-build": {
-    "include": [
-      "^docker/",
-      "^\\.dockerignore$",
-      "^package(-lock)?\\.json$",
-      "^next\\.config\\.mjs$",
-      "^\\.github/workflows/(ghcr-build|deploy-to-ghcr|publish-image)\\.yml$"
-    ],
-    "exclude": [
       "\\.mdx?$"
     ]
   }

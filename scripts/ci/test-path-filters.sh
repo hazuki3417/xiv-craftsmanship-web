@@ -37,7 +37,7 @@ check() {
   git commit -qm case
   assert_plan "$file" "$assertion"
 }
-check src/a.ts '.lint.mode == "changed" and .typecheck and .["unit-test"] and .build and .interaction and .vrt and (.["docker-build"]|not) and (.["ghcr-build"]|not)'
+check src/a.ts '.lint.mode == "changed" and .typecheck and .["unit-test"] and .build and .interaction and .vrt and (.["container-validation"]|not)'
 check 'src/a b.tsx' '.lint.mode == "changed" and .lint.files == ["src/a b.tsx"]'
 check src/a.test.ts '.typecheck and .["unit-test"] and (.build|not) and (.interaction|not) and (.vrt|not)'
 check src/a.stories.tsx '.interaction and .vrt and .["unit-test"] and (.build|not)'
@@ -45,13 +45,13 @@ check src/openapi/a.ts '.lint.mode == "skip" and .typecheck and .["unit-test"]'
 check src/a.css '.build and .interaction and .vrt and (.["unit-test"]|not)'
 check schemas/a.json '.typecheck and (.build|not) and (.["unit-test"]|not) and (.interaction|not) and (.vrt|not)'
 check orval.config.js '.typecheck and (.["unit-test"]|not) and (.build|not)'
-check tsconfig.json '.typecheck and .["unit-test"] and .build and .interaction and .vrt and (.["docker-build"]|not)'
-check docker/Dockerfile '.["docker-build"] and .["ghcr-build"] and (.build|not)'
-check package-lock.json '.lint.mode == "full" and .["docker-build"] and .["ghcr-build"] and .build and .interaction and .vrt'
+check tsconfig.json '.typecheck and .["unit-test"] and .build and .interaction and .vrt and (.["container-validation"]|not)'
+check docker/Dockerfile '.["container-validation"] and (.build|not)'
+check package-lock.json '.lint.mode == "full" and .["container-validation"] and .build and .interaction and .vrt'
 check tests/vrt/baselines/a.png '.vrt and (.interaction|not) and (.build|not)'
 check vitest.storybook.config.ts '.interaction and .typecheck and (.vrt|not)'
-check README.md '.lint.mode == "skip" and ([.build,.typecheck,.["unit-test"],.["docker-build"],.["ghcr-build"],.interaction,.vrt]|all(. == false))'
-check mystery.txt '.lint.mode == "full" and (.unknown == ["mystery.txt"]) and .["docker-build"] and .vrt'
+check README.md '.lint.mode == "skip" and ([.build,.typecheck,.["unit-test"],.["container-validation"],.interaction,.vrt]|all(. == false))'
+check mystery.txt '.lint.mode == "full" and (.unknown == ["mystery.txt"]) and .["container-validation"] and .vrt'
 check .github/workflows/quality-gate.yml '.lint.mode == "full" and .vrt'
 reset_case
 git rm -q src/existing.ts
@@ -62,7 +62,7 @@ git mv src/existing.ts 'src/renamed file.ts'
 git commit -qm rename
 assert_plan rename '.lint.mode == "changed" and .lint.files == ["src/renamed file.ts"]'
 reset_case
-assert_plan empty-diff '.lint.mode == "full" and .["docker-build"] and .vrt'
+assert_plan empty-diff '.lint.mode == "full" and .["container-validation"] and .vrt'
 if bash scripts/ci/detect-changes.sh invalid-ref HEAD; then exit 1; fi
 printf '{invalid' > .github/config/path-filters.json
 if bash scripts/ci/detect-changes.sh; then exit 1; fi
