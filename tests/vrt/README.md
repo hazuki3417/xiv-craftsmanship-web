@@ -8,6 +8,7 @@
 - `playwright.vrt.config.ts` はStorybookを起動し、ブラウザ・ロケール・スナップショット・レポートの設定を管理します。
 - `compose.yaml` はpackage-lock.jsonのPlaywrightバージョンに対応するイメージとNode.js 26を用いてVRTの環境を分離します。
 - CIでは操作テストとVRTを独立したワークフローで実行します。
+- VRT比較・候補画像生成では共通の `storybook-vrt.yml` を使用します。GitHub Actionsのmatrixで4 Runnerに分割し、各RunnerでPlaywrightの `--workers=2 --shard=N/4`（Nは1〜4）を指定します。既存の `fullyParallel: true` によりテストケース単位で分割されます。すべてのShardが成功した場合のみ比較が合格し、候補PRの作成に進みます。診断情報は `vrt-compose-diagnostics-1` から `vrt-compose-diagnostics-4` に個別に保存されます。
 
 VRTはStorybookのキャンバスの撮影・比較に限定します。アプリケーションのE2Eは別のPlaywright設定と公開済みWeb/API/DBイメージを使用します。[結合テストガイド](../../docs/integration-testing.md)を参照してください。
 
@@ -41,7 +42,7 @@ Dockerで実行する場合はNode.jsとDocker Composeが必要です。`scripts
 
 ベースラインは自動承認しません。Issue #32で `/vrt baseline <target-branch>` を実行するか、VRT Baseline Candidatesワークフローを手動実行します。生成された候補PRをレビューし、承認したPNGのみを `tests/vrt/baselines/` に反映します。候補画像の生成と候補PR作成は権限の異なるJobで実行されます。生成後に対象ブランチが更新されていた場合は候補PRを作成せずに終了します。その場合は再度生成を依頼してください。Issueコメントと手動実行のどちらで依頼しても同じ候補ブランチに対する書き込みが制御されます。
 
-承認済みPNGがない場合、PR CIは未承認の候補を生成します。このモードの成功はベースライン比較の成功を意味しません。承認済みPNGがあれば比較を実行します。対象Storyがなければスキップされたプレースホルダーテスト1件を記録します。
+承認済みPNGがない場合、PR CIの比較は失敗します。候補画像の生成を依頼し、候補PRで承認してください。手動生成と候補PR生成では各Runnerで既存PNGを削除してから担当画像を撮影し、`vrt-candidate-baselines-unapproved-1` から `vrt-candidate-baselines-unapproved-4` に保存します。候補PR生成では対象ブランチのコミットSHAが先に確定され、全Shardが同じコミットを使用します。publish Jobで4つのArtifactを取得して既存の候補PR作成処理に渡します。生成対象が古いブランチでも引数が渡されるよう、生成時の `run.sh` はWorkflowのコミットから取得されます。対象Storyがなければスキップされたプレースホルダーテスト1件を記録します。
 
 ## 配色テーマ
 

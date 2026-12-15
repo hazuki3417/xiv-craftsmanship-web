@@ -2,6 +2,13 @@ name: CI / Storybook Visual Regression
 
 on:
   workflow_call:
+    inputs:
+      mode:
+        type: string
+        default: compare
+      source_sha:
+        type: string
+        required: false
   workflow_dispatch:
     inputs:
       mode:
@@ -19,9 +26,28 @@ permissions:
 jobs:
   vrt-compose:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: ${{ inputs.mode == 'generate' && 40 || 30 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      SHARD_INDEX: ${{ matrix.shard }}
+      SHARD_TOTAL: ${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ inputs.source_sha || github.sha }}
+          persist-credentials: false
+      - name: Checkout VRT generation runner
+        if: inputs.mode == 'generate'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+          path: .vrt-workflow
+          sparse-checkout: scripts/vrt/run.sh
+          sparse-checkout-cone-mode: false
       - name: Verify Docker Compose
         run: bash scripts/vrt/compose.sh config --quiet
       - name: Inspect VRT runtime
@@ -34,29 +60,34 @@ jobs:
         if: inputs.mode != 'generate'
         run: |
           if find tests/vrt/baselines -maxdepth 1 -name '*.png' -print -quit 2>/dev/null | grep -q .; then
-            bash scripts/vrt/compose.sh run --rm vrt
+            bash scripts/vrt/compose.sh run --rm vrt \
+              "bash scripts/vrt/run.sh --workers=2 --shard=${SHARD_INDEX}/${SHARD_TOTAL}"
           else
             echo "Approved VRT baselines are required for comparison. Run manual generate mode." >&2
             exit 1
           fi
-      - name: Generate unapproved candidate baselines (manual only)
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'generate'
-        run: bash scripts/vrt/compose.sh run --rm -e VRT_UPDATE=1 vrt
+      - name: Generate unapproved candidate baselines
+        if: inputs.mode == 'generate'
+        run: |
+          mkdir -p tests/vrt/baselines
+          find tests/vrt/baselines -maxdepth 1 -type f -name '*.png' -delete
+          bash scripts/vrt/compose.sh run --rm -e VRT_UPDATE=1 vrt \
+            "bash .vrt-workflow/scripts/vrt/run.sh --workers=2 --shard=${SHARD_INDEX}/${SHARD_TOTAL}"
       - name: Upload Playwright diagnostics
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: vrt-compose-diagnostics
+          name: vrt-compose-diagnostics-${{ matrix.shard }}
           path: |
             tests/vrt/report/
             test-results/
           if-no-files-found: warn
           retention-days: 7
       - name: Upload candidate baselines for review (unapproved)
-        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'generate'
+        if: success() && inputs.mode == 'generate'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: vrt-candidate-baselines-unapproved
-          path: tests/vrt/baselines/
-          if-no-files-found: warn
+          name: vrt-candidate-baselines-unapproved-${{ matrix.shard }}
+          path: tests/vrt/baselines/*.png
+          if-no-files-found: error
           retention-days: 14
