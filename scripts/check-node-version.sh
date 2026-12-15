@@ -3,11 +3,11 @@ set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 if (( $# > 1 )); then
-  echo "Usage: bash scripts/check-node-version.sh [--reuse-runtime-image]" >&2
+  echo "Usage: bash scripts/check-node-version.sh [--reuse-built-images]" >&2
   exit 2
 fi
 reuse="${1:-}"
-if [[ -n "$reuse" && "$reuse" != "--reuse-runtime-image" ]]; then
+if [[ -n "$reuse" && "$reuse" != "--reuse-built-images" ]]; then
   echo "Unknown option: $reuse" >&2
   exit 2
 fi
@@ -35,8 +35,8 @@ dockerfile=docker/xiv-craftsmanship-web/Dockerfile
 builder=xiv-craftsmanship-web:ci-builder
 runtime=xiv-craftsmanship-web:ci
 
-docker build --target builder -f "$dockerfile" -t "$builder" .
-if [[ "$reuse" != "--reuse-runtime-image" ]]; then
+if [[ "$reuse" != "--reuse-built-images" ]]; then
+  docker build --target builder -f "$dockerfile" -t "$builder" .
   docker build -f "$dockerfile" -t "$runtime" .
 fi
 

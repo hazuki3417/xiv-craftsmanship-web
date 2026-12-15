@@ -23,7 +23,7 @@ docker compose -p craftsmanship-integration -f compose.integration.yaml down -v 
 
 ## GitHub Actions
 
-CI / Integration Smoke を手動実行する。各タグの既定値は develop。GHCR の DB / API パッケージが非公開の場合は、各パッケージの Manage Actions access で Web リポジトリに Read 権限を付与する。GITHUB_TOKEN の packages: read だけでは他リポジトリの非公開パッケージを取得できない場合がある。ログと後片付けは失敗時も実行する。
+利用者は `CI / Integration Test` を手動実行し、`mode` に `smoke` を指定する。各タグの既定値は develop。Smokeモードではnpm依存関係とChromiumはインストールされない。GHCR の DB / API パッケージが非公開の場合は、各パッケージの Manage Actions access で Web リポジトリに Read 権限を付与する。GITHUB_TOKEN の packages: read だけでは他リポジトリの非公開パッケージを取得できない場合がある。ログと後片付けは失敗時も実行する。
 
 ## Playwright ブラウザ結合テスト
 
@@ -41,7 +41,7 @@ docker compose -p craftsmanship-integration -f compose.integration.yaml down -v 
 
 Linux でブラウザのシステム依存関係が不足する場合は install に --with-deps を追加する。失敗時も調査後に down を実行する。ポートを変更する場合は Smoke と Playwright で同じ INTEGRATION_WEB_PORT を使用する。
 
-GitHub Actions の CI / Integration E2E を実行すると、依存関係のインストール、既存 Smoke Test による起動・疎通確認、ブラウザテスト、診断レポートの保存、コンテナの後片付けを順に実行する。タグ指定と GHCR 権限は Smoke と共通。既存 CI / Integration Smoke は単独で引き続き実行できる。手動実行では各イメージタグを指定できる。
+利用者は `CI / Integration Test` を手動実行し、`mode` に `e2e`（既定値）を指定する。Node.js・npm依存関係・Chromiumがセットアップされ、Smokeによる起動・疎通確認、ブラウザテストの順に実行される。診断レポートの保存、コンテナのログ出力・後片付けは失敗時も実行される。タグ指定とGHCR権限はSmokeモードと共通とする。
 
 Smoke・E2E ともに `workflow_dispatch` による手動実行のみとする。結合テストコードの差分を含む PR・push やイメージ公開でも自動起動しない。変更した層の開発用 GHCR イメージを手動公開し、公開の成功と使用するタグ・テストコードの対応を確認したうえで結合テストを実行する。変更のない層は既存イメージを使用する。複数層に変更がある場合は必要なすべてのイメージが揃ってから実行する。公開と結合テストのライフサイクル・実行順序の自動制御は別途設計する。
 

@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: quality-gate-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   detect:
     runs-on: ubuntu-latest
@@ -59,10 +63,10 @@ jobs:
     if: ${{ fromJSON(needs.detect.outputs.plan)['build'] == true }}
     uses: ./.github/workflows/frontend-build.yml
 
-  docker-build:
+  container-validation:
     needs: detect
-    if: ${{ fromJSON(needs.detect.outputs.plan)['docker-build'] == true }}
-    uses: ./.github/workflows/frontend-docker-build.yml
+    if: ${{ fromJSON(needs.detect.outputs.plan)['container-validation'] == true }}
+    uses: ./.github/workflows/container-validation.yml
 
   interaction:
     needs: detect
@@ -74,15 +78,10 @@ jobs:
     if: ${{ fromJSON(needs.detect.outputs.plan)['vrt'] == true }}
     uses: ./.github/workflows/storybook-vrt.yml
 
-  ghcr-build:
-    needs: detect
-    if: ${{ fromJSON(needs.detect.outputs.plan)['ghcr-build'] == true }}
-    uses: ./.github/workflows/ghcr-build.yml
-
   required:
     name: Quality Gate Result
     if: always()
-    needs: [detect, lint, typecheck, unit-test, build, docker-build, interaction, vrt, ghcr-build]
+    needs: [detect, lint, typecheck, unit-test, build, container-validation, interaction, vrt]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
