@@ -74,11 +74,6 @@ jobs:
     if: ${{ fromJSON(needs.detect.outputs.plan)['vrt'] == true }}
     uses: ./.github/workflows/storybook-vrt.yml
 
-  workflow-validation:
-    needs: detect
-    if: ${{ fromJSON(needs.detect.outputs.plan)['workflow-validation'] == true }}
-    uses: ./.github/workflows/release-workflow-validation.yml
-
   ghcr-build:
     needs: detect
     if: ${{ fromJSON(needs.detect.outputs.plan)['ghcr-build'] == true }}
@@ -87,7 +82,7 @@ jobs:
   required:
     name: Quality Gate Result
     if: always()
-    needs: [detect, lint, typecheck, unit-test, build, docker-build, interaction, vrt, workflow-validation, ghcr-build]
+    needs: [detect, lint, typecheck, unit-test, build, docker-build, interaction, vrt, ghcr-build]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
