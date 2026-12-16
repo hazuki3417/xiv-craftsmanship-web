@@ -5,7 +5,7 @@
  * 計画・調達・製作画面のREST契約。DB/API実装はこの契約に従う。
  * OpenAPI spec version: 2.0.0
  */
-import { apiFetch } from '../infrastructure/api/fetchClient';
+import { apiFetch } from '../infrastructure/api/fetchClient.ts';
 /**
  * @pattern ^[0-9a-z]{11}$
  */
