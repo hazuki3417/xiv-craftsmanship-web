@@ -1,41 +1,22 @@
-import { expect, type Page } from "playwright/test";
-import { config } from "../config.ts";
+import { expect } from "playwright/test";
+import { config } from "../config.mjs";
 
-type Candidate = { recipeId: string; name: string; job: string; craftLevel: number };
-type Recipe = {
-  recipeId: string;
-  itemId: string;
-  itemName: string;
-  job: string;
-  craftLevel: number;
-  pieces: number;
-  materials: Material[];
-};
-type Material = {
-  itemId: string;
-  itemName: string;
-  quantity: number;
-  isCraftable: boolean;
-  isCrystal: boolean;
-  recipes: Recipe[];
-};
+const planning = (page) => page.getByRole("region", { name: "計画画面" });
+const list = (page) => planning(page).getByRole("region", { name: "製作リストのスクロール領域" });
+const quantity = (page) => planning(page).getByLabel("希望数量", { exact: true });
+const addButton = (page) => planning(page).getByRole("button", { name: "製作リストに追加" });
+const procurement = (page) => page.getByRole("table", { name: "必要素材一覧" });
+const crafting = (page) => page.getByRole("table", { name: "製作対象一覧" });
+const materialCheck = (page, name) => procurement(page).getByRole("checkbox", { name: `${name}を調達済みにする`, exact: true });
+const craftCheck = (page, recipe) => crafting(page).getByRole("checkbox", { name: `${recipe.itemName}（${recipe.job}・Lv. ${recipe.craftLevel}）を製作済みにする`, exact: true });
 
-const planning = (page: Page) => page.getByRole("region", { name: "計画画面" });
-const list = (page: Page) => planning(page).getByRole("region", { name: "製作リストのスクロール領域" });
-const quantity = (page: Page) => planning(page).getByLabel("希望数量", { exact: true });
-const addButton = (page: Page) => planning(page).getByRole("button", { name: "製作リストに追加" });
-const procurement = (page: Page) => page.getByRole("table", { name: "必要素材一覧" });
-const crafting = (page: Page) => page.getByRole("table", { name: "製作対象一覧" });
-const materialCheck = (page: Page, name: string) => procurement(page).getByRole("checkbox", { name: `${name}を調達済みにする`, exact: true });
-const craftCheck = (page: Page, recipe: Recipe) => crafting(page).getByRole("checkbox", { name: `${recipe.itemName}（${recipe.job}・Lv. ${recipe.craftLevel}）を製作済みにする`, exact: true });
-
-async function screen(page: Page, name: "計画" | "調達" | "製作") {
+async function screen(page, name) {
   await page.getByRole("navigation", { name: "画面を選択" }).getByRole("button", { name, exact: true }).click();
   await expect(page.getByRole("region", { name: `${name}画面` })).toBeVisible();
 }
 
 // Exercise the actual browser search and detail requests, without intercepting them.
-async function selectRecipe(page: Page, name: string, recipeId?: string): Promise<Recipe> {
+async function selectRecipe(page, name, recipeId) {
   const input = planning(page).getByRole("textbox", { name: "アイテム名", exact: true });
   const search = page.waitForResponse(response => {
     const url = new URL(response.url());
@@ -45,7 +26,7 @@ async function selectRecipe(page: Page, name: string, recipeId?: string): Promis
   await input.fill(name);
   const response = await search;
   expect(response.status()).toBe(200);
-  const { items } = await response.json() as { items: Candidate[] };
+  const { items } = await response.json();
   const index = items.findIndex(item => item.name === name && (!recipeId || item.recipeId === recipeId));
   expect(index, `Expected real catalog recipe: ${name} ${recipeId ?? ""}`).toBeGreaterThanOrEqual(0);
   const candidate = items[index];
@@ -59,21 +40,21 @@ async function selectRecipe(page: Page, name: string, recipeId?: string): Promis
   await option.click();
   const detailResponse = await detail;
   expect(detailResponse.status()).toBe(200);
-  const recipe = await detailResponse.json() as Recipe;
+  const recipe = await detailResponse.json();
   expect(recipe.recipeId).toBe(candidate.recipeId);
   expect(recipe.itemName).toBe(name);
   await expect(addButton(page)).toBeEnabled();
   return recipe;
 }
 
-async function register(page: Page, wanted: number) {
+async function register(page, wanted) {
   await quantity(page).fill(String(wanted));
   await addButton(page).click();
   await expect(planning(page).getByRole("button", { name: "製作リストから削除" })).toBeVisible();
 }
 
 
-async function switchRecipe(page: Page, choices: number) {
+async function switchRecipe(page, choices) {
   if (choices < 2) return false;
   const trigger = planning(page).getByRole("button", { name: new RegExp("^" + config.scenario.child + "の製作レシピ:") });
   await trigger.click();
@@ -92,7 +73,8 @@ async function switchRecipe(page: Page, choices: number) {
   return true;
 }
 
-export async function interaction(page: Page) {
+/** @param {import("playwright").Page} page */
+export async function interaction(page) {
   const scenario = config.scenario;
   const root = await selectRecipe(page, scenario.root);
   const choices = root.materials.find(m => m.itemName === scenario.child)?.recipes ?? [];

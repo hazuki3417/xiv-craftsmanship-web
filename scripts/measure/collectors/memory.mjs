@@ -1,12 +1,12 @@
 import { closeSync, openSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Page } from "playwright";
-import { initialLoad } from "../scenarios/initial-load.ts";
-import { interaction } from "../scenarios/interaction.ts";
+import { initialLoad } from "../scenarios/initial-load.mjs";
+import { interaction } from "../scenarios/interaction.mjs";
 
-export async function memory(page: Page, dir: string) {
+/** @param {import("playwright").Page} page */
+export async function memory(page, dir) {
   const session = await page.context().newCDPSession(page);
-  async function snapshot(name: string) {
+  async function snapshot(name) {
     await page.evaluate(async () => {
       await Promise.allSettled(document.getAnimations().filter(a =>
         a.playState === "running" && a.effect?.getTiming().iterations !== Infinity
@@ -14,9 +14,9 @@ export async function memory(page: Page, dir: string) {
     });
     await session.send("HeapProfiler.collectGarbage");
     const fd = openSync(join(dir, name + ".heapsnapshot"), "wx", 0o600);
-    let error: unknown;
+    let error;
     let received = false;
-    const append = ({ chunk }: { chunk: string }) => {
+    const append = ({ chunk }) => {
       if (error) return;
       try {
         writeFileSync(fd, chunk);

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { globSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { config } from "./config.ts";
+import { config } from "./config.mjs";
 
 const target = process.argv[2];
 assert(Object.hasOwn(config.runs, target));

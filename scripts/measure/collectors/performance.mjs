@@ -1,8 +1,7 @@
 import { open } from "node:fs/promises";
 import { join } from "node:path";
-import type { Page } from "playwright";
-import { initialLoad } from "../scenarios/initial-load.ts";
-import { interaction } from "../scenarios/interaction.ts";
+import { initialLoad } from "../scenarios/initial-load.mjs";
+import { interaction } from "../scenarios/interaction.mjs";
 
 const includedCategories = [
   "devtools.timeline", "disabled-by-default-devtools.timeline", "disabled-by-default-devtools.timeline.frame",
@@ -10,7 +9,8 @@ const includedCategories = [
   "v8", "v8.execute", "blink.user_timing", "loading", "toplevel", "latencyInfo", "input", "rail",
 ];
 
-export async function performanceTrace(page: Page, dir: string, phase: string) {
+/** @param {import("playwright").Page} page */
+export async function performanceTrace(page, dir, phase) {
   const session = await page.context().newCDPSession(page);
   try {
     await session.send("Tracing.start", {
@@ -19,8 +19,8 @@ export async function performanceTrace(page: Page, dir: string, phase: string) {
     });
     await initialLoad(page);
     const scenario = phase === "interaction" ? await interaction(page) : null;
-    await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
-    const completed = new Promise<string>((resolve, reject) => {
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    const completed = new Promise((resolve, reject) => {
       const timeout = setTimeout(() => reject(Error("Trace timeout")), 60000);
       session.once("Tracing.tracingComplete", event => {
         clearTimeout(timeout);

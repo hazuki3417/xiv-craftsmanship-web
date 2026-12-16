@@ -1,9 +1,9 @@
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { arch, cpus, platform, release, totalmem } from "node:os";
-import { config } from "./config.ts";
+import { config } from "./config.mjs";
 
-function read(command: string, ...args: string[]) {
+function read(command, ...args) {
   try {
     return execFileSync(command, args, { encoding: "utf8", timeout: 5000, stdio: ["ignore", "pipe", "ignore"] }).trim();
   } catch {
@@ -23,7 +23,7 @@ function integrationImages() {
   });
 }
 
-export function metadata(measurement: keyof typeof config.runs) {
+export function metadata(measurement) {
   const cpu = cpus();
   const status = read("git", "status", "--porcelain");
   return {

@@ -1,6 +1,6 @@
-import type { Page } from "playwright";
 
-export async function initialLoad(page: Page, reload = false) {
+/** @param {import("playwright").Page} page */
+export async function initialLoad(page, reload = false) {
   const response = await (reload ? page.reload() : page.goto("/"));
   if (!response?.ok()) throw new Error("Page load failed: " + response?.status());
   const plan = page.getByRole("region", { name: "計画画面" });

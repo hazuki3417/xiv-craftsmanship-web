@@ -1,21 +1,20 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, rename } from "node:fs/promises";
 import { join } from "node:path";
-import { withBrowser } from "./browser.ts";
-import { network } from "./collectors/network.ts";
-import { coverage } from "./collectors/coverage.ts";
-import { performanceTrace } from "./collectors/performance.ts";
-import { memory } from "./collectors/memory.ts";
-import { bundle } from "./collectors/bundle.ts";
-import { lighthouse } from "./collectors/lighthouse.ts";
-import { config } from "./config.ts";
-import { metadata } from "./metadata.ts";
-import { save } from "./output.ts";
+import { withBrowser } from "./browser.mjs";
+import { network } from "./collectors/network.mjs";
+import { coverage } from "./collectors/coverage.mjs";
+import { performanceTrace } from "./collectors/performance.mjs";
+import { memory } from "./collectors/memory.mjs";
+import { bundle } from "./collectors/bundle.mjs";
+import { lighthouse } from "./collectors/lighthouse.mjs";
+import { config } from "./config.mjs";
+import { metadata } from "./metadata.mjs";
+import { save } from "./output.mjs";
 
-type Target = keyof typeof config.runs;
-const targets = Object.keys(config.runs) as Target[];
+const targets = Object.keys(config.runs);
 
-async function run(name: Target, dir: string) {
+async function run(name, dir) {
   await mkdir(dir, { recursive: true });
   if (name === "bundle") return bundle(dir);
   if (name === "lighthouse") return lighthouse(dir);

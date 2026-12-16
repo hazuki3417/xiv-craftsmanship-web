@@ -1,12 +1,12 @@
-import type { Page } from "playwright";
-import { save } from "../output.ts";
-import { initialLoad } from "../scenarios/initial-load.ts";
-import { interaction } from "../scenarios/interaction.ts";
+import { save } from "../output.mjs";
+import { initialLoad } from "../scenarios/initial-load.mjs";
+import { interaction } from "../scenarios/interaction.mjs";
 
-export async function coverage(page: Page, dir: string, phase: string) {
+/** @param {import("playwright").Page} page */
+export async function coverage(page, dir, phase) {
   const session = await page.context().newCDPSession(page);
-  const scripts = new Map<string, string>();
-  const styles = new Map<string, string>();
+  const scripts = new Map();
+  const styles = new Map();
   session.on("Debugger.scriptParsed", e => scripts.set(e.scriptId, e.url));
   session.on("CSS.styleSheetAdded", ({ header }) => styles.set(header.styleSheetId, header.sourceURL));
   session.on("CSS.styleSheetRemoved", e => styles.delete(e.styleSheetId));

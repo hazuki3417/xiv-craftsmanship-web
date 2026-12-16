@@ -1,7 +1,6 @@
-import type { CDPSession, Page } from "playwright";
-import { save } from "../output.ts";
-import { initialLoad } from "../scenarios/initial-load.ts";
-import { interaction } from "../scenarios/interaction.ts";
+import { save } from "../output.mjs";
+import { initialLoad } from "../scenarios/initial-load.mjs";
+import { interaction } from "../scenarios/interaction.mjs";
 
 const events = [
   "Network.requestWillBeSent", "Network.requestWillBeSentExtraInfo",
@@ -9,18 +8,12 @@ const events = [
   "Network.responseReceivedExtraInfo", "Network.dataReceived",
   "Network.loadingFinished", "Network.loadingFailed", "Network.resourceChangedPriority",
   "Page.domContentEventFired", "Page.loadEventFired", "Page.frameNavigated",
-] as const;
+];
 
-type Entry = { method: string; params: unknown };
-
-export async function record(session: CDPSession, dir: string, actions: {
-  load: () => Promise<void>;
-  reload: () => Promise<void>;
-  interact: () => Promise<unknown>;
-}) {
-  const phases: Record<string, Entry[]> = { "initial-load": [], reload: [], interaction: [] };
+export async function record(session, dir, actions) {
+  const phases = { "initial-load": [], reload: [], interaction: [] };
   let current = phases["initial-load"];
-  const owners = new Map<string, Entry[]>();
+  const owners = new Map();
   for (const method of events) {
     session.on(method, params => {
       // ExtraInfo and completion events may cross a phase boundary.
@@ -52,7 +45,8 @@ export async function record(session: CDPSession, dir: string, actions: {
   }
 }
 
-export async function network(page: Page, dir: string) {
+/** @param {import("playwright").Page} page */
+export async function network(page, dir) {
   const session = await page.context().newCDPSession(page);
   return record(session, dir, {
     load: () => initialLoad(page),

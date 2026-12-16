@@ -1,7 +1,7 @@
-import { chromium, type Page } from "playwright";
-import { config } from "./config.ts";
+import { chromium } from "playwright";
+import { config } from "./config.mjs";
 
-export async function withBrowser<T>(measure: (page: Page) => Promise<T>) {
+export async function withBrowser(measure) {
   const browser = await chromium.launch({ headless: config.headless });
   try {
     const { baseURL, viewport, locale, timeout } = config;

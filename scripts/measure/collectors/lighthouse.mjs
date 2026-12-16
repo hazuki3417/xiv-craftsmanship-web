@@ -1,11 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { config } from "../config.ts";
+import { config } from "../config.mjs";
 
-export async function lighthouse(dir: string) {
+export async function lighthouse(dir) {
   const version = "13.5.0";
-  const browsers: Record<string, string> = {};
+  const browsers = {};
   for (const device of ["desktop", "mobile"]) {
     const file = join(dir, device + ".json");
     execFileSync("npm", [
