@@ -1,5 +1,6 @@
 "use client"
 
+import { memo } from "react"
 import { Checkbox, CloseButton, Group, Stack, TextInput } from "@mantine/core"
 import { IconSearch } from "@tabler/icons-react"
 import {
@@ -17,7 +18,11 @@ interface Props {
   readonly onChange: (view: MaterialListView) => void
 }
 
-export function MaterialListControls({ view, disabled, onChange }: Props) {
+export const MaterialListControls = memo(function MaterialListControls({
+  view,
+  disabled,
+  onChange,
+}: Props) {
   return (
     <Stack gap="xs">
       <TextInput
@@ -96,4 +101,4 @@ export function MaterialListControls({ view, disabled, onChange }: Props) {
       </div>
     </Stack>
   )
-}
+})
