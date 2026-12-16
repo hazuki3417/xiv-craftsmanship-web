@@ -85,11 +85,7 @@ describe("calculateRegisteredPlans", () => {
 describe("calculatePreviewPlan", () => {
   it("keeps preview quantities independent of registered results", () => {
     const registered = calculateRegisteredPlans(true, [product], recipes)
-    const preview = calculatePreviewPlan(
-      true,
-      { ...product, quantity: 7 },
-      recipe,
-    )
+    const preview = calculatePreviewPlan(true, { ...product, quantity: 7 }, recipe)
     expect(preview.error).toBeNull()
     expect(preview.plan?.materials[0].requiredQuantity).toBe(12)
     expect(registered.plans[0].materials[0].requiredQuantity).toBe(6)

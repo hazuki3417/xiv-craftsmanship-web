@@ -22,8 +22,7 @@ export function calculateRegisteredPlans(
   } catch {
     return {
       plans: [],
-      error:
-        "登録済み製作計画のBOMを計算できません。必要素材は表示しません。",
+      error: "登録済み製作計画のBOMを計算できません。必要素材は表示しません。",
     }
   }
 }
