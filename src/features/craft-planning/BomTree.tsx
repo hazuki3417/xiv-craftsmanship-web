@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useRef } from "react"
+import { memo, useEffect, useMemo, useRef } from "react"
 import {
   Group,
   Menu,
@@ -243,7 +243,7 @@ function MaterialTree({
   )
 }
 
-export function BomTree(props: BomTreeProps) {
+export const BomTree = memo(function BomTree(props: BomTreeProps) {
   return (
     <Stack gap="xs">
       <Text fw={600}>必要素材の内訳</Text>
@@ -254,4 +254,4 @@ export function BomTree(props: BomTreeProps) {
       )}
     </Stack>
   )
-}
+})
