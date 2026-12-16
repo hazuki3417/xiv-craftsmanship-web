@@ -1,8 +1,6 @@
 name: CI / Performance measurement
 
 on:
-  push:
-    branches: [feat/91-network-measurement-poc]
   workflow_dispatch:
     inputs:
       target:
@@ -71,7 +69,7 @@ jobs:
           done
           exit "$failed"
       - name: Upload network
-        if: success() && github.event_name == 'workflow_dispatch' && (env.TARGET == 'all' || env.TARGET == 'network')
+        if: success() && (env.TARGET == 'all' || env.TARGET == 'network')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: measure-network
@@ -79,7 +77,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - name: Upload coverage
-        if: success() && github.event_name == 'workflow_dispatch' && (env.TARGET == 'all' || env.TARGET == 'coverage')
+        if: success() && (env.TARGET == 'all' || env.TARGET == 'coverage')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: measure-coverage
@@ -87,7 +85,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - name: Upload performance
-        if: success() && github.event_name == 'workflow_dispatch' && (env.TARGET == 'all' || env.TARGET == 'performance')
+        if: success() && (env.TARGET == 'all' || env.TARGET == 'performance')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: measure-performance
@@ -95,7 +93,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - name: Upload memory
-        if: success() && github.event_name == 'workflow_dispatch' && (env.TARGET == 'all' || env.TARGET == 'memory')
+        if: success() && (env.TARGET == 'all' || env.TARGET == 'memory')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: measure-memory
@@ -103,7 +101,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - name: Upload bundle
-        if: success() && github.event_name == 'workflow_dispatch' && (env.TARGET == 'all' || env.TARGET == 'bundle')
+        if: success() && (env.TARGET == 'all' || env.TARGET == 'bundle')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: measure-bundle
@@ -111,7 +109,7 @@ jobs:
           if-no-files-found: error
           retention-days: 3
       - name: Upload lighthouse
-        if: success() && github.event_name == 'workflow_dispatch' && (env.TARGET == 'all' || env.TARGET == 'lighthouse')
+        if: success() && (env.TARGET == 'all' || env.TARGET == 'lighthouse')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: measure-lighthouse
