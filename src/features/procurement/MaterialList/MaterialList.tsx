@@ -231,11 +231,7 @@ const MaterialRow = memo(function MaterialRow({
 }) {
   return (
     // biome-ignore lint/a11y/useSemanticElements: Grid row supports the responsive two-line compact layout.
-    <div
-      role="row"
-      tabIndex={-1}
-      className={styles.materialRow}
-    >
+    <div role="row" tabIndex={-1} className={styles.materialRow}>
       <Box role="cell">
         <Checkbox
           aria-label={`${itemName}を調達済みにする`}
@@ -246,10 +242,7 @@ const MaterialRow = memo(function MaterialRow({
       </Box>
       {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}
       <div role="cell" className={styles.itemName}>
-        <Text
-          c={done ? "dimmed" : undefined}
-          className={styles.copyValue}
-        >
+        <Text c={done ? "dimmed" : undefined} className={styles.copyValue}>
           {itemName}
         </Text>
         <CopyIconButton
@@ -258,12 +251,7 @@ const MaterialRow = memo(function MaterialRow({
           disabled={disabled}
         />
       </div>
-      <Text
-        role="cell"
-        size="xs"
-        c="dimmed"
-        className={styles.category}
-      >
+      <Text role="cell" size="xs" c="dimmed" className={styles.category}>
         {categoryLabels[category]}
       </Text>
       {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}

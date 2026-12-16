@@ -613,10 +613,11 @@ export const MaterialUpdatesInteraction: Story = {
     const search = canvas.getByRole("textbox", { name: "素材名検索" })
     const ore = () =>
       table.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })
-    const oreQuantity = () =>
-      within(ore().closest('[role="row"]') as HTMLElement).getAllByRole(
-        "cell",
-      )[3]
+    const oreQuantity = () => {
+      const row = ore().closest<HTMLElement>('[role="row"]')
+      if (!row) throw new Error("Missing material row")
+      return within(row).getAllByRole("cell")[3]
+    }
     await userEvent.type(search, "コバルト鉱")
     await expect(ore()).toBeChecked()
     await expect(oreQuantity()).toHaveTextContent("24")
