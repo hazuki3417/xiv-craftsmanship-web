@@ -1,29 +1,30 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, cpSync, rmSync, existsSync, readdirSync, readFileSync } from "node:fs";
+import { mkdtempSync, cpSync, rmSync, existsSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
-// Compare against the working tree's committed/generated files without leaving changes.
+// Compare the generated files as Git would stage them for a generation PR.
+// Use a temporary index so the caller's staged changes are never modified.
 const output = "src/openapi";
 const temp = mkdtempSync(join(tmpdir(), "openapi-check-"));
 const snapshot = join(temp, "original");
 const existed = existsSync(output);
-function files(dir, prefix = "") {
+const env = { ...process.env, GIT_INDEX_FILE: resolve(temp, "index") };
+const git = (args) => execFileSync("git", args, { env, encoding: "utf8" });
+function files(dir) {
   if (!existsSync(dir)) return [];
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const path = prefix + entry.name;
-    return entry.isDirectory() ? files(join(dir, entry.name), path + "/") : [path];
-  });
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? files(join(dir, entry.name)) : [join(dir, entry.name)]
+  );
 }
 try {
   if (existed) cpSync(output, snapshot, { recursive: true });
+  git(["read-tree", "HEAD"]);
   execFileSync("npm", ["run", "codegen:openapi"], { stdio: "inherit", shell: process.platform === "win32" });
-  const original = new Set(files(snapshot));
-  const actual = new Set(files(output));
-  const differences = [...new Set([...original, ...actual])].sort().filter((path) =>
-    !original.has(path) || !actual.has(path) || !readFileSync(join(snapshot, path)).equals(readFileSync(join(output, path)))
-  );
-  if (!actual.size || differences.length) {
+  const actual = files(output);
+  git(["add", "-f", "-A", "--", output + "/"]);
+  const differences = git(["diff", "--cached", "--name-only", "-z", "--", output + "/"]).split("\0").filter(Boolean);
+  if (!actual.length || differences.length) {
     console.error("OpenAPI generated code is out of date. Run npm run codegen:openapi.");
     for (const path of differences) console.error(path);
     process.exitCode = 1;
