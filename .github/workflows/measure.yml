@@ -1,6 +1,8 @@
 name: CI / Performance measurement
 
 on:
+  push:
+    branches: [feat/91-network-measurement-poc]
   workflow_dispatch:
     inputs:
       target:
