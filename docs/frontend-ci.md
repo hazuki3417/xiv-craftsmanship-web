@@ -62,6 +62,22 @@ Lint・Typecheck・Unit・Build・Interaction・OpenAPI生成・結合テスト�
 
 開発用GHCR公開はdevelopから手動実行する。mainの既存公開条件は維持し、PRはビルド検証のみ。Smoke・E2Eは手動実行のみとし、イメージ公開完了とテスト対象の組合せを確認してから実行する。PR・push・イメージ公開によるE2E連動とリポジトリ間の自動実行連携は対象外。[デプロイガイド](./deployment.md)・[結合テスト運用ADR](./decisions/integration-testing-policy.md)を参照する。
 
+## 性能計測
+
+利用者は `CI / Performance measurement` を手動実行する。原則developから起動し、起動時のコミットの計測スクリプト・シナリオ・依存関係・Compose設定を使用する。実行中にdevelopを取得し直さない。計測スクリプトの改修時は作業ブランチからも起動できる。
+
+| 入力 | 意味 |
+| --- | --- |
+| target | all（既定）、network、coverage、performance、memory、bundle、lighthouse |
+| web_commit | 評価対象の完全なコミットSHA。未指定時はWorkflow起動時のSHA |
+| db_tag / api_tag | GHCRのDB/APIイメージタグ。既定はdevelop |
+
+評価対象のソースは計測側とは別にチェックアウトする。WebのDockerfileとlockファイルは評価対象側のものを使用し、Runner内でビルドする。WebイメージをGHCRへ公開しない。DB/APIの起動とSmoke Testは[結合環境](./integration-testing.md#性能計測用の環境)を使用する。bundle単独ではコンテナを起動せず、評価対象側でnpm ciを実行して、そのNext.jsのexperimental-analyzeを使用する。Bundle Analyzerはコンテナ内の成果物ではなく対象ソースの解析である。過去の実装と現在の計測方法の互換性は保証せず、ビルド・解析・起動・計測の失敗時に別バージョンへ切り替えない。
+
+1実行で1コミットを計測し、生データとメタデータをアーティファクトとして3日間保存する。比較元・比較先の実行と成果物取得・解析側への共有は利用者が行う。比較時は計測側SHA、対象SHA、DB/APIの実際のDigest、Runner・ブラウザ・シナリオ等の条件を確認する。WebのローカルImage IDを記録するが、再ビルドで同じIDになることは要件としない。集計・比較・性能判定はWorkflowで行わない。
+
+ローカルの `npm run measure -- bundle` は従来どおり現在のソースを解析する。別のチェックアウトを解析する場合は、そのディレクトリでnpm ciを実行し、`MEASURE_SUBJECT_DIR` にパスを指定する。ブラウザ計測の既存ローカル起動手順は維持する。
+
 ## 変更影響ルールと品質ゲート
 
 `.github/config/path-filters.json` を検査対象の判定に使用する。jq正規表現（ルート相対パス）で include/exclude、lint.full、all（全検査）、ignored（検査不要の既知パス）を定義する。未知パス・空差分・共通ルール変更は全検査。Git/設定解析失敗は不合格。移動は削除・追加として扱う。

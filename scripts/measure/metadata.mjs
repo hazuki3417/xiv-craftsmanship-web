@@ -11,25 +11,42 @@ function read(command, ...args) {
   }
 }
 
+function gitInfo(dir) {
+  const status = read("git", "-C", dir, "status", "--porcelain");
+  return {
+    sha: read("git", "-C", dir, "rev-parse", "HEAD"),
+    branch: read("git", "-C", dir, "branch", "--show-current"),
+    dirty: status === null ? null : Boolean(status),
+  };
+}
+
 function integrationImages() {
-  const ids = read("docker", "compose", "-p", "craftsmanship-integration", "-f", "compose.integration.yaml", "ps", "-q");
-  if (!ids) return null;
-  return ids.split("\n").map(id => {
+  const compose = ["compose", "-p", "craftsmanship-integration", "-f", "compose.integration.yaml"];
+  const localWeb = process.env.MEASURE_LOCAL_WEB === "1";
+  if (localWeb) compose.push("-f", "compose.measure.yaml");
+  const images = ["db", "api", "web"].map(service => {
+    const id = read("docker", ...compose, "ps", "-q", service);
+    if (!id) return null;
     const info = read("docker", "inspect", "--format", "{{.Config.Image}} {{.Image}}", id);
     if (!info) return null;
     const [image, imageId] = info.split(" ");
     const digests = read("docker", "image", "inspect", "--format", "{{json .RepoDigests}}", imageId);
-    return { image, imageId, digests: digests ? JSON.parse(digests) : null };
+    return { service, image, imageId, digests: digests ? JSON.parse(digests) : null,
+      ...(localWeb && service === "web" ? { source: "local-build" } : {}) };
   });
+  return images.every(Boolean) ? images : null;
 }
 
 export function metadata(measurement) {
   const cpu = cpus();
-  const status = read("git", "status", "--porcelain");
   return {
     startedAt: new Date().toISOString(), config, measurement,
-    git: { sha: read("git", "rev-parse", "HEAD"), branch: read("git", "branch", "--show-current"),
-      dirty: status === null ? null : Boolean(status) },
+    git: gitInfo(process.cwd()),
+    subjectGit: gitInfo(config.subjectDir),
+    workflow: process.env.GITHUB_RUN_ID ? {
+      runId: process.env.GITHUB_RUN_ID,
+      runAttempt: process.env.GITHUB_RUN_ATTEMPT,
+    } : null,
     images: measurement === "bundle" || process.env.MEASURE_BASE_URL ? null : integrationImages(),
     host: { os: platform(), release: release(), arch: arch(), cpu: cpu[0]?.model, cores: cpu.length, memory: totalmem() },
     node: process.version, playwright: createRequire(import.meta.url)("playwright/package.json").version,

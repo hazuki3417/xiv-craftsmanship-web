@@ -2,7 +2,11 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
+# Use the same Compose files for startup, inspection and teardown.
 compose=(docker compose -p craftsmanship-integration -f compose.integration.yaml)
+if [[ "${MEASURE_LOCAL_WEB:-}" == 1 ]]; then
+  compose+=(-f compose.measure.yaml)
+fi
 port="${INTEGRATION_WEB_PORT:-3002}"
 base="http://127.0.0.1:$port"
 
@@ -41,6 +45,9 @@ JS
 for service in db api web; do
   cid=$("${compose[@]}" ps -q "$service")
   image_id=$(docker inspect --format '{{.Image}}' "$cid")
+  if [[ "$service" == web && "${MEASURE_LOCAL_WEB:-}" == 1 ]]; then
+    test "$image_id" = "${MEASURE_WEB_IMAGE_ID:?Expected Web image ID is required}"
+  fi
   printf '%s: ' "$service"
   docker image inspect --format '{{.Id}} {{json .RepoDigests}}' "$image_id"
 done
