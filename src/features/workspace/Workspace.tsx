@@ -1,6 +1,6 @@
 "use client"
 
-import { useLayoutEffect, useRef, useState } from "react"
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { Alert, Button, Group, Loader, Stack, Text } from "@mantine/core"
 import { CraftingScreen } from "@/features/crafting/CraftingScreen"
 import { projectCrafting } from "./craftingProjection"
@@ -36,14 +36,60 @@ export function WorkspaceView({
   const craftingScroll = useRef({ list: 0, document: 0 })
   const boundedQuery = "(min-height: 30em)"
   const fitViewport = status === "ready"
-  const procurement = projectProcurement(
-    workspace.plans,
-    workspace.state.registered.length,
+  const { plans, recipes, dispatch, searchRecipe, previewPlan, detailRequest } =
+    workspace
+  const { registered, editor } = workspace.state
+  const registeredCount = registered.length
+  const procurement = useMemo(
+    () => projectProcurement(plans, registeredCount),
+    [plans, registeredCount],
   )
-  const crafting = projectCrafting(
-    workspace.plans,
-    workspace.state.registered.length,
-    workspace.recipes,
+  const crafting = useMemo(
+    () => projectCrafting(plans, registeredCount, recipes),
+    [plans, registeredCount, recipes],
+  )
+  const planning = useMemo(
+    () => ({
+      state: { registered, editor },
+      recipes,
+      plans,
+      dispatch,
+      searchRecipe,
+      previewPlan,
+      detailRequest,
+    }),
+    [
+      registered,
+      editor,
+      recipes,
+      plans,
+      dispatch,
+      searchRecipe,
+      previewPlan,
+      detailRequest,
+    ],
+  )
+  const availableItemIds = useMemo(
+    () => procurement.materials.map((row) => row.itemId),
+    [procurement.materials],
+  )
+  const availableRecipeIds = useMemo(
+    () => crafting.rows.map((row) => row.recipeId),
+    [crafting.rows],
+  )
+  const toggleAcquired = useCallback(
+    (itemId: string) => {
+      if (!procurement.error)
+        dispatch({ type: "toggleAcquired", itemId, availableItemIds })
+    },
+    [dispatch, procurement.error, availableItemIds],
+  )
+  const toggleCompleted = useCallback(
+    (recipeId: string) => {
+      if (!crafting.error)
+        dispatch({ type: "toggleCompleted", recipeId, availableRecipeIds })
+    },
+    [dispatch, crafting.error, availableRecipeIds],
   )
   const changeScreen = (next: WorkspaceScreen) => {
     if (screen === "crafting" && next !== screen) {
@@ -126,7 +172,7 @@ export function WorkspaceView({
               className={styles.screenContent}
             >
               <CraftPlanningScreen
-                workspace={workspace}
+                workspace={planning}
                 visible={screen === "planning"}
                 search={search}
               />
@@ -143,16 +189,7 @@ export function WorkspaceView({
                 resetNotice={workspace.procurementResetNotice}
                 error={procurement.error}
                 viewportRef={procurementViewport}
-                onToggle={(itemId) => {
-                  if (!procurement.error)
-                    workspace.dispatch({
-                      type: "toggleAcquired",
-                      itemId,
-                      availableItemIds: procurement.materials.map(
-                        (row) => row.itemId,
-                      ),
-                    })
-                }}
+                onToggle={toggleAcquired}
               />
             </section>
             <section
@@ -167,16 +204,7 @@ export function WorkspaceView({
                 resetNotice={workspace.craftingResetNotice}
                 error={crafting.error}
                 viewportRef={craftingViewport}
-                onToggle={(recipeId) => {
-                  if (!crafting.error)
-                    workspace.dispatch({
-                      type: "toggleCompleted",
-                      recipeId,
-                      availableRecipeIds: crafting.rows.map(
-                        (row) => row.recipeId,
-                      ),
-                    })
-                }}
+                onToggle={toggleCompleted}
               />
             </section>
           </>

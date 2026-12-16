@@ -1,11 +1,11 @@
 "use client"
 
-import { useCallback, useMemo, useState } from "react"
+import { memo, useCallback, useMemo, useState } from "react"
 import { IconArrowLeft } from "@tabler/icons-react"
 import { usePlanningScroll } from "./usePlanningScroll"
 import { Button, Stack } from "@mantine/core"
 import { calculatePlan } from "@/domain/bom/calculate"
-import type { PlannedProduct } from "@/domain/planning/model"
+import type { PlannedProduct, PlanningState } from "@/domain/planning/model"
 import type { PlanningWorkspace } from "@/features/workspace/usePlanningWorkspace"
 import { CraftDetailPanel } from "./CraftDetailPanel/CraftDetailPanel"
 import { CraftSearchPanel } from "./CraftSearchPanel/CraftSearchPanel"
@@ -20,17 +20,36 @@ import styles from "./craftPlanning.module.css"
 const calculationFailure =
   "必要素材の計算に失敗しました。変更は反映されていません。"
 
-export function CraftPlanningScreen({
+type PlanningScreenWorkspace = Pick<
+  PlanningWorkspace,
+  | "recipes"
+  | "plans"
+  | "dispatch"
+  | "searchRecipe"
+  | "previewPlan"
+  | "detailRequest"
+> & {
+  readonly state: Pick<PlanningState, "registered" | "editor">
+}
+
+export const CraftPlanningScreen = memo(function CraftPlanningScreen({
   workspace,
   visible = true,
   search = searchCrafts,
 }: {
-  readonly workspace: PlanningWorkspace
+  readonly workspace: PlanningScreenWorkspace
   readonly visible?: boolean
   readonly search?: CraftSearch
 }) {
-  const { state, recipes, dispatch, searchRecipe, previewPlan, detailRequest } =
-    workspace
+  const {
+    state,
+    recipes,
+    plans,
+    dispatch,
+    searchRecipe,
+    previewPlan,
+    detailRequest,
+  } = workspace
   const [localError, setLocalError] = useState<string | null>(null)
   const editor = state.editor
   const scroll = usePlanningScroll({
@@ -56,9 +75,15 @@ export function CraftPlanningScreen({
           )
         : undefined
   const recipe = current ? recipes[current.recipeId] : undefined
+  const registeredPlan =
+    editor.mode === "registered" && plans.length === state.registered.length
+      ? plans.find((plan) => plan.recipeId === editor.recipeId)
+      : undefined
   const detailPlan = useMemo(() => {
     if (!recipe || !current) return null
     if (editor.mode === "preview") return previewPlan
+    if (registeredPlan) return registeredPlan
+    // An unrelated invalid registered plan must not hide a valid detail.
     try {
       return calculatePlan({
         recipe,
@@ -68,7 +93,7 @@ export function CraftPlanningScreen({
     } catch {
       return null
     }
-  }, [recipe, current, editor.mode, previewPlan])
+  }, [recipe, current, editor.mode, previewPlan, registeredPlan])
   const registeredRecipeIds = useMemo(
     () => state.registered.map((product) => product.recipeId),
     [state.registered],
@@ -137,6 +162,40 @@ export function CraftPlanningScreen({
     setLocalError(null)
   }, [dispatch])
 
+  const changeQuantity = useCallback(
+    (quantity: number) => {
+      if (!recipe || !current || detailRequest) return false
+      try {
+        calculatePlan({
+          recipe,
+          requiredQuantity: quantity,
+          selectedRecipeIds: current.selectedRecipeIds,
+        })
+      } catch {
+        setLocalError(calculationFailure)
+        return false
+      }
+      setLocalError(null)
+      if (editor.mode === "preview")
+        return dispatch({ type: "setPreviewQuantity", quantity })
+      if (editor.mode === "registered")
+        return dispatch({
+          type: "setRegisteredQuantity",
+          recipeId: editor.recipeId,
+          quantity,
+        })
+      return false
+    },
+    [recipe, current, detailRequest, editor, dispatch],
+  )
+  const addPreview = useCallback(() => {
+    if (!detailRequest) dispatch({ type: "addPreview" })
+  }, [detailRequest, dispatch])
+  const removeRegistered = useCallback(() => {
+    if (editor.mode === "registered")
+      dispatch({ type: "removeRegistered", recipeId: editor.recipeId })
+  }, [editor, dispatch])
+
   return (
     <div className={styles.panes}>
       <section
@@ -184,43 +243,13 @@ export function CraftPlanningScreen({
             recipe={detailRequest ? undefined : recipe}
             plan={detailRequest ? null : detailPlan}
             error={localError}
-            onQuantityChange={(quantity) => {
-              if (!recipe || !current || detailRequest) return false
-              try {
-                calculatePlan({
-                  recipe,
-                  requiredQuantity: quantity,
-                  selectedRecipeIds: current.selectedRecipeIds,
-                })
-              } catch {
-                setLocalError(calculationFailure)
-                return false
-              }
-              setLocalError(null)
-              if (editor.mode === "preview")
-                return dispatch({ type: "setPreviewQuantity", quantity })
-              if (editor.mode === "registered")
-                return dispatch({
-                  type: "setRegisteredQuantity",
-                  recipeId: editor.recipeId,
-                  quantity,
-                })
-              return false
-            }}
+            onQuantityChange={changeQuantity}
             onRecipeChange={changeRecipe}
-            onAdd={() => {
-              if (!detailRequest) dispatch({ type: "addPreview" })
-            }}
-            onRemove={() => {
-              if (editor.mode === "registered")
-                dispatch({
-                  type: "removeRegistered",
-                  recipeId: editor.recipeId,
-                })
-            }}
+            onAdd={addPreview}
+            onRemove={removeRegistered}
           />
         </Stack>
       </section>
     </div>
   )
-}
+})

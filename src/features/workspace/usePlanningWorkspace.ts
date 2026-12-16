@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import type { Recipe } from "@/domain/bom/model"
 import { calculatePlan, type CalculatedPlan } from "@/domain/bom/calculate"
 import type { PlanningAction } from "@/application/planning/reducer"
@@ -15,6 +15,10 @@ import type { CraftCandidate } from "@/infrastructure/api/searchCrafts"
 import { loadRecipe } from "@/infrastructure/api/recipeGateway"
 import { nextCraftingResetNotice } from "./craftingProjection"
 import { nextProcurementResetNotice } from "./procurementProjection"
+import {
+  calculateRegisteredPlans,
+  calculatePreviewPlan,
+} from "./planningCalculation"
 
 export type WorkspaceStatus = "restoring" | "ready" | "blocked"
 export type DetailRequest = {
@@ -229,55 +233,33 @@ export const usePlanningWorkspace = (): PlanningWorkspace => {
     [dispatch, installRecipes],
   )
 
-  const plans: CalculatedPlan[] = []
-  let calculationError: string | null = null
-  if (status === "ready") {
-    try {
-      for (const product of state.registered) {
-        const recipe = recipes[product.recipeId]
-        if (!recipe) throw new Error("Missing registered recipe data")
-        plans.push(
-          calculatePlan({
-            recipe,
-            requiredQuantity: product.quantity,
-            selectedRecipeIds: product.selectedRecipeIds,
-          }),
-        )
-      }
-    } catch {
-      calculationError =
-        "登録済み製作計画のBOMを計算できません。必要素材は表示しません。"
-    }
-  }
-  let previewPlan: CalculatedPlan | null = null
-  if (status === "ready" && state.editor.mode === "preview") {
-    const product = state.editor.product
-    const recipe = recipes[product.recipeId]
-    if (recipe) {
-      try {
-        previewPlan = calculatePlan({
-          recipe,
-          requiredQuantity: product.quantity,
-          selectedRecipeIds: product.selectedRecipeIds,
-        })
-      } catch {
-        calculationError = "プレビューのレシピ選択を計算できません。"
-      }
-    }
-  }
+  const registered = state.registered
+  const preview = state.editor.mode === "preview" ? state.editor.product : null
+  const previewRecipe = preview ? recipes[preview.recipeId] : undefined
+  const ready = status === "ready"
+  const registeredResult = useMemo(
+    () => calculateRegisteredPlans(ready, registered, recipes),
+    [ready, registered, recipes],
+  )
+  const previewResult = useMemo(
+    () => calculatePreviewPlan(ready, preview, previewRecipe),
+    [ready, preview, previewRecipe],
+  )
+  const calculationError = previewResult.error ?? registeredResult.error
+  const retryRestore = useCallback(() => setRetryKey((n) => n + 1), [])
   return {
     state,
     detailRequest,
     status,
     error: error ?? calculationError,
     recipes,
-    plans: plans.length === state.registered.length ? plans : [],
+    plans: registeredResult.plans,
     procurementResetNotice,
     craftingResetNotice,
-    previewPlan,
+    previewPlan: previewResult.plan,
     calculationError,
     dispatch,
     searchRecipe,
-    retryRestore: () => setRetryKey((n) => n + 1),
+    retryRestore,
   }
 }

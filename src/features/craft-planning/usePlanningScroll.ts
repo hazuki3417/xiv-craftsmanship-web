@@ -5,7 +5,7 @@ import { useMediaQuery } from "@mantine/hooks"
 import type { PlanningState } from "@/domain/planning/model"
 
 interface Options {
-  readonly state: PlanningState
+  readonly state: Pick<PlanningState, "registered" | "editor">
   readonly visible: boolean
   readonly requestId?: string
 }
