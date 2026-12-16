@@ -29,12 +29,29 @@ for (let i = 1; i <= metadata.runs.length; i++) {
   } else if (target === "bundle") {
     assert(readdirSync(join(root, dir, "analyze")).length);
   } else if (target === "lighthouse") {
-    for (const device of ["desktop", "mobile"]) assert(json(dir, device + ".json").audits);
+    for (const device of ["desktop", "mobile"]) {
+      const { audits } = json(dir, device + ".json");
+      for (const key of ["first-contentful-paint", "largest-contentful-paint", "cumulative-layout-shift",
+        "total-blocking-time", "speed-index"]) {
+        assert(Number.isFinite(audits[key]?.numericValue), device + " missing " + key);
+      }
+      console.log("Verified core Lighthouse fields", dir, device);
+    }
   } else {
     for (const phase of ["initial-load", "interaction"]) {
       const data = json(dir, phase + ".json");
       if (target === "coverage") assert(data.js.result.length && data.css.ruleUsage.length);
-      else assert(data.traceEvents.some(e => e.name === "RunTask"));
+      else {
+        const names = new Set(data.traceEvents.map(e => e.name));
+        for (const field of ["RunTask", "Layout", "Paint", "FunctionCall", "firstContentfulPaint",
+          "largestContentfulPaint::Candidate", "MarkDOMContent", "MarkLoad"]) {
+          assert(names.has(field), phase + " missing trace event " + field);
+        }
+        if (phase === "interaction") {
+          assert(data.traceEvents.some(e => e.name === "EventTiming" && e.args?.data?.interactionId),
+            "Missing interaction ID");
+        }
+      }
     }
   }
 }
