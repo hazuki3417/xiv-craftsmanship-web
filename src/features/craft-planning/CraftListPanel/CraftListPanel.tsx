@@ -137,6 +137,5 @@ const CraftListRow = memo(function CraftListRow({
         </Stack>
       }
     />
-
   )
 })

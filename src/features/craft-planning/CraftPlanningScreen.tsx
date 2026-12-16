@@ -17,6 +17,9 @@ import {
 } from "@/infrastructure/api/searchCrafts"
 import styles from "./craftPlanning.module.css"
 
+const calculationFailure =
+  "必要素材の計算に失敗しました。変更は反映されていません。"
+
 export function CraftPlanningScreen({
   workspace,
   visible = true,
@@ -70,8 +73,6 @@ export function CraftPlanningScreen({
     () => state.registered.map((product) => product.recipeId),
     [state.registered],
   )
-  const calculationFailure =
-    "必要素材の計算に失敗しました。変更は反映されていません。"
 
   const changeRecipe = useCallback(
     (itemId: string, selectedRecipeId: string) => {

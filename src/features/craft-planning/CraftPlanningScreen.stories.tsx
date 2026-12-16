@@ -32,9 +32,11 @@ const second: Recipe = {
   recipeId: "second",
   itemId: "second-item",
   itemName: "検証製作品B",
-  materials: [{ ...first.materials[0], itemId: "other", itemName: "検証素材B" }],
+  materials: [
+    { ...first.materials[0], itemId: "other", itemName: "検証素材B" },
+  ],
 }
-const recipes = { first, second }
+const recipes: Readonly<Record<string, Recipe>> = { first, second }
 const search = async () => ({ items: [], hasMore: false })
 const searchRecipe = async () => {}
 const retryRestore = () => {}
@@ -62,7 +64,7 @@ function InteractivePlanning() {
         calculationError: null,
         plans: state.registered.map((product) =>
           calculatePlan({
-            recipe: recipes[product.recipeId as keyof typeof recipes],
+            recipe: recipes[product.recipeId],
             requiredQuantity: product.quantity,
             selectedRecipeIds: product.selectedRecipeIds,
           }),
