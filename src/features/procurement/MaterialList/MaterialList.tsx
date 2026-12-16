@@ -1,6 +1,6 @@
 "use client"
 
-import type { Ref } from "react"
+import { memo, type Ref } from "react"
 import {
   ActionIcon,
   Box,
@@ -198,66 +198,89 @@ export function MaterialList({
               </div>
             </div>
           )}
-          {rows.map((row) => {
-            const done = acquired.has(row.itemId)
-            return (
-              // biome-ignore lint/a11y/useSemanticElements: Grid row supports the responsive two-line compact layout.
-              <div
-                role="row"
-                tabIndex={-1}
-                key={row.itemId}
-                className={styles.materialRow}
-              >
-                <Box role="cell">
-                  <Checkbox
-                    aria-label={`${row.itemName}を調達済みにする`}
-                    checked={done}
-                    disabled={disabled}
-                    onChange={() => onToggle(row.itemId)}
-                  />
-                </Box>
-                {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}
-                <div role="cell" className={styles.itemName}>
-                  <Text
-                    c={done ? "dimmed" : undefined}
-                    className={styles.copyValue}
-                  >
-                    {row.itemName}
-                  </Text>
-                  <CopyIconButton
-                    value={row.itemName}
-                    label={`${row.itemName}のアイテム名をコピー`}
-                    disabled={disabled}
-                  />
-                </div>
-                <Text
-                  role="cell"
-                  size="xs"
-                  c="dimmed"
-                  className={styles.category}
-                >
-                  {categoryLabels[row.category]}
-                </Text>
-                {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}
-                <div role="cell" className={styles.quantity}>
-                  <Text
-                    ta="right"
-                    c={done ? "dimmed" : undefined}
-                    className={styles.copyValue}
-                  >
-                    {row.quantity.toLocaleString("ja-JP")}
-                  </Text>
-                  <CopyIconButton
-                    value={String(row.quantity)}
-                    label={`${row.itemName}の必要数量をコピー`}
-                    disabled={disabled}
-                  />
-                </div>
-              </div>
-            )
-          })}
+          {rows.map((row) => (
+            <MaterialRow
+              key={row.itemId}
+              itemId={row.itemId}
+              itemName={row.itemName}
+              category={row.category}
+              quantity={row.quantity}
+              done={acquired.has(row.itemId)}
+              disabled={disabled}
+              onToggle={onToggle}
+            />
+          ))}
         </div>
       </ScrollArea>
     </div>
   )
 }
+
+const MaterialRow = memo(function MaterialRow({
+  itemId,
+  itemName,
+  category,
+  quantity,
+  done,
+  disabled,
+  onToggle,
+}: RequiredMaterial & {
+  readonly done: boolean
+  readonly disabled: boolean
+  readonly onToggle: Props["onToggle"]
+}) {
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: Grid row supports the responsive two-line compact layout.
+    <div
+      role="row"
+      tabIndex={-1}
+      className={styles.materialRow}
+    >
+      <Box role="cell">
+        <Checkbox
+          aria-label={`${itemName}を調達済みにする`}
+          checked={done}
+          disabled={disabled}
+          onChange={() => onToggle(itemId)}
+        />
+      </Box>
+      {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}
+      <div role="cell" className={styles.itemName}>
+        <Text
+          c={done ? "dimmed" : undefined}
+          className={styles.copyValue}
+        >
+          {itemName}
+        </Text>
+        <CopyIconButton
+          value={itemName}
+          label={`${itemName}のアイテム名をコピー`}
+          disabled={disabled}
+        />
+      </div>
+      <Text
+        role="cell"
+        size="xs"
+        c="dimmed"
+        className={styles.category}
+      >
+        {categoryLabels[category]}
+      </Text>
+      {/* biome-ignore lint/a11y/useSemanticElements: Responsive CSS grid table with independently scrolling body requires non-native table layout. */}
+      <div role="cell" className={styles.quantity}>
+        <Text
+          ta="right"
+          c={done ? "dimmed" : undefined}
+          className={styles.copyValue}
+        >
+          {quantity.toLocaleString("ja-JP")}
+        </Text>
+        <CopyIconButton
+          value={String(quantity)}
+          label={`${itemName}の必要数量をコピー`}
+          disabled={disabled}
+        />
+      </div>
+    </div>
+  )
+})

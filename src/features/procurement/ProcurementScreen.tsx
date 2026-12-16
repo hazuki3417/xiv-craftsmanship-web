@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type Ref } from "react"
+import { useMemo, useState, type Ref } from "react"
 import { Group, Paper, Progress, Stack, Text, Title } from "@mantine/core"
 import { IconCircleCheck, IconInfoCircle } from "@tabler/icons-react"
 import type { RequiredMaterial } from "@/domain/bom/aggregate"
@@ -30,11 +30,17 @@ export function ProcurementScreen({
   onToggle,
 }: ProcurementScreenProps) {
   const [view, setView] = useState(initialMaterialListView)
-  const acquired = new Set(acquiredItemIds)
-  const count = materials.filter((row) => acquired.has(row.itemId)).length
+  const acquired = useMemo(() => new Set(acquiredItemIds), [acquiredItemIds])
+  const count = useMemo(
+    () => materials.filter((row) => acquired.has(row.itemId)).length,
+    [materials, acquired],
+  )
   const unavailable =
     !!error || !hasRegisteredProducts || materials.length === 0
-  const visible = unavailable ? [] : selectMaterials(materials, acquired, view)
+  const visible = useMemo(
+    () => (unavailable ? [] : selectMaterials(materials, acquired, view)),
+    [unavailable, materials, acquired, view],
+  )
   const total = hasRegisteredProducts ? materials.length : 0
   const completed = hasRegisteredProducts ? count : 0
   const progress = total > 0 ? (completed / total) * 100 : 0
