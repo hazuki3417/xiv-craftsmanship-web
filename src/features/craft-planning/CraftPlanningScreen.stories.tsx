@@ -39,7 +39,6 @@ const second: Recipe = {
 const recipes: Readonly<Record<string, Recipe>> = { first, second }
 const search = async () => ({ items: [], hasMore: false })
 const searchRecipe = async () => {}
-const retryRestore = () => {}
 
 function InteractivePlanning() {
   const [state, setState] = useState<PlanningState>(() => ({
@@ -59,9 +58,6 @@ function InteractivePlanning() {
       workspace={{
         state,
         recipes,
-        status: "ready",
-        error: null,
-        calculationError: null,
         plans: state.registered.map((product) =>
           calculatePlan({
             recipe: recipes[product.recipeId],
@@ -72,7 +68,6 @@ function InteractivePlanning() {
         previewPlan: null,
         dispatch,
         searchRecipe,
-        retryRestore,
       }}
     />
   )

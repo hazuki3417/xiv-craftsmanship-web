@@ -375,6 +375,11 @@ export const ProcurementCalculationError: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
+    // Aggregate failure must not hide the selected product's valid BOM.
+    await expect(canvas.getByLabelText("希望数量")).toHaveValue("5")
+    const bom = within(canvas.getByRole("region", { name: "必要素材の内訳" }))
+    await expect(bom.getByText("コバルトインゴット")).toBeVisible()
+    await expect(bom.getByText("× 15")).toBeVisible()
     await userEvent.click(canvas.getByText("調達", { exact: true }))
     await expect(
       within(canvas.getByRole("table")).getByRole("alert"),
