@@ -1,6 +1,6 @@
 "use client"
 
-import { useMemo, useState, type Ref } from "react"
+import { memo, useMemo, useState, type Ref } from "react"
 import { Group, Paper, Progress, Stack, Text, Title } from "@mantine/core"
 import { IconCircleCheck, IconInfoCircle } from "@tabler/icons-react"
 import type { RequiredMaterial } from "@/domain/bom/aggregate"
@@ -20,7 +20,7 @@ export interface ProcurementScreenProps {
 }
 
 /** Presentation and transient list controls; the workspace owns plan and persistence. */
-export function ProcurementScreen({
+export const ProcurementScreen = memo(function ProcurementScreen({
   materials,
   acquiredItemIds,
   hasRegisteredProducts,
@@ -131,4 +131,4 @@ export function ProcurementScreen({
       </Stack>
     </Paper>
   )
-}
+})

@@ -66,7 +66,7 @@ const columns: readonly { field: CraftingSortField; label: string }[] = [
   { field: "output", label: "完成数量" },
 ]
 
-export function CraftingScreen({
+export const CraftingScreen = memo(function CraftingScreen({
   rows,
   completedRecipeIds,
   hasRegisteredProducts,
@@ -321,7 +321,7 @@ export function CraftingScreen({
       </Stack>
     </Paper>
   )
-}
+})
 
 const CraftingListControls = memo(function CraftingListControls({
   view,

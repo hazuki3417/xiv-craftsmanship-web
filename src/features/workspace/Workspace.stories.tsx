@@ -375,6 +375,11 @@ export const ProcurementCalculationError: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
+    // Aggregate failure must not hide the selected product's valid BOM.
+    await expect(canvas.getByLabelText("希望数量")).toHaveValue("5")
+    const bom = within(canvas.getByRole("region", { name: "必要素材の内訳" }))
+    await expect(bom.getByText("コバルトインゴット")).toBeVisible()
+    await expect(bom.getByText("× 15")).toBeVisible()
     await userEvent.click(canvas.getByText("調達", { exact: true }))
     await expect(
       within(canvas.getByRole("table")).getByRole("alert"),
@@ -764,5 +769,61 @@ export const WorkflowNavigationInteraction: Story = {
         nav.getByRole("button", { name: "計画" }).textContent?.trim(),
       ).toBe("計画")
     }
+  },
+}
+
+export const RegisteredRecipeChangeInteraction: Story = {
+  tags: ["interaction"],
+  args: { workspace: createWorkspace(registered) },
+  render: (args) => <InteractiveWorkspace workspace={args.workspace} />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const body = within(canvasElement.ownerDocument.body)
+    const selectScreen = async (name: string) => {
+      await userEvent.click(canvas.getByText(name, { exact: true }))
+    }
+    const bom = () =>
+      within(canvas.getByRole("region", { name: "必要素材の内訳" }))
+    await userEvent.click(
+      bom().getByRole("button", {
+        name: /コバルトインゴットの製作レシピ/,
+      }),
+    )
+    await userEvent.click(
+      await body.findByRole("menuitem", { name: "甲冑師 · Lv. 42" }),
+    )
+    await expect(
+      bom().getByRole("button", {
+        name: /コバルトインゴットの製作レシピ: 甲冑師/,
+      }),
+    ).toBeVisible()
+    await expect(bom().getByText("× 24")).toBeVisible()
+    await selectScreen("調達")
+    const procurement = within(
+      canvas.getByRole("table", { name: "必要素材一覧" }),
+    )
+    const ore = procurement
+      .getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })
+      .closest<HTMLElement>('[role="row"]')
+    if (!ore) throw new Error("Missing material row")
+    await expect(within(ore).getAllByRole("cell")[3]).toHaveTextContent("24")
+    await selectScreen("製作")
+    const crafting = within(
+      canvas.getByRole("table", { name: "製作対象一覧" }),
+    )
+    const selected = crafting.getByRole("checkbox", {
+      name: "コバルトインゴット（甲冑師・Lv. 42）を製作済みにする",
+    })
+    await expect(selected).toBeVisible()
+    await expect(
+      crafting.queryByRole("checkbox", {
+        name: "コバルトインゴット（鍛冶師・Lv. 42）を製作済みにする",
+      }),
+    ).not.toBeInTheDocument()
+    await userEvent.click(selected)
+    await expect(selected).toBeChecked()
+    await selectScreen("計画")
+    await expect(bom().getByText("× 24")).toBeVisible()
+    await expect(canvas.getByLabelText("希望数量")).toHaveValue("5")
   },
 }
