@@ -44,3 +44,5 @@ next-env.d.ts
 /tests/integration/report/
 /tests/integration/results/
 
+# Local CDP recordings (may contain request headers)
+/measurements/

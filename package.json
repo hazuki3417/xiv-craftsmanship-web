@@ -10,6 +10,7 @@
     }
   },
   "scripts": {
+    "measure": "node scripts/measure/index.ts",
     "dev:next": "next dev",
     "dev:mock": "node scripts/dev-mock.mjs",
     "dev:storybook": "storybook dev -p 6006",
