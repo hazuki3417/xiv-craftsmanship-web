@@ -3,7 +3,7 @@ export const config = {
   viewport: { width: 1440, height: 900 },
   locale: "ja-JP",
   timeout: 20_000,
-  runs: 3,
+  runs: { network: 3, coverage: 1, performance: 3, memory: 1, bundle: 1, lighthouse: 3 },
   headless: true,
   scenario: { root: "アイアンプレート", child: "アイアンインゴット", initial: 1, updated: 10 },
 };

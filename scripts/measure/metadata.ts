@@ -23,16 +23,17 @@ function integrationImages() {
   });
 }
 
-export function metadata() {
+export function metadata(measurement: keyof typeof config.runs) {
   const cpu = cpus();
   const status = read("git", "status", "--porcelain");
   return {
-    startedAt: new Date().toISOString(), config, measurement: "network",
+    startedAt: new Date().toISOString(), config, measurement,
     git: { sha: read("git", "rev-parse", "HEAD"), branch: read("git", "branch", "--show-current"),
       dirty: status === null ? null : Boolean(status) },
-    images: process.env.MEASURE_BASE_URL ? null : integrationImages(),
+    images: measurement === "bundle" || process.env.MEASURE_BASE_URL ? null : integrationImages(),
     host: { os: platform(), release: release(), arch: arch(), cpu: cpu[0]?.model, cores: cpu.length, memory: totalmem() },
     node: process.version, playwright: createRequire(import.meta.url)("playwright/package.json").version,
-    cache: "fresh context, then reload and interact in the same page", throttling: false,
+    cache: measurement === "network" ? "fresh, reload, interact" : measurement === "bundle" ? null : "fresh per scenario",
+    throttling: measurement === "lighthouse" ? "simulate" : false,
   };
 }

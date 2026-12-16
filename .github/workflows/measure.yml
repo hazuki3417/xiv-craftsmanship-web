@@ -1,0 +1,123 @@
+name: CI / Performance measurement
+
+on:
+  push:
+    branches: [feat/91-network-measurement-poc]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Measurement
+        type: choice
+        default: all
+        options: [all, network, coverage, performance, memory, bundle, lighthouse]
+      db_tag:
+        description: DB image tag
+        default: develop
+        type: string
+      api_tag:
+        description: API image tag
+        default: develop
+        type: string
+      web_tag:
+        description: Web image tag
+        default: develop
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TARGET: ${{ inputs.target || 'all' }}
+      DB_TAG: ${{ inputs.db_tag || 'develop' }}
+      API_TAG: ${{ inputs.api_tag || 'develop' }}
+      WEB_TAG: ${{ inputs.web_tag || 'develop' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-project
+      - name: Type check
+        run: npm run check:type
+      - name: Install Chromium
+        if: env.TARGET != 'bundle' && env.TARGET != 'lighthouse'
+        run: npx --no-install playwright install --with-deps chromium
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: env.TARGET != 'bundle'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Start and verify integration environment
+        if: env.TARGET != 'bundle'
+        run: bash scripts/integration/smoke.sh
+      - name: Measure and validate raw files
+        shell: bash
+        run: |
+          targets=("$TARGET")
+          if [[ "$TARGET" == all ]]; then
+            targets=(network coverage performance memory bundle lighthouse)
+          fi
+          failed=0
+          for target in "${targets[@]}"; do
+            if ! (npm run measure -- "$target" && node scripts/measure/verify.mjs "$target"); then
+              echo "::error::Measurement failed for $target"
+              failed=1
+            fi
+          done
+          exit "$failed"
+      - name: Upload network
+        if: success() && github.event_name == 'workflow_dispatch' && (env.TARGET == 'all' || env.TARGET == 'network')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: measure-network
+          path: measurements/*/network/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload coverage
+        if: success() && github.event_name == 'workflow_dispatch' && (env.TARGET == 'all' || env.TARGET == 'coverage')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: measure-coverage
+          path: measurements/*/coverage/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload performance
+        if: success() && github.event_name == 'workflow_dispatch' && (env.TARGET == 'all' || env.TARGET == 'performance')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: measure-performance
+          path: measurements/*/performance/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload memory
+        if: success() && github.event_name == 'workflow_dispatch' && (env.TARGET == 'all' || env.TARGET == 'memory')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: measure-memory
+          path: measurements/*/memory/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload bundle
+        if: success() && github.event_name == 'workflow_dispatch' && (env.TARGET == 'all' || env.TARGET == 'bundle')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: measure-bundle
+          path: measurements/*/bundle/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload lighthouse
+        if: success() && github.event_name == 'workflow_dispatch' && (env.TARGET == 'all' || env.TARGET == 'lighthouse')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: measure-lighthouse
+          path: measurements/*/lighthouse/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Remove integration containers and volumes
+        if: always() && env.TARGET != 'bundle'
+        run: docker compose -p craftsmanship-integration -f compose.integration.yaml down -v --remove-orphans
