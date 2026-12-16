@@ -1,6 +1,6 @@
 "use client"
 
-import { useLayoutEffect, useRef, useState } from "react"
+import { useCallback, useLayoutEffect, useRef, useState } from "react"
 import { useMediaQuery } from "@mantine/hooks"
 import type { PlanningState } from "@/domain/planning/model"
 
@@ -31,7 +31,7 @@ export function usePlanningScroll({ state, visible, requestId }: Options) {
         ? state.editor.product.recipeId
         : undefined
 
-  const openDetail = () => {
+  const openDetail = useCallback(() => {
     if (compact && !showDetail) {
       if (bounded)
         listViewportPosition.current = listViewport.current?.scrollTop ?? 0
@@ -46,11 +46,11 @@ export function usePlanningScroll({ state, visible, requestId }: Options) {
       } else if (compact) window.scrollTo({ top: 0 })
       pendingNavigation.current = null
     }
-  }
-  const returnToList = () => {
+  }, [compact, showDetail, bounded, visible])
+  const returnToList = useCallback(() => {
     pendingNavigation.current = "list"
     setShowDetail(false)
-  }
+  }, [])
 
   useLayoutEffect(() => {
     const old = previous.current

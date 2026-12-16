@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { IconArrowLeft } from "@tabler/icons-react"
 import { usePlanningScroll } from "./usePlanningScroll"
 import { Button, Stack } from "@mantine/core"
@@ -53,61 +53,88 @@ export function CraftPlanningScreen({
           )
         : undefined
   const recipe = current ? recipes[current.recipeId] : undefined
-  let detailPlan = null
-  if (recipe && current) {
+  const detailPlan = useMemo(() => {
+    if (!recipe || !current) return null
+    if (editor.mode === "preview") return previewPlan
     try {
-      detailPlan =
-        editor.mode === "preview"
-          ? previewPlan
-          : calculatePlan({
-              recipe,
-              requiredQuantity: current.quantity,
-              selectedRecipeIds: current.selectedRecipeIds,
-            })
+      return calculatePlan({
+        recipe,
+        requiredQuantity: current.quantity,
+        selectedRecipeIds: current.selectedRecipeIds,
+      })
     } catch {
-      detailPlan = null
+      return null
     }
-  }
+  }, [recipe, current, editor.mode, previewPlan])
+  const registeredRecipeIds = useMemo(
+    () => state.registered.map((product) => product.recipeId),
+    [state.registered],
+  )
   const calculationFailure =
     "必要素材の計算に失敗しました。変更は反映されていません。"
 
-  const changeRecipe = (itemId: string, selectedRecipeId: string) => {
-    if (!recipe || !current) return
-    try {
-      calculatePlan({
-        recipe,
-        requiredQuantity: current.quantity,
-        selectedRecipeIds: {
-          ...current.selectedRecipeIds,
-          [itemId]: selectedRecipeId,
-        },
-      })
-    } catch {
-      setLocalError(calculationFailure)
-      return
-    }
-    setLocalError(null)
-    if (editor.mode === "preview")
-      dispatch({
-        type: "selectPreviewRecipe",
-        itemId,
-        recipeId: selectedRecipeId,
-      })
-    if (editor.mode === "registered")
-      dispatch({
-        type: "selectRegisteredRecipe",
-        recipeId: editor.recipeId,
-        itemId,
-        selectedRecipeId,
-      })
-  }
+  const changeRecipe = useCallback(
+    (itemId: string, selectedRecipeId: string) => {
+      if (!recipe || !current) return
+      try {
+        calculatePlan({
+          recipe,
+          requiredQuantity: current.quantity,
+          selectedRecipeIds: {
+            ...current.selectedRecipeIds,
+            [itemId]: selectedRecipeId,
+          },
+        })
+      } catch {
+        setLocalError(calculationFailure)
+        return
+      }
+      setLocalError(null)
+      if (editor.mode === "preview")
+        dispatch({
+          type: "selectPreviewRecipe",
+          itemId,
+          recipeId: selectedRecipeId,
+        })
+      if (editor.mode === "registered")
+        dispatch({
+          type: "selectRegisteredRecipe",
+          recipeId: editor.recipeId,
+          itemId,
+          selectedRecipeId,
+        })
+    },
+    [recipe, current, editor, dispatch],
+  )
 
-  const openRecipe = (id: string, candidate: CraftCandidate) => {
-    if (state.registered.some((product) => product.recipeId === id)) return
+  const openRecipe = useCallback(
+    (id: string, candidate: CraftCandidate) => {
+      if (state.registered.some((product) => product.recipeId === id)) return
+      setLocalError(null)
+      openDetail()
+      void searchRecipe(id, candidate)
+    },
+    [state.registered, openDetail, searchRecipe],
+  )
+
+  const selectRegistered = useCallback(
+    (recipeId: string) => {
+      setLocalError(null)
+      dispatch({ type: "selectRegistered", recipeId })
+      if (
+        detailRequest ||
+        editor.mode !== "registered" ||
+        editor.recipeId !== recipeId ||
+        !showDetail
+      )
+        openDetail()
+    },
+    [dispatch, detailRequest, editor, showDetail, openDetail],
+  )
+  const clearRegistered = useCallback(() => {
+    dispatch({ type: "clearRegistered" })
     setLocalError(null)
-    openDetail()
-    void searchRecipe(id, candidate)
-  }
+  }, [dispatch])
 
   return (
     <div className={styles.panes}>
@@ -119,9 +146,7 @@ export function CraftPlanningScreen({
           <CraftSearchPanel
             search={search}
             onSelect={openRecipe}
-            registeredRecipeIds={state.registered.map(
-              (product) => product.recipeId,
-            )}
+            registeredRecipeIds={registeredRecipeIds}
           />
           <CraftListPanel
             viewportRef={listViewport}
@@ -132,21 +157,8 @@ export function CraftPlanningScreen({
                 ? editor.recipeId
                 : undefined
             }
-            onSelect={(recipeId) => {
-              setLocalError(null)
-              dispatch({ type: "selectRegistered", recipeId })
-              if (
-                detailRequest ||
-                editor.mode !== "registered" ||
-                editor.recipeId !== recipeId ||
-                !showDetail
-              )
-                openDetail()
-            }}
-            onClear={() => {
-              dispatch({ type: "clearRegistered" })
-              setLocalError(null)
-            }}
+            onSelect={selectRegistered}
+            onClear={clearRegistered}
           />
         </Stack>
       </section>

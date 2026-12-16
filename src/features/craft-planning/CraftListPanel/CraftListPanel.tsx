@@ -10,7 +10,7 @@ import {
   Text,
   Title,
 } from "@mantine/core"
-import type { Ref } from "react"
+import { memo, type Ref } from "react"
 import type { Recipe } from "@/domain/bom/model"
 import type { PlannedProduct } from "@/domain/planning/model"
 import scrollStyles from "@/ui/scrollArea.module.css"
@@ -25,7 +25,7 @@ export interface CraftListPanelProps {
   readonly onClear: () => void
 }
 
-export function CraftListPanel({
+export const CraftListPanel = memo(function CraftListPanel({
   products,
   recipes,
   selectedRecipeId,
@@ -69,53 +69,74 @@ export function CraftListPanel({
             <Text c="dimmed">製作品が登録されていません</Text>
           ) : (
             <Stack gap={0}>
-              {products.map((product) => {
-                const recipe = recipes[product.recipeId]
-                const active = selectedRecipeId === product.recipeId
-                return (
-                  <NavLink
-                    key={product.recipeId}
-                    component="button"
-                    type="button"
-                    active={active}
-                    variant="light"
-                    aria-current={active ? "true" : undefined}
-                    data-recipe-id={product.recipeId}
-                    onClick={() => onSelect(product.recipeId)}
-                    label={
-                      <Stack gap={0}>
-                        <Text style={{ overflowWrap: "anywhere" }}>
-                          {recipe?.itemName ?? "アイテム名未取得"}
-                        </Text>
-                        <Group
-                          justify="space-between"
-                          align="center"
-                          gap="xs"
-                          wrap="nowrap"
-                        >
-                          <Text size="xs" c="dimmed">
-                            {recipe?.job ?? "ジョブ未取得"} · Lv.{" "}
-                            {recipe?.craftLevel ?? "—"}
-                          </Text>
-                          <Text
-                            size="sm"
-                            style={{
-                              whiteSpace: "nowrap",
-                              fontVariantNumeric: "tabular-nums",
-                            }}
-                          >
-                            × {product.quantity}
-                          </Text>
-                        </Group>
-                      </Stack>
-                    }
-                  />
-                )
-              })}
+              {products.map((product) => (
+                <CraftListRow
+                  key={product.recipeId}
+                  recipeId={product.recipeId}
+                  quantity={product.quantity}
+                  recipe={recipes[product.recipeId]}
+                  active={selectedRecipeId === product.recipeId}
+                  onSelect={onSelect}
+                />
+              ))}
             </Stack>
           )}
         </ScrollArea>
       </Stack>
     </Paper>
   )
-}
+})
+
+const CraftListRow = memo(function CraftListRow({
+  recipeId,
+  quantity,
+  recipe,
+  active,
+  onSelect,
+}: {
+  readonly recipeId: string
+  readonly quantity: number
+  readonly recipe?: Recipe
+  readonly active: boolean
+  readonly onSelect: (recipeId: string) => void
+}) {
+  return (
+    <NavLink
+      component="button"
+      type="button"
+      active={active}
+      variant="light"
+      aria-current={active ? "true" : undefined}
+      data-recipe-id={recipeId}
+      onClick={() => onSelect(recipeId)}
+      label={
+        <Stack gap={0}>
+          <Text style={{ overflowWrap: "anywhere" }}>
+            {recipe?.itemName ?? "アイテム名未取得"}
+          </Text>
+          <Group
+            justify="space-between"
+            align="center"
+            gap="xs"
+            wrap="nowrap"
+          >
+            <Text size="xs" c="dimmed">
+              {recipe?.job ?? "ジョブ未取得"} · Lv.{" "}
+              {recipe?.craftLevel ?? "—"}
+            </Text>
+            <Text
+              size="sm"
+              style={{
+                whiteSpace: "nowrap",
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              × {quantity}
+            </Text>
+          </Group>
+        </Stack>
+      }
+    />
+
+  )
+})
