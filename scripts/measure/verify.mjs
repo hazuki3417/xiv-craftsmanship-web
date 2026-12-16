@@ -12,6 +12,36 @@ const json = (...parts) => JSON.parse(readFileSync(join(root, ...parts), "utf8")
 const metadata = json("metadata.json");
 assert.equal(metadata.measurement, target);
 assert.equal(metadata.runs.length, config.runs[target]);
+if (process.env.MEASURE_SUBJECT_SHA) {
+  assert.equal(metadata.git.sha, process.env.GITHUB_SHA);
+  assert.equal(metadata.subjectGit.sha, process.env.MEASURE_SUBJECT_SHA);
+  assert.equal(metadata.workflow.runId, process.env.GITHUB_RUN_ID);
+  if (target === "bundle") {
+    assert.equal(metadata.images, null);
+    const next = JSON.parse(readFileSync(join(config.subjectDir, "node_modules/next/package.json"), "utf8"));
+    for (const run of metadata.runs) {
+      assert.equal(run.next, next.version);
+      assert.equal(run.source, "subject checkout");
+    }
+  } else {
+    assert.equal(process.env.MEASURE_LOCAL_WEB, "1");
+    assert.equal(metadata.images.length, 3);
+    for (const service of ["db", "api", "web"]) {
+      const image = metadata.images.find(value => value.service === service);
+      assert(image, "Missing image for " + service);
+      assert.match(image.imageId, /^sha256:[0-9a-f]{64}$/);
+      if (service === "web") {
+        assert.equal(image.source, "local-build");
+        assert.equal(image.image, process.env.MEASURE_WEB_IMAGE);
+        assert.equal(image.imageId, process.env.MEASURE_WEB_IMAGE_ID);
+      } else {
+        assert.equal(image.image, "ghcr.io/hazuki3417/xiv-craftsmanship-" + service + ":" +
+          process.env[service.toUpperCase() + "_TAG"]);
+        assert(image.digests?.some(digest => /@sha256:[0-9a-f]{64}$/.test(digest)));
+      }
+    }
+  }
+}
 for (let i = 1; i <= metadata.runs.length; i++) {
   const dir = "run-" + String(i).padStart(2, "0");
   if (target === "network") {

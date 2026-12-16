@@ -58,3 +58,11 @@ Smoke・E2E ともに `workflow_dispatch` による手動実行のみとする�
 レシピID・数量は実 API 応答から取得し、アイアンプレートとアイアンインゴットを実データの代表として使用する。親子関係・末端素材の前提が変わった場合はテストを失敗させて検討する。期待値は本体の BOM 計算・集計関数を呼び出さず、対象レシピの直接素材と製作個数から算出する。
 
 端数・異常入力・複数候補の選択・循環・分類矛盾等の組合せは Domain/Application/Infrastructure の単体テスト、画面操作・検索条件・ソート・表示幅・テーマ等は Storybook Interaction/VRT を優先する。正常な実 API/DB を利用する E2E で障害レスポンスを捏造しない。実障害や参照データ変更を伴う復元ケース、実データの複数候補変更の永続化はE2Eの代表シナリオには含めない。すべての受入条件をE2Eで網羅する方針ではない。
+
+## 性能計測用の環境
+
+通常の結合テストとは異なり、性能計測時のみWebを指定コミットからRunner内でビルドする。DB/APIは従来と同じGHCRのタグ指定で取得する。互換性の事前判定や自動探索は行わない。
+
+`compose.measure.yaml` を `compose.integration.yaml` に重ねてWebの参照先をローカルイメージに変更し、pull_policyをneverにする。性能計測Workflowは `MEASURE_LOCAL_WEB=1` とローカルイメージ名 `MEASURE_WEB_IMAGE`、ビルド後に取得した `MEASURE_WEB_IMAGE_ID` を指定して既存Smoke Testを実行する。起動したWebのImage IDがビルド結果と一致することを確認する。起動・Smoke失敗時は計測せず、ログを出力し、コンテナとボリュームを削除する。通常のSmoke/E2Eでは追加のCompose設定を使用しない。
+
+計測の起動手順と成果物は[性能計測](./frontend-ci.md#性能計測)を参照する。

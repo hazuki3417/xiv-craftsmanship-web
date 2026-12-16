@@ -16,9 +16,9 @@ on:
         description: API image tag
         default: develop
         type: string
-      web_tag:
-        description: Web image tag
-        default: develop
+      web_commit:
+        description: Web source commit SHA (empty uses workflow commit)
+        required: false
         type: string
 
 permissions:
@@ -33,14 +33,49 @@ jobs:
       TARGET: ${{ inputs.target || 'all' }}
       DB_TAG: ${{ inputs.db_tag || 'develop' }}
       API_TAG: ${{ inputs.api_tag || 'develop' }}
-      WEB_TAG: ${{ inputs.web_tag || 'develop' }}
+      MEASURE_SUBJECT_SHA: ${{ inputs.web_commit || github.sha }}
+      MEASURE_WEB_IMAGE: xiv-craftsmanship-web-measure:${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+      - name: Validate subject commit input
+        run: |
+          set -euo pipefail
+          [[ "$MEASURE_SUBJECT_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::web_commit must be a full lowercase commit SHA"
+            exit 1
+          }
       - uses: ./.github/actions/setup-project
       - name: Type check
         run: npm run check:type
+      - name: Exclude subject checkout from measurement Git status
+        run: printf '\n/.measurement-subject/\n' >> .git/info/exclude
+      - name: Checkout measurement subject
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.MEASURE_SUBJECT_SHA }}
+          path: .measurement-subject
+          persist-credentials: false
+      - name: Verify subject checkout
+        run: |
+          set -euo pipefail
+          test "$(git -C .measurement-subject rev-parse HEAD)" = "$MEASURE_SUBJECT_SHA"
+          echo "MEASURE_SUBJECT_DIR=$GITHUB_WORKSPACE/.measurement-subject" >> "$GITHUB_ENV"
+          printf 'Measurement commit: %s\n\nSubject commit: %s\n' "$GITHUB_SHA" "$MEASURE_SUBJECT_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build local Web image
+        if: env.TARGET != 'bundle'
+        run: |
+          set -euo pipefail
+          docker build --file "$MEASURE_SUBJECT_DIR/docker/xiv-craftsmanship-web/Dockerfile" \
+            --tag "$MEASURE_WEB_IMAGE" "$MEASURE_SUBJECT_DIR"
+          image_id=$(docker image inspect --format '{{.Id}}' "$MEASURE_WEB_IMAGE")
+          [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "MEASURE_WEB_IMAGE_ID=$image_id" >> "$GITHUB_ENV"
+      - name: Install subject dependencies
+        if: env.TARGET == 'bundle' || env.TARGET == 'all'
+        working-directory: .measurement-subject
+        run: npm ci
       - name: Install Chromium
         if: env.TARGET != 'bundle' && env.TARGET != 'lighthouse'
         run: npx --no-install playwright install --with-deps chromium
@@ -51,8 +86,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Start and verify integration environment
+        id: integration
         if: env.TARGET != 'bundle'
-        run: bash scripts/integration/smoke.sh
+        run: |
+          set -euo pipefail
+          echo "MEASURE_LOCAL_WEB=1" >> "$GITHUB_ENV"
+          MEASURE_LOCAL_WEB=1 bash scripts/integration/smoke.sh
       - name: Measure and validate raw files
         shell: bash
         run: |
@@ -116,6 +155,9 @@ jobs:
           path: measurements/*/lighthouse/
           if-no-files-found: error
           retention-days: 3
+      - name: Collect container logs on failure
+        if: failure() && env.MEASURE_LOCAL_WEB == '1'
+        run: docker compose -p craftsmanship-integration -f compose.integration.yaml -f compose.measure.yaml logs --no-color
       - name: Remove integration containers and volumes
-        if: always() && env.TARGET != 'bundle'
-        run: docker compose -p craftsmanship-integration -f compose.integration.yaml down -v --remove-orphans
+        if: always() && env.MEASURE_LOCAL_WEB == '1'
+        run: docker compose -p craftsmanship-integration -f compose.integration.yaml -f compose.measure.yaml down -v --remove-orphans
