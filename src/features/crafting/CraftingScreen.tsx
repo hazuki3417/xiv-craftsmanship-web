@@ -1,6 +1,13 @@
 "use client"
 
-import { useState, type Ref } from "react"
+import {
+  memo,
+  useMemo,
+  useState,
+  type Dispatch,
+  type Ref,
+  type SetStateAction,
+} from "react"
 import {
   ActionIcon,
   Checkbox,
@@ -29,6 +36,7 @@ import { CopyIconButton } from "@/ui/CopyIconButton/CopyIconButton"
 import {
   type CraftingRow,
   type CraftingSortField,
+  type CraftingListView,
   initialCraftingListView,
   nextCraftingSort,
   progressLabels,
@@ -68,19 +76,33 @@ export function CraftingScreen({
   onToggle,
 }: CraftingScreenProps) {
   const [view, setView] = useState(initialCraftingListView)
-  const completed = new Set(completedRecipeIds)
+  const completed = useMemo(
+    () => new Set(completedRecipeIds),
+    [completedRecipeIds],
+  )
   const total = hasRegisteredProducts ? rows.length : 0
-  const count = hasRegisteredProducts
-    ? rows.filter((row) => completed.has(row.recipeId)).length
-    : 0
+  const count = useMemo(
+    () =>
+      hasRegisteredProducts
+        ? rows.filter((row) => completed.has(row.recipeId)).length
+        : 0,
+    [hasRegisteredProducts, rows, completed],
+  )
   const disabled = !!error || total === 0
   const isInitialSort =
     view.sorts.length === 1 &&
     view.sorts[0].field === "stage" &&
     view.sorts[0].direction === "asc"
-  const visible = disabled ? [] : selectCraftingRows(rows, completed, view)
-  const jobs = [...new Set(rows.map((row) => row.job))].sort((a, b) =>
-    a.localeCompare(b, "ja"),
+  const visible = useMemo(
+    () => (disabled ? [] : selectCraftingRows(rows, completed, view)),
+    [disabled, rows, completed, view],
+  )
+  const jobs = useMemo(
+    () =>
+      [...new Set(rows.map((row) => row.job))].sort((a, b) =>
+        a.localeCompare(b, "ja"),
+      ),
+    [rows],
   )
   const message =
     error ??
@@ -141,95 +163,12 @@ export function CraftingScreen({
             aria-label="製作進捗"
           />
         )}
-        <Stack gap="xs">
-          <TextInput
-            aria-label="製作対象検索"
-            placeholder="アイテム名で検索"
-            value={view.query}
-            disabled={disabled}
-            leftSection={<IconSearch size={14} aria-hidden />}
-            rightSection={
-              view.query ? (
-                <CloseButton
-                  aria-label="検索をクリア"
-                  size="xs"
-                  disabled={disabled}
-                  onClick={() =>
-                    setView((previous) => ({ ...previous, query: "" }))
-                  }
-                />
-              ) : null
-            }
-            onChange={(event) =>
-              setView({ ...view, query: event.currentTarget.value })
-            }
-          />
-          <div className={styles.filters}>
-            <Group
-              role="group"
-              aria-label="製作状態の絞り込み"
-              gap="sm"
-              className={styles.filterGroup}
-            >
-              {progressOptions.map((option) => (
-                <Checkbox
-                  key={option}
-                  label={progressLabels[option]}
-                  disabled={disabled}
-                  checked={view.progress.includes(option)}
-                  styles={{
-                    label: { paddingInlineStart: "var(--mantine-spacing-xs)" },
-                  }}
-                  onChange={(event) =>
-                    setView({
-                      ...view,
-                      progress: event.currentTarget.checked
-                        ? [...view.progress, option]
-                        : view.progress.filter((value) => value !== option),
-                    })
-                  }
-                />
-              ))}
-            </Group>
-            <Group
-              role="group"
-              aria-label="区分の絞り込み"
-              gap="sm"
-              className={styles.filterGroup}
-            >
-              {roleOptions.map((option) => (
-                <Checkbox
-                  key={option}
-                  label={roleLabels[option]}
-                  disabled={disabled}
-                  checked={view.roles.includes(option)}
-                  styles={{
-                    label: { paddingInlineStart: "var(--mantine-spacing-xs)" },
-                  }}
-                  onChange={(event) =>
-                    setView({
-                      ...view,
-                      roles: event.currentTarget.checked
-                        ? [...view.roles, option]
-                        : view.roles.filter((value) => value !== option),
-                    })
-                  }
-                />
-              ))}
-            </Group>
-          </div>
-          <MultiSelect
-            aria-label="ジョブの絞り込み"
-            placeholder="すべての製作ジョブ"
-            data={jobs}
-            value={[...view.jobs]}
-            onChange={(values) =>
-              setView((previous) => ({ ...previous, jobs: values }))
-            }
-            disabled={disabled}
-            clearable
-          />
-        </Stack>
+        <CraftingListControls
+          view={view}
+          jobs={jobs}
+          disabled={disabled}
+          setView={setView}
+        />
         {/* biome-ignore lint/a11y/useSemanticElements: Responsive grid table needs an independently scrolling body. */}
         <div
           role="table"
@@ -358,97 +297,23 @@ export function CraftingScreen({
                   </div>
                 </div>
               ) : (
-                visible.map((row) => {
-                  const done = completed.has(row.recipeId)
-                  const label = `${row.itemName}（${row.job}・Lv. ${row.craftLevel ?? "-"}）`
-                  return (
-                    // biome-ignore lint/a11y/useSemanticElements: Responsive grid row with compact multi-line layout.
-                    <div
-                      role="row"
-                      tabIndex={-1}
-                      className={styles.row}
-                      key={row.recipeId}
-                    >
-                      {/* biome-ignore lint/a11y/useSemanticElements: Grid table cell. */}
-                      <div role="cell" className={styles.check}>
-                        <Checkbox
-                          aria-label={`${label}を製作済みにする`}
-                          checked={done}
-                          onChange={() => onToggle(row.recipeId)}
-                        />
-                      </div>
-                      <Text
-                        role="cell"
-                        className={styles.stage}
-                        size="sm"
-                        c="dimmed"
-                      >
-                        {row.stage}
-                      </Text>
-                      {/* biome-ignore lint/a11y/useSemanticElements: Grid table cell with copy action. */}
-                      <div role="cell" className={styles.name}>
-                        <div className={styles.value}>
-                          <Text c={done ? "dimmed" : undefined}>
-                            {row.itemName}
-                          </Text>
-                          <Text size="xs" c="dimmed">
-                            {row.roles
-                              .map((role) => roleLabels[role])
-                              .join(" / ")}
-                          </Text>
-                        </div>
-                        <CopyIconButton
-                          value={row.itemName}
-                          label={`${label}のアイテム名をコピー`}
-                        />
-                      </div>
-                      <Text
-                        role="cell"
-                        className={styles.job}
-                        size="xs"
-                        c="dimmed"
-                      >
-                        {row.job}
-                      </Text>
-                      <Text
-                        role="cell"
-                        className={styles.level}
-                        size="xs"
-                        c="dimmed"
-                      >
-                        {row.craftLevel ?? "-"}
-                      </Text>
-                      {/* biome-ignore lint/a11y/useSemanticElements: Grid table cell with copy action. */}
-                      <div role="cell" className={styles.rounds}>
-                        <Text
-                          className={styles.value}
-                          ta="right"
-                          c={done ? "dimmed" : undefined}
-                        >
-                          {row.rounds.toLocaleString("ja-JP")}
-                        </Text>
-                        <CopyIconButton
-                          value={String(row.rounds)}
-                          label={`${label}の製作回数をコピー`}
-                        />
-                      </div>
-                      {/* biome-ignore lint/a11y/useSemanticElements: Grid table cell with copy action. */}
-                      <div role="cell" className={styles.output}>
-                        <Text
-                          className={styles.value}
-                          ta="right"
-                          c={done ? "dimmed" : undefined}
-                        >
-                          {row.output.toLocaleString("ja-JP")}
-                        </Text>
-                        <CopyIconButton
-                          value={String(row.output)}
-                          label={`${label}の完成数量をコピー`}
-                        />
-                      </div>
-                    </div>
-                  )
-                })
+                visible.map((row) => (
+                  <CraftingListRow
+                    key={row.recipeId}
+                    recipeId={row.recipeId}
+                    itemName={row.itemName}
+                    job={row.job}
+                    craftLevel={row.craftLevel}
+                    stage={row.stage}
+                    rounds={row.rounds}
+                    output={row.output}
+                    rolesLabel={row.roles
+                      .map((role) => roleLabels[role])
+                      .join(" / ")}
+                    done={completed.has(row.recipeId)}
+                    onToggle={onToggle}
+                  />
+                ))
               )}
             </div>
           </ScrollArea>
@@ -457,3 +322,189 @@ export function CraftingScreen({
     </Paper>
   )
 }
+
+const CraftingListControls = memo(function CraftingListControls({
+  view,
+  jobs,
+  disabled,
+  setView,
+}: {
+  readonly view: CraftingListView
+  readonly jobs: string[]
+  readonly disabled: boolean
+  readonly setView: Dispatch<SetStateAction<CraftingListView>>
+}) {
+  return (
+    <Stack gap="xs">
+      <TextInput
+        aria-label="製作対象検索"
+        placeholder="アイテム名で検索"
+        value={view.query}
+        disabled={disabled}
+        leftSection={<IconSearch size={14} aria-hidden />}
+        rightSection={
+          view.query ? (
+            <CloseButton
+              aria-label="検索をクリア"
+              size="xs"
+              disabled={disabled}
+              onClick={() =>
+                setView((previous) => ({ ...previous, query: "" }))
+              }
+            />
+          ) : null
+        }
+        onChange={(event) =>
+          setView({ ...view, query: event.currentTarget.value })
+        }
+      />
+      <div className={styles.filters}>
+        <Group
+          role="group"
+          aria-label="製作状態の絞り込み"
+          gap="sm"
+          className={styles.filterGroup}
+        >
+          {progressOptions.map((option) => (
+            <Checkbox
+              key={option}
+              label={progressLabels[option]}
+              disabled={disabled}
+              checked={view.progress.includes(option)}
+              styles={{
+                label: { paddingInlineStart: "var(--mantine-spacing-xs)" },
+              }}
+              onChange={(event) =>
+                setView({
+                  ...view,
+                  progress: event.currentTarget.checked
+                    ? [...view.progress, option]
+                    : view.progress.filter((value) => value !== option),
+                })
+              }
+            />
+          ))}
+        </Group>
+        <Group
+          role="group"
+          aria-label="区分の絞り込み"
+          gap="sm"
+          className={styles.filterGroup}
+        >
+          {roleOptions.map((option) => (
+            <Checkbox
+              key={option}
+              label={roleLabels[option]}
+              disabled={disabled}
+              checked={view.roles.includes(option)}
+              styles={{
+                label: { paddingInlineStart: "var(--mantine-spacing-xs)" },
+              }}
+              onChange={(event) =>
+                setView({
+                  ...view,
+                  roles: event.currentTarget.checked
+                    ? [...view.roles, option]
+                    : view.roles.filter((value) => value !== option),
+                })
+              }
+            />
+          ))}
+        </Group>
+      </div>
+      <MultiSelect
+        aria-label="ジョブの絞り込み"
+        placeholder="すべての製作ジョブ"
+        data={jobs}
+        value={[...view.jobs]}
+        onChange={(values) =>
+          setView((previous) => ({ ...previous, jobs: values }))
+        }
+        disabled={disabled}
+        clearable
+      />
+    </Stack>
+  )
+})
+
+const CraftingListRow = memo(function CraftingListRow({
+  recipeId,
+  itemName,
+  job,
+  craftLevel,
+  stage,
+  rounds,
+  output,
+  rolesLabel,
+  done,
+  onToggle,
+}: Omit<CraftingRow, "roles"> & {
+  readonly rolesLabel: string
+  readonly done: boolean
+  readonly onToggle: CraftingScreenProps["onToggle"]
+}) {
+  const label = `${itemName}（${job}・Lv. ${craftLevel ?? "-"}）`
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: Responsive grid row with compact multi-line layout.
+    <div role="row" tabIndex={-1} className={styles.row}>
+      {/* biome-ignore lint/a11y/useSemanticElements: Grid table cell. */}
+      <div role="cell" className={styles.check}>
+        <Checkbox
+          aria-label={`${label}を製作済みにする`}
+          checked={done}
+          onChange={() => onToggle(recipeId)}
+        />
+      </div>
+      <Text role="cell" className={styles.stage} size="sm" c="dimmed">
+        {stage}
+      </Text>
+      {/* biome-ignore lint/a11y/useSemanticElements: Grid table cell with copy action. */}
+      <div role="cell" className={styles.name}>
+        <div className={styles.value}>
+          <Text c={done ? "dimmed" : undefined}>{itemName}</Text>
+          <Text size="xs" c="dimmed">
+            {rolesLabel}
+          </Text>
+        </div>
+        <CopyIconButton
+          value={itemName}
+          label={`${label}のアイテム名をコピー`}
+        />
+      </div>
+      <Text role="cell" className={styles.job} size="xs" c="dimmed">
+        {job}
+      </Text>
+      <Text role="cell" className={styles.level} size="xs" c="dimmed">
+        {craftLevel ?? "-"}
+      </Text>
+      {/* biome-ignore lint/a11y/useSemanticElements: Grid table cell with copy action. */}
+      <div role="cell" className={styles.rounds}>
+        <Text
+          className={styles.value}
+          ta="right"
+          c={done ? "dimmed" : undefined}
+        >
+          {rounds.toLocaleString("ja-JP")}
+        </Text>
+        <CopyIconButton
+          value={String(rounds)}
+          label={`${label}の製作回数をコピー`}
+        />
+      </div>
+      {/* biome-ignore lint/a11y/useSemanticElements: Grid table cell with copy action. */}
+      <div role="cell" className={styles.output}>
+        <Text
+          className={styles.value}
+          ta="right"
+          c={done ? "dimmed" : undefined}
+        >
+          {output.toLocaleString("ja-JP")}
+        </Text>
+        <CopyIconButton
+          value={String(output)}
+          label={`${label}の完成数量をコピー`}
+        />
+      </div>
+    </div>
+  )
+})
