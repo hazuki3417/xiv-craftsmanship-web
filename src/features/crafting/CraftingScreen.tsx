@@ -348,9 +348,7 @@ const CraftingListControls = memo(function CraftingListControls({
               aria-label="検索をクリア"
               size="xs"
               disabled={disabled}
-              onClick={() =>
-                setView((previous) => ({ ...previous, query: "" }))
-              }
+              onClick={() => setView((previous) => ({ ...previous, query: "" }))}
             />
           ) : null
         }
@@ -466,10 +464,7 @@ const CraftingListRow = memo(function CraftingListRow({
             {rolesLabel}
           </Text>
         </div>
-        <CopyIconButton
-          value={itemName}
-          label={`${label}のアイテム名をコピー`}
-        />
+        <CopyIconButton value={itemName} label={`${label}のアイテム名をコピー`} />
       </div>
       <Text role="cell" className={styles.job} size="xs" c="dimmed">
         {job}
