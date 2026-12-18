@@ -4,15 +4,9 @@ import {
 } from "@/application/persistence/snapshot"
 import type { PlanningState } from "@/domain/planning/model"
 
-import { isMockApiEnabled } from "@/infrastructure/api/mockMode"
+import { PLANNING_STORAGE_KEY } from "#planning-storage-key"
 
-export function planningStorageKey(mock: boolean): string {
-  return mock
-    ? "xiv-craftsmanship:planning:mock:v1"
-    : "xiv-craftsmanship:planning:v1"
-}
-
-export const PLANNING_STORAGE_KEY = planningStorageKey(isMockApiEnabled)
+export { PLANNING_STORAGE_KEY }
 
 export interface KeyValueStore {
   getItem(key: string): string | null
