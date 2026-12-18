@@ -158,6 +158,9 @@ export const SelectionAndReopen: Story = {
     await waitFor(() => expect(body.getByText("鍛冶師 · Lv. 42")).toBeVisible())
     await userEvent.click(body.getByText("鍛冶師 · Lv. 42"))
     await expect(args.onSelect).toHaveBeenCalledWith("1", candidates[0])
+    await waitFor(() =>
+      expect(body.queryByText("鍛冶師 · Lv. 42")).not.toBeInTheDocument(),
+    )
     const input = canvas.getByRole("textbox", { name: "アイテム名" })
     await expect(input).toHaveValue("コバルト")
     await userEvent.click(input)

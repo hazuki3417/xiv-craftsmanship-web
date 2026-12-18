@@ -194,6 +194,7 @@ export function CraftSearchPanelView({
         <Combobox
           store={combobox}
           onOptionSubmit={onOptionSubmit}
+          keepMounted={false}
           middlewares={{ flip: true, shift: true, size: true }}
         >
           <Combobox.Target>
