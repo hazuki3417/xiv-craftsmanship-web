@@ -23,7 +23,9 @@ npm ci
 npm run dev:mock
 ```
 
-http://localhost:3001 を開く。スクリプトがMSW workerをpublicへコピーしてNext devを起動する。workerはインストール済みバージョンから生成しGit管理しない。MockApiProviderがworker起動完了までWorkspaceをマウントせず、復元時の通信をモックに確実に向ける。productionでは無効。通常起動はnpm run dev:next（3000）。モックと通常モードのlocalStorageキーは別。
+http://localhost:3001 を開く。スクリプトがMSW workerをpublicへコピーしてNext devを起動する。workerはインストール済みバージョンから生成しGit管理しない。MockApiProviderではworkerが起動するまでWorkspaceがマウントされず、保存復元時の通信はモックに送られる。通常起動は `npm run dev:next`（3000）。モックと通常モードのlocalStorageキーは別に維持する。
+
+`package.json` の `imports` で、`#api-provider` と `#planning-storage-key` の参照先を切り替える。`next dev` の `development` 条件ではモック有効判定を持つ実装が選ばれ、`NEXT_PUBLIC_API_MOCK=1` の場合だけモックが起動する。`next build` など `development` 条件がない場合は、モック用モジュールを参照せず通常の保存キーだけを使用する `default` の実装が選ばれる。本番用DockerイメージにはMSWのService Workerを含めない。
 
 ## 確認データ
 

@@ -78,5 +78,19 @@ jobs:
           PY
           curl -fsS 'http://127.0.0.1:3000/api/craft?name=ci' | python3 -c 'import json,sys; assert json.load(sys.stdin)["path"] == "/craft?name=ci"'
           test "$(curl -sS -o /dev/null -w '%{http_code}' 'http://127.0.0.1:3000/api/craft?name=')" = 400
+      - name: Check runtime for mock-only artifacts
+        run: |
+          docker run --rm --entrypoint sh xiv-craftsmanship-web:ci -ec '
+            test ! -e /app/node_modules/msw
+            test ! -e /app/node_modules/@mswjs/interceptors
+            test ! -e /app/node_modules/@msw/url
+            grep -rFq "xiv-craftsmanship:planning:v1" /app/.next/static
+            status=0
+            grep -rFq "xiv-craftsmanship:planning:mock:v1" /app/.next/static /app/.next/server || status=$?
+            if [ "$status" -ne 1 ]; then
+              echo "Mock storage key found or runtime inspection failed (grep exit: $status)" >&2
+              exit 1
+            fi
+          '
       - name: Verify runtime architecture
         run: test "$(docker image inspect xiv-craftsmanship-web:ci --format '{{.Os}}/{{.Architecture}}')" = linux/amd64

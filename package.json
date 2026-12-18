@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "imports": {
+    "#api-provider": {
+      "development": "./src/infrastructure/api/mocks/MockApiProvider.tsx",
+      "default": "./src/infrastructure/api/ApiProvider.tsx"
+    },
+    "#planning-storage-key": {
+      "development": "./src/infrastructure/storage/planningStorageKey.development.ts",
+      "default": "./src/infrastructure/storage/planningStorageKey.ts"
+    },
     "#mock-worker": {
       "types": "./src/infrastructure/api/mocks/browser.ts",
       "browser": "./src/infrastructure/api/mocks/browser.ts",
