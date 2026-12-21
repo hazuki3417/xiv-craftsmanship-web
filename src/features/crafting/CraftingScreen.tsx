@@ -58,8 +58,8 @@ export interface CraftingScreenProps {
   readonly onToggle: (recipeId: string) => void
 }
 const columns: readonly { field: CraftingSortField; label: string }[] = [
-  { field: "stage", label: "工程" },
   { field: "name", label: "アイテム名" },
+  { field: "stage", label: "工程" },
   { field: "job", label: "ジョブ" },
   { field: "level", label: "Lv." },
   { field: "rounds", label: "製作回数" },
@@ -453,9 +453,6 @@ const CraftingListRow = memo(function CraftingListRow({
           onChange={() => onToggle(recipeId)}
         />
       </div>
-      <Text role="cell" className={styles.stage} size="sm" c="dimmed">
-        {stage}
-      </Text>
       {/* biome-ignore lint/a11y/useSemanticElements: Grid table cell with copy action. */}
       <div role="cell" className={styles.name}>
         <div className={styles.value}>
@@ -466,6 +463,9 @@ const CraftingListRow = memo(function CraftingListRow({
         </div>
         <CopyIconButton value={itemName} label={`${label}のアイテム名をコピー`} />
       </div>
+      <Text role="cell" className={styles.stage} size="sm" c="dimmed">
+        {stage}
+      </Text>
       <Text role="cell" className={styles.job} size="xs" c="dimmed">
         {job}
       </Text>
