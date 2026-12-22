@@ -493,7 +493,7 @@ export const CraftingRowUpdatesInteraction: Story = {
     await userEvent.type(search, "コバルトインゴット")
     await expect(ingot()).toBeChecked()
     await expect(other()).not.toBeChecked()
-    await expect(cells()[1]).toHaveTextContent("1")
+    await expect(cells()[2]).toHaveTextContent("1")
     await expect(cells()[5]).toHaveTextContent("12")
     await expect(cells()[6]).toHaveTextContent("24")
     await userEvent.click(
@@ -501,7 +501,7 @@ export const CraftingRowUpdatesInteraction: Story = {
     )
     await expect(search).toHaveValue("コバルトインゴット")
     await expect(ingot()).not.toBeChecked()
-    await expect(cells()[1]).toHaveTextContent("2")
+    await expect(cells()[2]).toHaveTextContent("2")
     await expect(cells()[5]).toHaveTextContent("24")
     await expect(cells()[6]).toHaveTextContent("48")
     await expect(canvas.getByText("製作済み 0 / 6 品目")).toBeVisible()
