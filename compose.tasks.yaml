@@ -56,17 +56,17 @@ services:
       retries: 24
 
   vrt:
-    image: xiv-craftsmanship-vrt-node26:playwright-${VRT_PLAYWRIGHT_VERSION:-unused}
+    image: xiv-craftsmanship-vrt-node26:playwright-${VRT_PLAYWRIGHT_VERSION:-}
     build:
       dockerfile_inline: |
-        FROM mcr.microsoft.com/playwright:v${VRT_PLAYWRIGHT_VERSION:-unused}-noble
+        FROM mcr.microsoft.com/playwright:v${VRT_PLAYWRIGHT_VERSION:-}-noble
         COPY --from=node:26-bookworm-slim /usr/local/bin/node /usr/local/bin/node
     profiles: [vrt]
     init: true
     ipc: host
     working_dir: /workspace
     environment:
-      VRT_PLAYWRIGHT_VERSION: ${VRT_PLAYWRIGHT_VERSION:-unused}
+      VRT_PLAYWRIGHT_VERSION: ${VRT_PLAYWRIGHT_VERSION:-}
       CI: "1"
       HOME: /tmp
     volumes:
