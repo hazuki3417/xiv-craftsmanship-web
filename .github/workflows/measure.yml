@@ -90,8 +90,8 @@ jobs:
         if: env.TARGET != 'bundle'
         run: |
           set -euo pipefail
-          echo "MEASURE_LOCAL_WEB=1" >> "$GITHUB_ENV"
-          MEASURE_LOCAL_WEB=1 bash scripts/integration/smoke.sh
+          printf 'MEASURE_LOCAL_WEB=1\nWEB_IMAGE=%s\nWEB_PULL_POLICY=never\n' "$MEASURE_WEB_IMAGE" >> "$GITHUB_ENV"
+          MEASURE_LOCAL_WEB=1 WEB_IMAGE="$MEASURE_WEB_IMAGE" WEB_PULL_POLICY=never bash scripts/integration/smoke.sh
       - name: Measure and validate raw files
         shell: bash
         run: |
@@ -157,7 +157,7 @@ jobs:
           retention-days: 3
       - name: Collect container logs on failure
         if: failure() && env.MEASURE_LOCAL_WEB == '1'
-        run: docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration -f compose.tasks.override.yaml logs --no-color
+        run: docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration logs --no-color
       - name: Remove integration containers and volumes
         if: always() && env.MEASURE_LOCAL_WEB == '1'
-        run: docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration -f compose.tasks.override.yaml down -v --remove-orphans
+        run: docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration down -v --remove-orphans

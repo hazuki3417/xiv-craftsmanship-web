@@ -25,7 +25,6 @@
       "^compose\\.yaml$",
       "^compose\\.override\\.yaml$",
       "^compose\\.tasks\\.yaml$",
-      "^compose\\.tasks\\.override\\.yaml$",
       "^\\.dockerignore$",
       "^package(-lock)?\\.json$",
       "^next\\.config\\.mjs$",

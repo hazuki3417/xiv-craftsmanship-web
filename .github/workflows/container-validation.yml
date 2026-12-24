@@ -25,7 +25,10 @@ jobs:
             jq -e '.services.web | .image == "xiv-craftsmanship-web:local" and .pull_policy == "never" and (.build.dockerfile | endswith("docker/xiv-craftsmanship-web/Dockerfile"))' >/dev/null
           docker compose -f compose.tasks.yaml --profile '*' config --format json |
             jq -e '.services | (length > 0) and all(.[]; ((.profiles // []) | length) > 0)' >/dev/null
-          MEASURE_WEB_IMAGE=xiv-craftsmanship-web:ci docker compose -f compose.tasks.yaml -f compose.tasks.override.yaml --profile integration config --quiet
+          docker compose -f compose.tasks.yaml --profile integration config --format json |
+            jq -e '.services.web | (.image | startswith("ghcr.io/hazuki3417/xiv-craftsmanship-web:")) and .pull_policy == "always"' >/dev/null
+          WEB_IMAGE=xiv-craftsmanship-web:ci WEB_PULL_POLICY=never docker compose -f compose.tasks.yaml --profile integration config --format json |
+            jq -e '.services.web | .image == "xiv-craftsmanship-web:ci" and .pull_policy == "never"' >/dev/null
       - name: Build runtime image without publishing
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
