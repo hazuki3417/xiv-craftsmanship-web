@@ -63,6 +63,6 @@ Smoke・E2E ともに `workflow_dispatch` による手動実行のみとする�
 
 通常の結合テストとは異なり、性能計測時のみWebを指定コミットからRunner内でビルドする。DB/APIは従来と同じGHCRのタグ指定で取得する。互換性の事前判定や自動探索は行わない。
 
-`compose.override.web-local.yaml` を `compose.tasks.yaml` に重ねてWebの参照先をローカルイメージに変更し、pull_policyをneverにする。性能計測Workflowは `MEASURE_LOCAL_WEB=1` とローカルイメージ名 `MEASURE_WEB_IMAGE`、ビルド後に取得した `MEASURE_WEB_IMAGE_ID` を指定して既存Smoke Testを実行する。起動したWebのImage IDがビルド結果と一致することを確認する。起動・Smoke失敗時は計測せず、ログを出力し、コンテナとボリュームを削除する。通常のSmoke/E2Eでは追加のCompose設定を使用しない。
+`compose.tasks.override.yaml` を `compose.tasks.yaml` に重ねてWebの参照先をローカルイメージに変更し、pull_policyをneverにする。性能計測Workflowは `MEASURE_LOCAL_WEB=1` とローカルイメージ名 `MEASURE_WEB_IMAGE`、ビルド後に取得した `MEASURE_WEB_IMAGE_ID` を指定して既存Smoke Testを実行する。起動したWebのImage IDがビルド結果と一致することを確認する。起動・Smoke失敗時は計測せず、ログを出力し、コンテナとボリュームを削除する。通常のSmoke/E2Eでは追加のCompose設定を使用しない。
 
 計測の起動手順と成果物は[性能計測](./frontend-ci.md#性能計測)を参照する。

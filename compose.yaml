@@ -1,12 +1,9 @@
-# Start the API repository's local Compose stack first.
-name: xiv-craftsmanship-web-local
+# Base configuration: use the published Web image. Start the API Compose stack first.
+name: xiv-craftsmanship-web
 services:
   web:
-    image: xiv-craftsmanship-web:local
-    pull_policy: never
-    build:
-      context: .
-      dockerfile: docker/xiv-craftsmanship-web/Dockerfile
+    image: ghcr.io/hazuki3417/xiv-craftsmanship-web:${WEB_TAG:-develop}
+    pull_policy: always
     environment:
       API_URL: http://api:8080
       PORT: "3000"

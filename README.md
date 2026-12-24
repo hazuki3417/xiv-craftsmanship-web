@@ -43,12 +43,15 @@ docker compose up -d --wait --wait-timeout 120
 
 | 設定ファイル | 用途 |
 | --- | --- |
-| `compose.yaml` | 通常のローカル開発。現在のソースからWebをビルドする |
+| `compose.yaml` | GHCRのWebイメージを使用する基本構成。既定タグは `develop` |
+| `compose.override.yaml` | ローカル開発時に自動適用し、現在のソースから `xiv-craftsmanship-web:local` をビルドする |
 | `compose.tasks.yaml` | 3層結合テスト・性能計測。プロファイルは `integration` |
 | `compose.tasks.vrt.yaml` | Playwrightの指定バージョンを使用するVRT。プロファイルは `vrt` |
-| `compose.override.web-local.yaml` | 性能計測時にローカルビルドしたWebイメージへ切り替える追加設定 |
+| `compose.tasks.override.yaml` | 性能計測時にローカルビルドしたWebイメージへ切り替える追加設定 |
 
-タスク用Composeにはすべてのサービスにプロファイルを設定し、選択なしでは起動されないようにします。VRTはlockfileに基づくPlaywrightのバージョンが必須のため、他のタスクと設定ファイルを分けます。タスクは [結合テストガイド](docs/integration-testing.md) または [VRTガイド](tests/vrt/README.md) の手順で実行します。
+通常のローカル起動では `-f` を指定せず、基本構成とローカル用overrideを読み込ませます。GHCRのWebイメージで起動する場合は `docker compose -f compose.yaml up -d --wait` を使用します。この場合、API側も先にGHCR用の基本構成で起動し、既存のローカル起動を停止しておきます。
+
+タスク用Composeにはすべてのサービスにプロファイルを設定し、実行時は `-f` と `--profile` を明示します。ローカル用overrideはタスク実行時に読み込ませません。VRTはlockfileに基づくPlaywrightのバージョンが必須のため、他のタスクと設定ファイルを分けます。タスクは [結合テストガイド](docs/integration-testing.md) または [VRTガイド](tests/vrt/README.md) の手順で実行します。
 
 ### バックエンドなしで動作確認
 

@@ -23,7 +23,7 @@ function gitInfo(dir) {
 function integrationImages() {
   const compose = ["compose", "-p", "craftsmanship-integration", "-f", "compose.tasks.yaml", "--profile", "integration"];
   const localWeb = process.env.MEASURE_LOCAL_WEB === "1";
-  if (localWeb) compose.push("-f", "compose.override.web-local.yaml");
+  if (localWeb) compose.push("-f", "compose.tasks.override.yaml");
   const images = ["db", "api", "web"].map(service => {
     const id = read("docker", ...compose, "ps", "-q", service);
     if (!id) return null;
