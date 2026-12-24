@@ -47,6 +47,7 @@ check schemas/a.json '.typecheck and (.build|not) and (.["unit-test"]|not) and (
 check orval.config.js '.typecheck and (.["unit-test"]|not) and (.build|not)'
 check tsconfig.json '.typecheck and .["unit-test"] and .build and .interaction and .vrt and (.["container-validation"]|not)'
 check docker/Dockerfile '.["container-validation"] and (.build|not)'
+check compose.local.yaml '.lint.mode == "skip" and .["container-validation"] and ([.typecheck,.["unit-test"],.build,.interaction,.vrt]|all(. == false))'
 check package-lock.json '.lint.mode == "full" and .["container-validation"] and .build and .interaction and .vrt'
 check tests/vrt/baselines/a.png '.vrt and (.interaction|not) and (.build|not)'
 check vitest.storybook.config.ts '.interaction and .typecheck and (.vrt|not)'

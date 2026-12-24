@@ -15,10 +15,31 @@ Node.js 26、Next.js 16、React 19、TypeScript、Mantine、Vitest、Biomeを使
 ```sh
 devbox shell
 npm ci
-npm run dev:next
+API_URL=http://127.0.0.1:8080 npm run dev:next
 ```
 
-`http://localhost:3000` で計画画面を確認できます。検索・詳細取得にはサーバー環境変数 API_URL によるバックエンド接続が必要です。Storybookはテスト専用データで表示・操作を確認できます。
+先に[API側のローカル開発手順](https://github.com/hazuki3417/xiv-craftsmanship-api/blob/develop/docs/local-development.md)でAPI・DB・Jaegerを起動してください。APIはComposeまたはDevboxで起動できます。`http://localhost:3000` で計画画面を確認できます。検索・詳細取得にはNext.jsのサーバー環境変数 `API_URL` が必要です。
+
+```sh
+curl -i --get --data-urlencode 'name=インゴット' http://127.0.0.1:3000/api/craft
+```
+
+503の場合は `API_URL` の設定、502の場合はAPIの起動状態とログを確認してください。Storybookはテスト専用データで表示・操作を確認できます。
+
+### Docker ComposeでWebをローカルビルドする
+
+APIリポジトリでAPI・DB・JaegerをComposeから起動した後、Webリポジトリで次を実行します。ホストで起動したNext.jsが3000ポートを使用している場合は先に停止してください。
+
+```sh
+docker compose -f compose.local.yaml build web
+docker compose -f compose.local.yaml up -d --wait --wait-timeout 120
+```
+
+現在のチェックアウトから `xiv-craftsmanship-web:local` が作成され、GHCRからWebイメージは取得されません。`http://localhost:3000` で動作を確認できます。WebコンテナはAPI側の共有ネットワーク `xiv-craftsmanship-api-network` を使用し、`API_URL=http://api:8080` でAPIに接続します。APIをDevboxで直接起動する場合は、Webもホスト上の `dev:next` で起動してください。
+
+ソース変更後は `docker compose -f compose.local.yaml up -d --build --wait --wait-timeout 120` を実行します。起動確認後はWeb側で `docker compose -f compose.local.yaml down` を実行してからAPI側の環境を停止してください。
+
+既存の `compose.yaml` はVRT専用、`compose.integration.yaml` は公開済みGHCRイメージでの3層結合テスト専用です。このローカル設定と混用しません。
 
 ### バックエンドなしで動作確認
 
