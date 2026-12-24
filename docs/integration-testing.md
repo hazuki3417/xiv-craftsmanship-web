@@ -10,13 +10,13 @@ Docker Compose v2（up --wait 対応）と Node.js 26 が必要。非公開パ�
 bash scripts/integration/smoke.sh
 ```
 
-毎回この結合テスト専用 Compose プロジェクトの既存コンテナ・ボリュームを削除し、3層を起動する。Web リバースプロキシ経由の実データ検索・詳細取得とエラー応答を検証し、使用イメージの ID / RepoDigests をログ出力する。成功後も調査用に起動状態を維持する。
+`compose.tasks.yaml` の `integration` プロファイルを選択する。プロファイルやサービスを指定しない場合は起動されない。毎回この結合テスト専用 Compose プロジェクトの既存コンテナ・ボリュームを削除し、3層を起動する。Web リバースプロキシ経由の実データ検索・詳細取得とエラー応答を検証し、使用イメージの ID / RepoDigests をログ出力する。成功後も調査用に起動状態を維持する。
 
 ブラウザで http://127.0.0.1:3002 を開く。DB・API はホストへポート公開しない。
 
 ```sh
-docker compose -p craftsmanship-integration -f compose.integration.yaml logs
-docker compose -p craftsmanship-integration -f compose.integration.yaml down -v --remove-orphans
+docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration logs
+docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration down -v --remove-orphans
 ```
 
 タグは各層とも既定で develop。必要な場合のみ DB_TAG / API_TAG / WEB_TAG を変更する。毎回 pull し、digest の事前解決は行わない。INTEGRATION_WEB_PORT でホスト側のポートを変更できる。
@@ -36,7 +36,7 @@ npm ci
 npx --no-install playwright install chromium
 bash scripts/integration/smoke.sh
 npx --no-install playwright test --config=playwright.integration.config.ts
-docker compose -p craftsmanship-integration -f compose.integration.yaml down -v --remove-orphans
+docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration down -v --remove-orphans
 ```
 
 Linux でブラウザのシステム依存関係が不足する場合は install に --with-deps を追加する。失敗時も調査後に down を実行する。ポートを変更する場合は Smoke と Playwright で同じ INTEGRATION_WEB_PORT を使用する。
@@ -63,6 +63,6 @@ Smoke・E2E ともに `workflow_dispatch` による手動実行のみとする�
 
 通常の結合テストとは異なり、性能計測時のみWebを指定コミットからRunner内でビルドする。DB/APIは従来と同じGHCRのタグ指定で取得する。互換性の事前判定や自動探索は行わない。
 
-`compose.measure.yaml` を `compose.integration.yaml` に重ねてWebの参照先をローカルイメージに変更し、pull_policyをneverにする。性能計測Workflowは `MEASURE_LOCAL_WEB=1` とローカルイメージ名 `MEASURE_WEB_IMAGE`、ビルド後に取得した `MEASURE_WEB_IMAGE_ID` を指定して既存Smoke Testを実行する。起動したWebのImage IDがビルド結果と一致することを確認する。起動・Smoke失敗時は計測せず、ログを出力し、コンテナとボリュームを削除する。通常のSmoke/E2Eでは追加のCompose設定を使用しない。
+`compose.override.web-local.yaml` を `compose.tasks.yaml` に重ねてWebの参照先をローカルイメージに変更し、pull_policyをneverにする。性能計測Workflowは `MEASURE_LOCAL_WEB=1` とローカルイメージ名 `MEASURE_WEB_IMAGE`、ビルド後に取得した `MEASURE_WEB_IMAGE_ID` を指定して既存Smoke Testを実行する。起動したWebのImage IDがビルド結果と一致することを確認する。起動・Smoke失敗時は計測せず、ログを出力し、コンテナとボリュームを削除する。通常のSmoke/E2Eでは追加のCompose設定を使用しない。
 
 計測の起動手順と成果物は[性能計測](./frontend-ci.md#性能計測)を参照する。

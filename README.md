@@ -31,15 +31,24 @@ curl -i --get --data-urlencode 'name=インゴット' http://127.0.0.1:3000/api/
 APIリポジトリでAPI・DB・JaegerをComposeから起動した後、Webリポジトリで次を実行します。ホストで起動したNext.jsが3000ポートを使用している場合は先に停止してください。
 
 ```sh
-docker compose -f compose.local.yaml build web
-docker compose -f compose.local.yaml up -d --wait --wait-timeout 120
+docker compose build web
+docker compose up -d --wait --wait-timeout 120
 ```
 
 現在のチェックアウトから `xiv-craftsmanship-web:local` が作成され、GHCRからWebイメージは取得されません。`http://localhost:3000` で動作を確認できます。WebコンテナはAPI側の共有ネットワーク `xiv-craftsmanship-api-network` を使用し、`API_URL=http://api:8080` でAPIに接続します。APIをDevboxで直接起動する場合は、Webもホスト上の `dev:next` で起動してください。
 
-ソース変更後は `docker compose -f compose.local.yaml up -d --build --wait --wait-timeout 120` を実行します。起動確認後はWeb側で `docker compose -f compose.local.yaml down` を実行してからAPI側の環境を停止してください。
+ソース変更後は `docker compose up -d --build --wait --wait-timeout 120` を実行します。起動確認後はWeb側で `docker compose down` を実行してからAPI側の環境を停止してください。
 
-既存の `compose.yaml` はVRT専用、`compose.integration.yaml` は公開済みGHCRイメージでの3層結合テスト専用です。このローカル設定と混用しません。
+## Composeファイルの用途
+
+| 設定ファイル | 用途 |
+| --- | --- |
+| `compose.yaml` | 通常のローカル開発。現在のソースからWebをビルドする |
+| `compose.tasks.yaml` | 3層結合テスト・性能計測。プロファイルは `integration` |
+| `compose.tasks.vrt.yaml` | Playwrightの指定バージョンを使用するVRT。プロファイルは `vrt` |
+| `compose.override.web-local.yaml` | 性能計測時にローカルビルドしたWebイメージへ切り替える追加設定 |
+
+タスク用Composeにはすべてのサービスにプロファイルを設定し、選択なしでは起動されないようにします。VRTはlockfileに基づくPlaywrightのバージョンが必須のため、他のタスクと設定ファイルを分けます。タスクは [結合テストガイド](docs/integration-testing.md) または [VRTガイド](tests/vrt/README.md) の手順で実行します。
 
 ### バックエンドなしで動作確認
 

@@ -1,5 +1,6 @@
-# Performance measurement uses a locally built Web image.
+# Use the locally built Web image in the task environment.
 services:
   web:
+    profiles: ["integration"]
     image: ${MEASURE_WEB_IMAGE:?Web image is required}
     pull_policy: never

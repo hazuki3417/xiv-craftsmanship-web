@@ -1,23 +1,21 @@
+# Start the API repository's local Compose stack first.
+name: xiv-craftsmanship-web-local
 services:
-  vrt:
-    image: xiv-craftsmanship-vrt-node26:playwright-${VRT_PLAYWRIGHT_VERSION:?Use scripts/vrt/compose.sh}
+  web:
+    image: xiv-craftsmanship-web:local
+    pull_policy: never
     build:
-      dockerfile_inline: |
-        FROM mcr.microsoft.com/playwright:v${VRT_PLAYWRIGHT_VERSION:?Use scripts/vrt/compose.sh}-noble
-        COPY --from=node:26-bookworm-slim /usr/local/bin/node /usr/local/bin/node
-    profiles: [vrt]
-    init: true
-    ipc: host
-    working_dir: /workspace
+      context: .
+      dockerfile: docker/xiv-craftsmanship-web/Dockerfile
     environment:
-      VRT_PLAYWRIGHT_VERSION: ${VRT_PLAYWRIGHT_VERSION:?Use scripts/vrt/compose.sh}
-      CI: "1"
-      HOME: /tmp
-    volumes:
-      - .:/workspace
-      - vrt-node-modules:/workspace/node_modules
-    entrypoint: ["/bin/bash", "-euc"]
-    command: ["bash scripts/vrt/run.sh"]
+      API_URL: http://api:8080
+      PORT: "3000"
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - api-network
 
-volumes:
-  vrt-node-modules:
+networks:
+  api-network:
+    external: true
+    name: xiv-craftsmanship-api-network

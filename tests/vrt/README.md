@@ -6,7 +6,7 @@
 - `vitest.storybook.config.ts` と `.storybook/vitest.setup.ts` で、3画面幅すべてのStorybookのplayによる操作テストをChromiumで実行します。配色テーマはVRTで検証し、操作テストで重複させません。
 - `tests/vrt/storybook.spec.mts` はvrtタグ付きのStoryを検出します。`capture.ts` は対象ごとに3画面幅とライト・ダークの両テーマを撮影します。
 - `playwright.vrt.config.ts` はStorybookを起動し、ブラウザ・ロケール・スナップショット・レポートの設定を管理します。
-- `compose.yaml` はpackage-lock.jsonのPlaywrightバージョンに対応するイメージとNode.js 26を用いてVRTの環境を分離します。
+- `compose.tasks.vrt.yaml` はpackage-lock.jsonのPlaywrightバージョンに対応するイメージとNode.js 26を用いてVRTの環境を分離します。
 - CIでは操作テストとVRTを独立したワークフローで実行します。
 - VRT比較・候補画像生成では共通の `storybook-vrt.yml` を使用します。GitHub Actionsのmatrixで4 Runnerに分割し、各RunnerでPlaywrightの `--workers=2 --shard=N/4`（Nは1〜4）を指定します。既存の `fullyParallel: true` によりテストケース単位で分割されます。すべてのShardが成功した場合のみ比較が合格し、候補PRの作成に進みます。診断情報は `vrt-compose-diagnostics-1` から `vrt-compose-diagnostics-4` に個別に保存されます。
 
@@ -26,7 +26,7 @@ bash scripts/vrt/compose.sh run --rm -e VRT_UPDATE=1 vrt
 bash scripts/vrt/compose.sh run --rm vrt
 ```
 
-Dockerで実行する場合はNode.jsとDocker Composeが必要です。`scripts/vrt/compose.sh` はlockfileからPlaywrightのバージョンを取得してComposeへ渡します。Playwright関連3パッケージのバージョンが一致しない場合は停止します。直接 `docker compose --profile vrt` を実行する代わりにこのスクリプトを使用してください。イメージの個別上書きは行いません。
+Dockerで実行する場合はNode.jsとDocker Composeが必要です。`scripts/vrt/compose.sh` はlockfileからPlaywrightのバージョンを取得してComposeへ渡します。Playwright関連3パッケージのバージョンが一致しない場合は停止します。直接 `docker compose -f compose.tasks.vrt.yaml --profile vrt` を実行する代わりにこのスクリプトを使用してください。イメージの個別上書きは行いません。
 
 ## Storyの責務と命名
 

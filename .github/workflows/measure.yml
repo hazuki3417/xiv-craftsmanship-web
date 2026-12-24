@@ -157,7 +157,7 @@ jobs:
           retention-days: 3
       - name: Collect container logs on failure
         if: failure() && env.MEASURE_LOCAL_WEB == '1'
-        run: docker compose -p craftsmanship-integration -f compose.integration.yaml -f compose.measure.yaml logs --no-color
+        run: docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration -f compose.override.web-local.yaml logs --no-color
       - name: Remove integration containers and volumes
         if: always() && env.MEASURE_LOCAL_WEB == '1'
-        run: docker compose -p craftsmanship-integration -f compose.integration.yaml -f compose.measure.yaml down -v --remove-orphans
+        run: docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration -f compose.override.web-local.yaml down -v --remove-orphans

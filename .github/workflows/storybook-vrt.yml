@@ -49,7 +49,10 @@ jobs:
           sparse-checkout: scripts/vrt/run.sh
           sparse-checkout-cone-mode: false
       - name: Verify Docker Compose
-        run: bash scripts/vrt/compose.sh config --quiet
+        shell: bash
+        run: |
+          bash scripts/vrt/compose.sh config --format json |
+            jq -e '.services | (length > 0) and all(.[]; ((.profiles // []) | length) > 0)' >/dev/null
       - name: Inspect VRT runtime
         run: |
           bash scripts/vrt/compose.sh run --rm --entrypoint /bin/bash vrt -euc '

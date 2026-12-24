@@ -3,9 +3,9 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 # Use the same Compose files for startup, inspection and teardown.
-compose=(docker compose -p craftsmanship-integration -f compose.integration.yaml)
+compose=(docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration)
 if [[ "${MEASURE_LOCAL_WEB:-}" == 1 ]]; then
-  compose+=(-f compose.measure.yaml)
+  compose+=(-f compose.override.web-local.yaml)
 fi
 port="${INTEGRATION_WEB_PORT:-3002}"
 base="http://127.0.0.1:$port"
