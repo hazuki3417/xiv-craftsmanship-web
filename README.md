@@ -45,8 +45,7 @@ docker compose up -d --wait --wait-timeout 120
 | --- | --- |
 | `compose.yaml` | GHCRのWebイメージを使用する基本構成。既定タグは `develop` |
 | `compose.override.yaml` | ローカル開発時に自動適用し、現在のソースから `xiv-craftsmanship-web:local` をビルドする |
-| `compose.tasks.yaml` | 3層結合テスト・性能計測。プロファイルは `integration` |
-| `compose.tasks.vrt.yaml` | Playwrightの指定バージョンを使用するVRT。プロファイルは `vrt` |
+| `compose.tasks.yaml` | 3層結合テスト・性能計測（`integration`）、VRT（`vrt`） |
 
 通常のローカル起動では `-f` を指定せず、基本構成とローカル用overrideを読み込ませます。GHCRのWebイメージで起動する場合は `docker compose -f compose.yaml up -d --wait` を使用します。この場合、API側も先にGHCR用の基本構成で起動し、既存のローカル起動を停止しておきます。
 

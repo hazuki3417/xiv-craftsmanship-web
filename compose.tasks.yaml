@@ -54,3 +54,27 @@ services:
       interval: 5s
       timeout: 5s
       retries: 24
+
+  vrt:
+    image: xiv-craftsmanship-vrt-node26:playwright-${VRT_PLAYWRIGHT_VERSION:-unused}
+    build:
+      dockerfile_inline: |
+        FROM mcr.microsoft.com/playwright:v${VRT_PLAYWRIGHT_VERSION:-unused}-noble
+        COPY --from=node:26-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+    profiles: [vrt]
+    init: true
+    ipc: host
+    working_dir: /workspace
+    environment:
+      VRT_PLAYWRIGHT_VERSION: ${VRT_PLAYWRIGHT_VERSION:-unused}
+      CI: "1"
+      HOME: /tmp
+    volumes:
+      - .:/workspace
+      - vrt-node-modules:/workspace/node_modules
+    entrypoint: ["/bin/bash", "-euc"]
+    command: ["bash scripts/vrt/run.sh"]
+
+volumes:
+  vrt-node-modules:
+    name: xiv-craftsmanship-web-vrt_vrt-node-modules

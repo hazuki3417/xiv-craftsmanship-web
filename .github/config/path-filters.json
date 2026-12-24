@@ -109,7 +109,7 @@
       "^tests/vrt/",
       "^scripts/vrt/",
       "^playwright\\.vrt\\.config\\.ts$",
-      "^compose\\.tasks\\.vrt\\.yaml$",
+      "^compose\\.tasks\\.yaml$",
       "^package(-lock)?\\.json$",
       "^tsconfig\\.json$",
       "^next\\.config\\.mjs$",
