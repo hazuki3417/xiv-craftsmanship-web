@@ -55,7 +55,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Validate Compose configuration
-        run: docker compose -p craftsmanship-integration -f compose.integration.yaml config --quiet
+        run: docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration config --quiet
       - name: Start and verify 3-layer environment
         run: bash scripts/integration/smoke.sh
       - name: Run browser integration test
@@ -73,7 +73,7 @@ jobs:
           retention-days: 7
       - name: Collect container logs
         if: always()
-        run: docker compose -p craftsmanship-integration -f compose.integration.yaml logs --no-color
+        run: docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration logs --no-color
       - name: Remove test containers and volumes
         if: always()
-        run: docker compose -p craftsmanship-integration -f compose.integration.yaml down -v --remove-orphans
+        run: docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration down -v --remove-orphans

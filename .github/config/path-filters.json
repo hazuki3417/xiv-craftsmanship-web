@@ -22,6 +22,9 @@
   "container-validation": {
     "include": [
       "^docker/",
+      "^compose\\.yaml$",
+      "^compose\\.override\\.yaml$",
+      "^compose\\.tasks\\.yaml$",
       "^\\.dockerignore$",
       "^package(-lock)?\\.json$",
       "^next\\.config\\.mjs$",
@@ -106,7 +109,7 @@
       "^tests/vrt/",
       "^scripts/vrt/",
       "^playwright\\.vrt\\.config\\.ts$",
-      "^compose\\.yaml$",
+      "^compose\\.tasks\\.yaml$",
       "^package(-lock)?\\.json$",
       "^tsconfig\\.json$",
       "^next\\.config\\.mjs$",

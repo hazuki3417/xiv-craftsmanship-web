@@ -16,6 +16,23 @@ jobs:
         with:
           persist-credentials: false
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Validate local and task Compose configurations
+        shell: bash
+        run: |
+          docker compose -f compose.yaml config --format json |
+            jq -e '.services.web | (.image | startswith("ghcr.io/hazuki3417/xiv-craftsmanship-web:")) and .build == null and .pull_policy == "always"' >/dev/null
+          docker compose config --format json |
+            jq -e '.services.web | .image == "xiv-craftsmanship-web:local" and .pull_policy == "never" and (.build.dockerfile | endswith("docker/xiv-craftsmanship-web/Dockerfile"))' >/dev/null
+          docker compose -f compose.tasks.yaml --profile '*' config --format json |
+            jq -e '.services | (length > 0) and all(.[]; ((.profiles // []) | length) > 0)' >/dev/null
+          env -u VRT_PLAYWRIGHT_VERSION docker compose -f compose.tasks.yaml --profile integration config --format json |
+            jq -e '.services.web | (.image | startswith("ghcr.io/hazuki3417/xiv-craftsmanship-web:")) and .pull_policy == "always"' >/dev/null
+          WEB_IMAGE=xiv-craftsmanship-web:ci WEB_PULL_POLICY=never docker compose -f compose.tasks.yaml --profile integration config --format json |
+            jq -e '.services.web | .image == "xiv-craftsmanship-web:ci" and .pull_policy == "never"' >/dev/null
+          VRT_PLAYWRIGHT_VERSION="$(node scripts/vrt/playwright-version.cjs)"
+          export VRT_PLAYWRIGHT_VERSION
+          docker compose -f compose.tasks.yaml --profile vrt config --format json |
+            jq -e --arg version "$VRT_PLAYWRIGHT_VERSION" '.services.vrt | .image == ("xiv-craftsmanship-vrt-node26:playwright-" + $version) and (.build.dockerfile_inline | contains("playwright:v" + $version + "-noble"))' >/dev/null
       - name: Build runtime image without publishing
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
