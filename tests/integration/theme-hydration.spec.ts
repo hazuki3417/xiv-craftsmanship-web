@@ -43,14 +43,17 @@ for (const { name, saved, system } of cases) {
     await toggle.click();
     await expect(html).toHaveAttribute("data-mantine-color-scheme", next);
     await expect(reverse).toBeVisible();
+    await expect(reverse).toBeFocused();
     await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), storageKey)).toBe(next);
 
     await page.reload();
     await expect(html).toHaveAttribute("data-mantine-color-scheme", next);
     await expect(reverse).toBeVisible();
     await expect(toggle).toHaveCount(0);
-    await reverse.click();
+    await reverse.focus();
+    await page.keyboard.press("Enter");
     await expect(html).toHaveAttribute("data-mantine-color-scheme", initial);
+    await expect(toggle).toBeFocused();
     expect(hydrationErrors).toEqual([]);
   });
 }
