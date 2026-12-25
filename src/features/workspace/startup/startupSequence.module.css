@@ -1,0 +1,209 @@
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 24px;
+  color: #eee4ce;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #253344 0%,
+    #141c28 40%,
+    #0d121b 80%
+  );
+}
+
+.splash::before,
+.splash::after {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border: solid #bba77b55;
+  content: "";
+  pointer-events: none;
+}
+
+.splash::before {
+  top: 20px;
+  left: 20px;
+  border-width: 1px 0 0 1px;
+}
+
+.splash::after {
+  right: 20px;
+  bottom: 20px;
+  border-width: 0 1px 1px 0;
+}
+
+.brand {
+  display: flex;
+  max-width: 100%;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.symbol {
+  width: clamp(56px, 14vw, 76px);
+  height: auto;
+}
+
+.wordmark {
+  margin-top: 15px;
+  padding-left: 0.16em;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(28px, 6vw, 38px);
+  font-weight: 400;
+  letter-spacing: 0.16em;
+  line-height: 1.15;
+}
+
+.subtitle {
+  margin-top: 6px;
+  padding-left: 0.42em;
+  color: #b8b3a7;
+  font-size: clamp(10px, 2.5vw, 12px);
+  letter-spacing: 0.42em;
+  line-height: 1.5;
+}
+
+.indicator {
+  position: relative;
+  width: 130px;
+  height: 1px;
+  margin-top: 30px;
+  background: #ffffff18;
+}
+
+.indicator::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #8e7952, #f0d6a2);
+  box-shadow: 0 0 10px #d6b77c;
+  content: "";
+  transform-origin: left;
+  animation: line-pulse 1.6s ease-in-out infinite;
+}
+
+.animated .symbol {
+  animation: symbol-in 1s 100ms ease-out both;
+}
+
+.animated .wordmark {
+  animation: title-in 800ms 400ms ease-out both;
+}
+
+.animated .subtitle {
+  animation: title-in 800ms 650ms ease-out both;
+}
+
+.animated .indicator {
+  animation: title-in 400ms 800ms ease-out both;
+}
+
+.animated .indicator::before {
+  animation:
+    line-in 1.8s 800ms ease-in-out both,
+    line-pulse 1.6s 2.6s ease-in-out infinite;
+}
+
+.exiting {
+  animation-name: splash-out;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+}
+
+.contentEntering {
+  animation-name: content-in;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+@keyframes symbol-in {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes title-in {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes line-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes line-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes splash-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  72%,
+  to {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+}
+
+@keyframes content-in {
+  0%,
+  11% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (max-height: 18em) {
+  .symbol {
+    width: 44px;
+  }
+  .wordmark {
+    margin-top: 8px;
+    font-size: 25px;
+  }
+  .indicator {
+    margin-top: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated .symbol,
+  .animated .wordmark,
+  .animated .subtitle,
+  .animated .indicator,
+  .indicator::before,
+  .exiting,
+  .contentEntering {
+    animation: none;
+  }
+}
