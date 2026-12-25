@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { Stack } from "@mantine/core"
+import { useCallback, useState } from "react"
+import { Button, Stack } from "@mantine/core"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test"
 import type { RequiredMaterial } from "@/domain/bom/aggregate"
@@ -55,6 +55,18 @@ const materials: RequiredMaterial[] = [
 function Prototype({ onToggle, ...args }: ProcurementScreenProps) {
   const [acquired, setAcquired] = useState(args.acquiredItemIds)
   const [notice, setNotice] = useState(args.resetNotice)
+  const toggle = useCallback(
+    (id: string) => {
+      setAcquired((previous) =>
+        previous.includes(id)
+          ? previous.filter((item) => item !== id)
+          : [...previous, id],
+      )
+      setNotice(false)
+      onToggle(id)
+    },
+    [onToggle],
+  )
   return (
     <ApplicationShell header={<ApplicationHeader />} fitViewport>
       <Stack gap="sm" style={{ flex: 1, minHeight: 0 }}>
@@ -63,15 +75,7 @@ function Prototype({ onToggle, ...args }: ProcurementScreenProps) {
           {...args}
           acquiredItemIds={acquired}
           resetNotice={notice}
-          onToggle={(id) => {
-            setAcquired((previous) =>
-              previous.includes(id)
-                ? previous.filter((item) => item !== id)
-                : [...previous, id],
-            )
-            setNotice(false)
-            onToggle(id)
-          }}
+          onToggle={toggle}
         />
       </Stack>
     </ApplicationShell>
@@ -561,5 +565,74 @@ export const CompactHeaderLayoutInteraction: Story = {
         button.clientWidth + 1,
       )
     }
+  },
+}
+
+function ChangingMaterials() {
+  const [changed, setChanged] = useState(false)
+  const [acquired, setAcquired] = useState<readonly string[]>(["ore"])
+  const toggle = useCallback((id: string) => {
+    setAcquired((previous) =>
+      previous.includes(id)
+        ? previous.filter((value) => value !== id)
+        : [...previous, id],
+    )
+  }, [])
+  return (
+    <Stack>
+      <Button
+        onClick={() => {
+          setChanged(true)
+          setAcquired([])
+        }}
+      >
+        検証用素材を更新
+      </Button>
+      <ProcurementScreen
+        materials={
+          changed
+            ? materials.map((row) =>
+                row.itemId === "ore" ? { ...row, quantity: 48 } : row,
+              )
+            : materials
+        }
+        acquiredItemIds={acquired}
+        hasRegisteredProducts
+        onToggle={toggle}
+      />
+    </Stack>
+  )
+}
+
+export const MaterialUpdatesInteraction: Story = {
+  tags: ["interaction"],
+  render: () => <ChangingMaterials />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const table = within(canvas.getByRole("table", { name: "必要素材一覧" }))
+    const search = canvas.getByRole("textbox", { name: "素材名検索" })
+    const ore = () =>
+      table.getByRole("checkbox", { name: "コバルト鉱を調達済みにする" })
+    const oreQuantity = () => {
+      const row = ore().closest<HTMLElement>('[role="row"]')
+      if (!row) throw new Error("Missing material row")
+      return within(row).getAllByRole("cell")[3]
+    }
+    await userEvent.type(search, "コバルト鉱")
+    await expect(ore()).toBeChecked()
+    await expect(oreQuantity()).toHaveTextContent("24")
+    await userEvent.click(
+      canvas.getByRole("button", { name: "検証用素材を更新" }),
+    )
+    await expect(search).toHaveValue("コバルト鉱")
+    await expect(ore()).not.toBeChecked()
+    await expect(oreQuantity()).toHaveTextContent("48")
+    await expect(canvas.getByText("調達済み 0 / 9 品目")).toBeVisible()
+    await userEvent.click(ore())
+    await expect(ore()).toBeChecked()
+    await expect(canvas.getByText("調達済み 1 / 9 品目")).toBeVisible()
+    await userEvent.click(ore())
+    await expect(ore()).not.toBeChecked()
+    await expect(canvas.getByText("調達済み 0 / 9 品目")).toBeVisible()
   },
 }

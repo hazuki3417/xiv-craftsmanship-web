@@ -44,7 +44,9 @@ export const ToggleColorScheme: Story = {
         isDark ? "light" : "dark",
       ),
     )
-    await userEvent.click(await canvas.findByRole("button", { name: to }))
+    const toggled = await canvas.findByRole("button", { name: to })
+    await expect(toggled).toHaveFocus()
+    await userEvent.keyboard("{Enter}")
     await waitFor(() =>
       expect(initial).toHaveAttribute(
         "data-mantine-color-scheme",

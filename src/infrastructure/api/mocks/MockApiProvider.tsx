@@ -12,7 +12,7 @@ function startMockApi() {
 }
 
 /** Do not mount Workspace until the worker can intercept its initial restore. */
-export function MockApiProvider({
+function MockApiProvider({
   children,
 }: {
   readonly children: ReactNode
@@ -42,3 +42,5 @@ export function MockApiProvider({
   if (!ready) return <p role="status">モックAPIを準備しています…</p>
   return children
 }
+
+export { MockApiProvider as ApiProvider }

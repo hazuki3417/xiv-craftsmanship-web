@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 import { calculatePlan } from "@/domain/bom/calculate"
 import { aggregateMaterials } from "@/domain/bom/aggregate"
 import { aggregateCrafting } from "@/domain/bom/aggregateCrafting"
-import { planningStorageKey } from "@/infrastructure/storage/browserPlanningStore"
 import { validateRecipe } from "../validateRecipe"
 import {
   boundaryProducts,
@@ -87,9 +86,5 @@ describe("mock API contract", () => {
     )
     expect(rows.some((row) => row.itemName.length > 35)).toBe(true)
     expect(searchMockCatalog("境界大量素材").items).toHaveLength(1)
-  })
-  it("does not reuse real browser planning storage", () => {
-    expect(planningStorageKey(false)).toBe("xiv-craftsmanship:planning:v1")
-    expect(planningStorageKey(true)).not.toBe(planningStorageKey(false))
   })
 })

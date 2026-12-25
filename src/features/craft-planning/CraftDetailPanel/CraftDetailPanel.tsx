@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useState, type Ref } from "react"
+import { memo, useEffect, useId, useState, type Ref } from "react"
 import {
   Button,
   Collapse,
@@ -41,7 +41,7 @@ export interface CraftDetailPanelProps {
   readonly onRemove: () => void
 }
 
-export function CraftDetailPanel({
+export const CraftDetailPanel = memo(function CraftDetailPanel({
   mode,
   product,
   recipe,
@@ -226,4 +226,4 @@ export function CraftDetailPanel({
       </Stack>
     </Paper>
   )
-}
+})

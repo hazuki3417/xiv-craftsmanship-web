@@ -1,9 +1,9 @@
 import "@mantine/core/styles.css"
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
-import { mantineHtmlProps } from "@mantine/core"
+import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core"
 
-import { MockApiProvider } from "@/infrastructure/api/mocks/MockApiProvider"
+import { ApiProvider } from "#api-provider"
 import { AppThemeProvider } from "@/providers/AppThemeProvider"
 
 export const metadata: Metadata = {
@@ -14,9 +14,12 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ja" {...mantineHtmlProps}>
+      <head>
+        <ColorSchemeScript defaultColorScheme="auto" />
+      </head>
       <body>
         <AppThemeProvider>
-          <MockApiProvider>{children}</MockApiProvider>
+          <ApiProvider>{children}</ApiProvider>
         </AppThemeProvider>
       </body>
     </html>

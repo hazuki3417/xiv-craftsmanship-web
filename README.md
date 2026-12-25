@@ -10,15 +10,46 @@ FFXIVの製作計画と必要素材の管理を支援するWebアプリケーシ
 
 ## 開発環境
 
-Node.js 24、Next.js 16、React 19、TypeScript、Mantine、Vitest、Biomeを使用します。依存関係はリポジトリルートの `package-lock.json` を正本とします。
+Node.js 26、Next.js 16、React 19、TypeScript、Mantine、Vitest、Biomeを使用します。依存関係はリポジトリルートの `package-lock.json` を正本とします。
 
 ```sh
 devbox shell
 npm ci
-npm run dev:next
+API_URL=http://127.0.0.1:8080 npm run dev:next
 ```
 
-`http://localhost:3000` で計画画面を確認できます。検索・詳細取得にはサーバー環境変数 API_URL によるバックエンド接続が必要です。Storybookはテスト専用データで表示・操作を確認できます。
+先に[API側のローカル開発手順](https://github.com/hazuki3417/xiv-craftsmanship-api/blob/develop/docs/local-development.md)でAPI・DB・Jaegerを起動してください。APIはComposeまたはDevboxで起動できます。`http://localhost:3000` で計画画面を確認できます。検索・詳細取得にはNext.jsのサーバー環境変数 `API_URL` が必要です。
+
+```sh
+curl -i --get --data-urlencode 'name=インゴット' http://127.0.0.1:3000/api/craft
+```
+
+503の場合は `API_URL` の設定、502の場合はAPIの起動状態とログを確認してください。Storybookはテスト専用データで表示・操作を確認できます。
+
+### Docker ComposeでWebをローカルビルドする
+
+APIリポジトリでAPI・DB・JaegerをComposeから起動した後、Webリポジトリで次を実行します。ホストで起動したNext.jsが3000ポートを使用している場合は先に停止してください。
+
+```sh
+docker compose build web
+docker compose up -d --wait --wait-timeout 120
+```
+
+現在のチェックアウトから `xiv-craftsmanship-web:local` が作成され、GHCRからWebイメージは取得されません。`http://localhost:3000` で動作を確認できます。WebコンテナはAPI側の共有ネットワーク `xiv-craftsmanship-api-network` を使用し、`API_URL=http://api:8080` でAPIに接続します。APIをDevboxで直接起動する場合は、Webもホスト上の `dev:next` で起動してください。
+
+ソース変更後は `docker compose up -d --build --wait --wait-timeout 120` を実行します。起動確認後はWeb側で `docker compose down` を実行してからAPI側の環境を停止してください。
+
+## Composeファイルの用途
+
+| 設定ファイル | 用途 |
+| --- | --- |
+| `compose.yaml` | GHCRのWebイメージを使用する基本構成。既定タグは `develop` |
+| `compose.override.yaml` | ローカル開発時に自動適用し、現在のソースから `xiv-craftsmanship-web:local` をビルドする |
+| `compose.tasks.yaml` | 3層結合テスト・性能計測（`integration`）、VRT（`vrt`） |
+
+通常のローカル起動では `-f` を指定せず、基本構成とローカル用overrideを読み込ませます。GHCRのWebイメージで起動する場合は `docker compose -f compose.yaml up -d --wait` を使用します。この場合、API側も先にGHCR用の基本構成で起動し、既存のローカル起動を停止しておきます。
+
+タスク用Composeにはすべてのサービスにプロファイルを設定し、実行時は `-f` と `--profile` を明示します。ローカル用overrideはタスク実行時に読み込ませません。VRTはlockfileに基づくPlaywrightのバージョンが必須のため、他のタスクと設定ファイルを分けます。タスクは [結合テストガイド](docs/integration-testing.md) または [VRTガイド](tests/vrt/README.md) の手順で実行します。
 
 ### バックエンドなしで動作確認
 

@@ -16,7 +16,7 @@ import {
   type TextInputProps,
 } from "@mantine/core"
 import { IconSearch } from "@tabler/icons-react"
-import { useEffect, useRef, useState, type Ref } from "react"
+import { memo, useEffect, useRef, useState, type Ref } from "react"
 import scrollStyles from "@/ui/scrollArea.module.css"
 import styles from "./craftSearchPanel.module.css"
 import type {
@@ -35,7 +35,7 @@ export interface CraftSearchPanelProps {
   readonly onSelect: (recipeId: string, candidate: CraftCandidate) => void
 }
 
-export function CraftSearchPanel({
+export const CraftSearchPanel = memo(function CraftSearchPanel({
   search,
   onSelect,
   registeredRecipeIds = [],
@@ -151,7 +151,7 @@ export function CraftSearchPanel({
       }}
     />
   )
-}
+})
 
 interface CraftSearchPanelViewProps {
   readonly query: string
@@ -194,6 +194,7 @@ export function CraftSearchPanelView({
         <Combobox
           store={combobox}
           onOptionSubmit={onOptionSubmit}
+          keepMounted={false}
           middlewares={{ flip: true, shift: true, size: true }}
         >
           <Combobox.Target>

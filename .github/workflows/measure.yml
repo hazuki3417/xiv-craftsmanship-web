@@ -1,0 +1,163 @@
+name: CI / Performance measurement
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Measurement
+        type: choice
+        default: all
+        options: [all, network, coverage, performance, memory, bundle, lighthouse]
+      db_tag:
+        description: DB image tag
+        default: develop
+        type: string
+      api_tag:
+        description: API image tag
+        default: develop
+        type: string
+      web_commit:
+        description: Web source commit SHA (empty uses workflow commit)
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TARGET: ${{ inputs.target || 'all' }}
+      DB_TAG: ${{ inputs.db_tag || 'develop' }}
+      API_TAG: ${{ inputs.api_tag || 'develop' }}
+      MEASURE_SUBJECT_SHA: ${{ inputs.web_commit || github.sha }}
+      MEASURE_WEB_IMAGE: xiv-craftsmanship-web-measure:${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Validate subject commit input
+        run: |
+          set -euo pipefail
+          [[ "$MEASURE_SUBJECT_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "::error::web_commit must be a full lowercase commit SHA"
+            exit 1
+          }
+      - uses: ./.github/actions/setup-project
+      - name: Type check
+        run: npm run check:type
+      - name: Exclude subject checkout from measurement Git status
+        run: printf '\n/.measurement-subject/\n' >> .git/info/exclude
+      - name: Checkout measurement subject
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.MEASURE_SUBJECT_SHA }}
+          path: .measurement-subject
+          persist-credentials: false
+      - name: Verify subject checkout
+        run: |
+          set -euo pipefail
+          test "$(git -C .measurement-subject rev-parse HEAD)" = "$MEASURE_SUBJECT_SHA"
+          echo "MEASURE_SUBJECT_DIR=$GITHUB_WORKSPACE/.measurement-subject" >> "$GITHUB_ENV"
+          printf 'Measurement commit: %s\n\nSubject commit: %s\n' "$GITHUB_SHA" "$MEASURE_SUBJECT_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Build local Web image
+        if: env.TARGET != 'bundle'
+        run: |
+          set -euo pipefail
+          docker build --file "$MEASURE_SUBJECT_DIR/docker/xiv-craftsmanship-web/Dockerfile" \
+            --tag "$MEASURE_WEB_IMAGE" "$MEASURE_SUBJECT_DIR"
+          image_id=$(docker image inspect --format '{{.Id}}' "$MEASURE_WEB_IMAGE")
+          [[ "$image_id" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "MEASURE_WEB_IMAGE_ID=$image_id" >> "$GITHUB_ENV"
+      - name: Install subject dependencies
+        if: env.TARGET == 'bundle' || env.TARGET == 'all'
+        working-directory: .measurement-subject
+        run: npm ci
+      - name: Install Chromium
+        if: env.TARGET != 'bundle' && env.TARGET != 'lighthouse'
+        run: npx --no-install playwright install --with-deps chromium
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        if: env.TARGET != 'bundle'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Start and verify integration environment
+        id: integration
+        if: env.TARGET != 'bundle'
+        run: |
+          set -euo pipefail
+          printf 'MEASURE_LOCAL_WEB=1\nWEB_IMAGE=%s\nWEB_PULL_POLICY=never\n' "$MEASURE_WEB_IMAGE" >> "$GITHUB_ENV"
+          MEASURE_LOCAL_WEB=1 WEB_IMAGE="$MEASURE_WEB_IMAGE" WEB_PULL_POLICY=never bash scripts/integration/smoke.sh
+      - name: Measure and validate raw files
+        shell: bash
+        run: |
+          targets=("$TARGET")
+          if [[ "$TARGET" == all ]]; then
+            targets=(network coverage performance memory bundle lighthouse)
+          fi
+          failed=0
+          for target in "${targets[@]}"; do
+            if ! (npm run measure -- "$target" && node scripts/measure/verify.mjs "$target"); then
+              echo "::error::Measurement failed for $target"
+              failed=1
+            fi
+          done
+          exit "$failed"
+      - name: Upload network
+        if: success() && (env.TARGET == 'all' || env.TARGET == 'network')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: measure-network
+          path: measurements/*/network/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload coverage
+        if: success() && (env.TARGET == 'all' || env.TARGET == 'coverage')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: measure-coverage
+          path: measurements/*/coverage/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload performance
+        if: success() && (env.TARGET == 'all' || env.TARGET == 'performance')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: measure-performance
+          path: measurements/*/performance/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload memory
+        if: success() && (env.TARGET == 'all' || env.TARGET == 'memory')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: measure-memory
+          path: measurements/*/memory/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload bundle
+        if: success() && (env.TARGET == 'all' || env.TARGET == 'bundle')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: measure-bundle
+          path: measurements/*/bundle/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Upload lighthouse
+        if: success() && (env.TARGET == 'all' || env.TARGET == 'lighthouse')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: measure-lighthouse
+          path: measurements/*/lighthouse/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Collect container logs on failure
+        if: failure() && env.MEASURE_LOCAL_WEB == '1'
+        run: docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration logs --no-color
+      - name: Remove integration containers and volumes
+        if: always() && env.MEASURE_LOCAL_WEB == '1'
+        run: docker compose -p craftsmanship-integration -f compose.tasks.yaml --profile integration down -v --remove-orphans

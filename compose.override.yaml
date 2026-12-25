@@ -1,0 +1,8 @@
+# Automatically applied for local development.
+services:
+  web:
+    image: xiv-craftsmanship-web:local
+    pull_policy: never
+    build:
+      context: .
+      dockerfile: docker/xiv-craftsmanship-web/Dockerfile

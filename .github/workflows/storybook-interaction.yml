@@ -1,33 +1,11 @@
 name: CI / Storybook Interaction
 
 on:
-  pull_request:
-    branches: [develop, main]
-    paths:
-      - "orval.config.js"
-      - "schemas/**"
-      - "src/**"
-      - "public/**"
-      - ".storybook/**"
-      - "vitest.storybook.config.ts"
-      - "tsconfig.json"
-      - "next.config.mjs"
-      - "package.json"
-      - "package-lock.json"
-      - "!src/**/*.test.ts"
-      - "!src/**/*.test.tsx"
-      - ".github/workflows/storybook-interaction.yml"
-      - "!**/*.md"
-      - "!**/*.mdx"
   workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: storybook-interaction-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   interaction-test:
@@ -35,11 +13,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        with:
-          node-version: "24"
-          cache: npm
-      - run: npm ci
+      - uses: ./.github/actions/setup-project
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Storybook Interaction Test

@@ -1,7 +1,7 @@
 "use client"
 
-import { useLayoutEffect, useRef, useState } from "react"
-import { Alert, Button, Group, Loader, Stack, Text } from "@mantine/core"
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react"
+import { Alert, Button, Stack, Text } from "@mantine/core"
 import { CraftingScreen } from "@/features/crafting/CraftingScreen"
 import { projectCrafting } from "./craftingProjection"
 import { ProcurementScreen } from "@/features/procurement/ProcurementScreen"
@@ -13,10 +13,15 @@ import type { CraftSearch } from "@/infrastructure/api/searchCrafts"
 import styles from "./workspace.module.css"
 import { WorkflowStepper, type WorkspaceScreen } from "./WorkflowStepper"
 import { usePlanningWorkspace } from "./usePlanningWorkspace"
+import { StartupSequence, StartupSplash } from "./startup/StartupSequence"
 
 export function Workspace() {
   const workspace = usePlanningWorkspace()
-  return <WorkspaceView workspace={workspace} />
+  return (
+    <StartupSequence status={workspace.status}>
+      <WorkspaceView workspace={workspace} />
+    </StartupSequence>
+  )
 }
 
 export function WorkspaceView({
@@ -36,14 +41,60 @@ export function WorkspaceView({
   const craftingScroll = useRef({ list: 0, document: 0 })
   const boundedQuery = "(min-height: 30em)"
   const fitViewport = status === "ready"
-  const procurement = projectProcurement(
-    workspace.plans,
-    workspace.state.registered.length,
+  const { plans, recipes, dispatch, searchRecipe, previewPlan, detailRequest } =
+    workspace
+  const { registered, editor } = workspace.state
+  const registeredCount = registered.length
+  const procurement = useMemo(
+    () => projectProcurement(plans, registeredCount),
+    [plans, registeredCount],
   )
-  const crafting = projectCrafting(
-    workspace.plans,
-    workspace.state.registered.length,
-    workspace.recipes,
+  const crafting = useMemo(
+    () => projectCrafting(plans, registeredCount, recipes),
+    [plans, registeredCount, recipes],
+  )
+  const planning = useMemo(
+    () => ({
+      state: { registered, editor },
+      recipes,
+      plans,
+      dispatch,
+      searchRecipe,
+      previewPlan,
+      detailRequest,
+    }),
+    [
+      registered,
+      editor,
+      recipes,
+      plans,
+      dispatch,
+      searchRecipe,
+      previewPlan,
+      detailRequest,
+    ],
+  )
+  const availableItemIds = useMemo(
+    () => procurement.materials.map((row) => row.itemId),
+    [procurement.materials],
+  )
+  const availableRecipeIds = useMemo(
+    () => crafting.rows.map((row) => row.recipeId),
+    [crafting.rows],
+  )
+  const toggleAcquired = useCallback(
+    (itemId: string) => {
+      if (!procurement.error)
+        dispatch({ type: "toggleAcquired", itemId, availableItemIds })
+    },
+    [dispatch, procurement.error, availableItemIds],
+  )
+  const toggleCompleted = useCallback(
+    (recipeId: string) => {
+      if (!crafting.error)
+        dispatch({ type: "toggleCompleted", recipeId, availableRecipeIds })
+    },
+    [dispatch, crafting.error, availableRecipeIds],
   )
   const changeScreen = (next: WorkspaceScreen) => {
     if (screen === "crafting" && next !== screen) {
@@ -84,15 +135,11 @@ export function WorkspaceView({
   }, [screen, status])
   const showError =
     error && (screen === "planning" || error !== workspace.calculationError)
+  if (status === "restoring") return <StartupSplash animated={false} />
+
   return (
     <ApplicationShell header={<ApplicationHeader />} fitViewport={fitViewport}>
       <Stack gap="sm" className={fitViewport ? styles.workspace : undefined}>
-        {status === "restoring" && (
-          <Group role="status">
-            <Loader size="sm" />
-            <Text>製作計画を復元しています…</Text>
-          </Group>
-        )}
         {status === "blocked" && (
           <Alert color="red" title="製作計画の復元を停止しました">
             <Stack align="flex-start">
@@ -126,7 +173,7 @@ export function WorkspaceView({
               className={styles.screenContent}
             >
               <CraftPlanningScreen
-                workspace={workspace}
+                workspace={planning}
                 visible={screen === "planning"}
                 search={search}
               />
@@ -143,16 +190,7 @@ export function WorkspaceView({
                 resetNotice={workspace.procurementResetNotice}
                 error={procurement.error}
                 viewportRef={procurementViewport}
-                onToggle={(itemId) => {
-                  if (!procurement.error)
-                    workspace.dispatch({
-                      type: "toggleAcquired",
-                      itemId,
-                      availableItemIds: procurement.materials.map(
-                        (row) => row.itemId,
-                      ),
-                    })
-                }}
+                onToggle={toggleAcquired}
               />
             </section>
             <section
@@ -167,16 +205,7 @@ export function WorkspaceView({
                 resetNotice={workspace.craftingResetNotice}
                 error={crafting.error}
                 viewportRef={craftingViewport}
-                onToggle={(recipeId) => {
-                  if (!crafting.error)
-                    workspace.dispatch({
-                      type: "toggleCompleted",
-                      recipeId,
-                      availableRecipeIds: crafting.rows.map(
-                        (row) => row.recipeId,
-                      ),
-                    })
-                }}
+                onToggle={toggleCompleted}
               />
             </section>
           </>

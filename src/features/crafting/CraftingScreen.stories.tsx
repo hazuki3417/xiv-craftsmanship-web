@@ -1,5 +1,5 @@
-import { useState } from "react"
-import { Stack } from "@mantine/core"
+import { useCallback, useMemo, useState } from "react"
+import { Button, Stack } from "@mantine/core"
 import type { Meta, StoryObj } from "@storybook/nextjs-vite"
 import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test"
 import { ApplicationHeader } from "@/features/application-shell/ApplicationHeader/ApplicationHeader"
@@ -73,6 +73,18 @@ const rows: CraftingRow[] = [
 function Prototype({ onToggle, ...args }: CraftingScreenProps) {
   const [completed, setCompleted] = useState(args.completedRecipeIds)
   const [notice, setNotice] = useState(args.resetNotice)
+  const toggle = useCallback(
+    (id: string) => {
+      setCompleted((previous) =>
+        previous.includes(id)
+          ? previous.filter((value) => value !== id)
+          : [...previous, id],
+      )
+      setNotice(false)
+      onToggle(id)
+    },
+    [onToggle],
+  )
   return (
     <ApplicationShell header={<ApplicationHeader />} fitViewport>
       <Stack gap="sm" style={{ flex: 1, minHeight: 0 }}>
@@ -81,15 +93,7 @@ function Prototype({ onToggle, ...args }: CraftingScreenProps) {
           {...args}
           completedRecipeIds={completed}
           resetNotice={notice}
-          onToggle={(id) => {
-            setCompleted((previous) =>
-              previous.includes(id)
-                ? previous.filter((value) => value !== id)
-                : [...previous, id],
-            )
-            setNotice(false)
-            onToggle(id)
-          }}
+          onToggle={toggle}
         />
       </Stack>
     </ApplicationShell>
@@ -422,5 +426,91 @@ export const AllDoneInteraction: Story = {
     )
     await expect(canvas.queryByText("製作完了")).not.toBeInTheDocument()
     await expect(canvas.getByText("製作済み 5 / 6 品目")).toBeVisible()
+  },
+}
+
+function ChangingCraftingRows() {
+  const [changed, setChanged] = useState(false)
+  const [completed, setCompleted] = useState<readonly string[]>(["ingot"])
+  const currentRows = useMemo(
+    () =>
+      changed
+        ? rows.map((row) =>
+            row.recipeId === "ingot"
+              ? { ...row, rounds: 24, output: 48, stage: 2 }
+              : row,
+          )
+        : rows,
+    [changed],
+  )
+  const toggle = useCallback((id: string) => {
+    setCompleted((previous) =>
+      previous.includes(id)
+        ? previous.filter((value) => value !== id)
+        : [...previous, id],
+    )
+  }, [])
+  return (
+    <Stack>
+      <Button
+        onClick={() => {
+          setChanged(true)
+          setCompleted([])
+        }}
+      >
+        検証用製作対象を更新
+      </Button>
+      <CraftingScreen
+        rows={currentRows}
+        completedRecipeIds={completed}
+        hasRegisteredProducts
+        onToggle={toggle}
+      />
+    </Stack>
+  )
+}
+
+export const CraftingRowUpdatesInteraction: Story = {
+  tags: ["interaction"],
+  render: () => <ChangingCraftingRows />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const table = within(canvas.getByRole("table", { name: "製作対象一覧" }))
+    const search = canvas.getByRole("textbox", { name: "製作対象検索" })
+    const ingot = () =>
+      table.getByRole("checkbox", {
+        name: "コバルトインゴット（鍛冶師・Lv. 42）を製作済みにする",
+      })
+    const other = () =>
+      table.getByRole("checkbox", {
+        name: "コバルトインゴット（甲冑師・Lv. 42）を製作済みにする",
+      })
+    const cells = () => {
+      const row = ingot().closest<HTMLElement>('[role="row"]')
+      if (!row) throw new Error("Missing crafting row")
+      return within(row).getAllByRole("cell")
+    }
+    await userEvent.type(search, "コバルトインゴット")
+    await expect(ingot()).toBeChecked()
+    await expect(other()).not.toBeChecked()
+    await expect(cells()[2]).toHaveTextContent("1")
+    await expect(cells()[5]).toHaveTextContent("12")
+    await expect(cells()[6]).toHaveTextContent("24")
+    await userEvent.click(
+      canvas.getByRole("button", { name: "検証用製作対象を更新" }),
+    )
+    await expect(search).toHaveValue("コバルトインゴット")
+    await expect(ingot()).not.toBeChecked()
+    await expect(cells()[2]).toHaveTextContent("2")
+    await expect(cells()[5]).toHaveTextContent("24")
+    await expect(cells()[6]).toHaveTextContent("48")
+    await expect(canvas.getByText("製作済み 0 / 6 品目")).toBeVisible()
+    await userEvent.click(ingot())
+    await expect(ingot()).toBeChecked()
+    await expect(other()).not.toBeChecked()
+    await expect(canvas.getByText("製作済み 1 / 6 品目")).toBeVisible()
+    await userEvent.click(ingot())
+    await expect(ingot()).not.toBeChecked()
+    await expect(canvas.getByText("製作済み 0 / 6 品目")).toBeVisible()
   },
 }

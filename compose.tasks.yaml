@@ -1,6 +1,8 @@
-# Integration environment: use published images, not source builds.
+# Shared task environment for integration tests and performance measurement.
+name: xiv-craftsmanship-web-tasks
 services:
   db:
+    profiles: ["integration"]
     image: ghcr.io/hazuki3417/xiv-craftsmanship-db:${DB_TAG:-develop}
     pull_policy: always
     environment:
@@ -16,6 +18,7 @@ services:
     # No persistent database state across test runs.
 
   api:
+    profiles: ["integration"]
     image: ghcr.io/hazuki3417/xiv-craftsmanship-api:${API_TAG:-develop}
     pull_policy: always
     depends_on:
@@ -35,8 +38,9 @@ services:
       retries: 24
 
   web:
-    image: ghcr.io/hazuki3417/xiv-craftsmanship-web:${WEB_TAG:-develop}
-    pull_policy: always
+    profiles: ["integration"]
+    image: ${WEB_IMAGE:-ghcr.io/hazuki3417/xiv-craftsmanship-web:${WEB_TAG:-develop}}
+    pull_policy: ${WEB_PULL_POLICY:-always}
     depends_on:
       api:
         condition: service_healthy
@@ -50,3 +54,27 @@ services:
       interval: 5s
       timeout: 5s
       retries: 24
+
+  vrt:
+    image: xiv-craftsmanship-vrt-node26:playwright-${VRT_PLAYWRIGHT_VERSION:-}
+    build:
+      dockerfile_inline: |
+        FROM mcr.microsoft.com/playwright:v${VRT_PLAYWRIGHT_VERSION:-}-noble
+        COPY --from=node:26-bookworm-slim /usr/local/bin/node /usr/local/bin/node
+    profiles: [vrt]
+    init: true
+    ipc: host
+    working_dir: /workspace
+    environment:
+      VRT_PLAYWRIGHT_VERSION: ${VRT_PLAYWRIGHT_VERSION:-}
+      CI: "1"
+      HOME: /tmp
+    volumes:
+      - .:/workspace
+      - vrt-node-modules:/workspace/node_modules
+    entrypoint: ["/bin/bash", "-euc"]
+    command: ["bash scripts/vrt/run.sh"]
+
+volumes:
+  vrt-node-modules:
+    name: xiv-craftsmanship-web-vrt_vrt-node-modules

@@ -1,0 +1,113 @@
+name: CI / Container Validation
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Validate local and task Compose configurations
+        shell: bash
+        run: |
+          docker compose -f compose.yaml config --format json |
+            jq -e '.services.web | (.image | startswith("ghcr.io/hazuki3417/xiv-craftsmanship-web:")) and .build == null and .pull_policy == "always"' >/dev/null
+          docker compose config --format json |
+            jq -e '.services.web | .image == "xiv-craftsmanship-web:local" and .pull_policy == "never" and (.build.dockerfile | endswith("docker/xiv-craftsmanship-web/Dockerfile"))' >/dev/null
+          docker compose -f compose.tasks.yaml --profile '*' config --format json |
+            jq -e '.services | (length > 0) and all(.[]; ((.profiles // []) | length) > 0)' >/dev/null
+          env -u VRT_PLAYWRIGHT_VERSION docker compose -f compose.tasks.yaml --profile integration config --format json |
+            jq -e '.services.web | (.image | startswith("ghcr.io/hazuki3417/xiv-craftsmanship-web:")) and .pull_policy == "always"' >/dev/null
+          WEB_IMAGE=xiv-craftsmanship-web:ci WEB_PULL_POLICY=never docker compose -f compose.tasks.yaml --profile integration config --format json |
+            jq -e '.services.web | .image == "xiv-craftsmanship-web:ci" and .pull_policy == "never"' >/dev/null
+          VRT_PLAYWRIGHT_VERSION="$(node scripts/vrt/playwright-version.cjs)"
+          export VRT_PLAYWRIGHT_VERSION
+          docker compose -f compose.tasks.yaml --profile vrt config --format json |
+            jq -e --arg version "$VRT_PLAYWRIGHT_VERSION" '.services.vrt | .image == ("xiv-craftsmanship-vrt-node26:playwright-" + $version) and (.build.dockerfile_inline | contains("playwright:v" + $version + "-noble"))' >/dev/null
+      - name: Build runtime image without publishing
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/xiv-craftsmanship-web/Dockerfile
+          platforms: linux/amd64
+          tags: xiv-craftsmanship-web:ci
+          push: false
+          load: true
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+      - name: Load builder image using the same Buildx cache
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: docker/xiv-craftsmanship-web/Dockerfile
+          target: builder
+          platforms: linux/amd64
+          tags: xiv-craftsmanship-web:ci-builder
+          push: false
+          load: true
+      - name: Verify Node.js version policy
+        run: bash scripts/check-node-version.sh --reuse-built-images
+      - name: Verify standalone runtime image
+        run: |
+          set -euo pipefail
+          image=xiv-craftsmanship-web:ci
+          docker image inspect "$image" --format 'Image size (bytes): {{.Size}}'
+          test "$(docker image inspect "$image" --format '{{.Config.User}}')" = node
+          docker run --rm --entrypoint sh "$image" -ec 'test "$(id -u)" != 0; test -f /app/server.js; test -d /app/.next/static; test -w /app/.next/cache; test ! -e /app/.env; test ! -e /app/src; test ! -e /app/public/mockServiceWorker.js'
+          docker network create web-runtime-ci
+          trap 'docker rm -f web-runtime-ci-app web-runtime-ci-api >/dev/null 2>&1 || true; docker network rm web-runtime-ci >/dev/null 2>&1 || true' EXIT
+          docker run -d --name web-runtime-ci-api --network web-runtime-ci --entrypoint node "$image" -e 'require("node:http").createServer((req,res)=>{res.setHeader("Content-Type","application/json");res.end(JSON.stringify({path:req.url}));}).listen(8080,"0.0.0.0")'
+          docker run -d --name web-runtime-ci-app --network web-runtime-ci -p 127.0.0.1:3000:3000 -e API_URL=http://web-runtime-ci-api:8080 "$image"
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/ -o "$RUNNER_TEMP/web-home.html"; then break; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' web-runtime-ci-app)" != true ]; then docker logs web-runtime-ci-app; exit 1; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:3000/ -o "$RUNNER_TEMP/web-home.html"
+          docker exec web-runtime-ci-app wget --quiet --spider http://127.0.0.1:3000
+          python3 - "$RUNNER_TEMP/web-home.html" <<'PY'
+          import sys, urllib.request
+          from html.parser import HTMLParser
+          class Assets(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.paths = set()
+              def handle_starttag(self, tag, attrs):
+                  for key, value in attrs:
+                      if key in ("href", "src") and value and value.startswith("/_next/static/"):
+                          self.paths.add(value)
+          parser = Assets()
+          with open(sys.argv[1], encoding="utf-8") as html:
+              parser.feed(html.read())
+          assert parser.paths, "No Next.js static assets referenced"
+          for path in sorted(parser.paths):
+              with urllib.request.urlopen("http://127.0.0.1:3000" + path, timeout=10) as res:
+                  assert res.status == 200, path
+          PY
+          curl -fsS 'http://127.0.0.1:3000/api/craft?name=ci' | python3 -c 'import json,sys; assert json.load(sys.stdin)["path"] == "/craft?name=ci"'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' 'http://127.0.0.1:3000/api/craft?name=')" = 400
+      - name: Check runtime for mock-only artifacts
+        run: |
+          docker run --rm --entrypoint sh xiv-craftsmanship-web:ci -ec '
+            test ! -e /app/node_modules/msw
+            test ! -e /app/node_modules/@mswjs/interceptors
+            test ! -e /app/node_modules/@msw/url
+            grep -rFq "xiv-craftsmanship:planning:v1" /app/.next/static
+            status=0
+            grep -rFq "xiv-craftsmanship:planning:mock:v1" /app/.next/static /app/.next/server || status=$?
+            if [ "$status" -ne 1 ]; then
+              echo "Mock storage key found or runtime inspection failed (grep exit: $status)" >&2
+              exit 1
+            fi
+          '
+      - name: Verify runtime architecture
+        run: test "$(docker image inspect xiv-craftsmanship-web:ci --format '{{.Os}}/{{.Architecture}}')" = linux/amd64

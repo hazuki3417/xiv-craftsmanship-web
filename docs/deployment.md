@@ -49,4 +49,4 @@ GitHub ActionsはGHCRへのイメージ公開を担当します。本番デプ�
 
 ## GHCRイメージ公開
 
-`main` のpushと `develop` / `main` からの手動実行では、Lint・型・単体・Build・Storybook Interaction/VRT・Frontend Docker Buildの成功後にGHCRへ公開する。PRではビルド検証のみ。開発用イメージの公開・3層Smoke/E2Eは手動実行のみとし、変更した層のイメージ公開が完了してから結合テストを実行する。通常のAPIアクセスは同一オリジンのNext.jsプロキシを経由するため、公開イメージのビルド時に接続先を埋め込まず、実行時の `API_URL` で設定する。SHAタグと `develop`（最後に公開した開発用イメージ）/ `latest` の別名を用意し、結合テストはタグを直接指定する（既定develop、必要時はSHAタグなど）。タグは更新され得るため、実際に起動したImage ID / RepoDigestsをSmoke Testで記録する。digestへの事前解決・固定は通常の結合テストでは行わない。パッケージ可視性・参照権限はGHCR側で管理する。GHCRへの公開とサービス提供環境へのデプロイは別の責務とする。
+開発用イメージの公開とリリースでは、Quality GateのLint・型・単体・Build・Storybook Interaction/VRT・Container Validationが成功した後にGHCRへ公開する。公開とリリースの起動条件・手順は[リリースガイド](release.md)を参照する。PRではビルド検証のみ。開発用イメージの公開・3層Smoke/E2Eは手動実行のみとし、変更した層のイメージ公開が完了してから結合テストを実行する。通常のAPIアクセスは同一オリジンのNext.jsプロキシを経由するため、公開イメージのビルド時に接続先を埋め込まず、実行時の `API_URL` で設定する。SHAタグと `develop`（最後に公開した開発用イメージ）/ `latest` の別名を用意し、結合テストはタグを直接指定する（既定develop、必要時はSHAタグなど）。タグは更新され得るため、実際に起動したImage ID / RepoDigestsをSmoke Testで記録する。digestへの事前解決・固定は通常の結合テストでは行わない。パッケージ可視性・参照権限はGHCR側で管理する。GHCRへの公開とサービス提供環境へのデプロイは別の責務とする。
