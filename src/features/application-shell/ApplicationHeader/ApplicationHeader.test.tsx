@@ -32,4 +32,11 @@ describe("ApplicationHeader SSR", () => {
     expect(markup).toContain(">ダークモードに切り替える<")
     expect(markup).toContain(">ライトモードに切り替える<")
   })
+
+  it("renders both theme icons at 18px", () => {
+    const markup = renderHeader("auto")
+    expect(
+      markup.match(/<svg\b[^>]*\bwidth="18"[^>]*\bheight="18"/g),
+    ).toHaveLength(2)
+  })
 })

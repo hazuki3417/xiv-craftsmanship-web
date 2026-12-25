@@ -26,8 +26,20 @@ export function ApplicationHeader() {
           size="md"
           onClick={toggleColorScheme}
         >
-          <Box component={IconMoon} size={18} darkHidden aria-hidden="true" />
-          <Box component={IconSun} size={18} lightHidden aria-hidden="true" />
+          <Box
+            component={IconMoon}
+            width={18}
+            height={18}
+            darkHidden
+            aria-hidden="true"
+          />
+          <Box
+            component={IconSun}
+            width={18}
+            height={18}
+            lightHidden
+            aria-hidden="true"
+          />
           <VisuallyHidden darkHidden>ダークモードに切り替える</VisuallyHidden>
           <VisuallyHidden lightHidden>ライトモードに切り替える</VisuallyHidden>
         </ActionIcon>
