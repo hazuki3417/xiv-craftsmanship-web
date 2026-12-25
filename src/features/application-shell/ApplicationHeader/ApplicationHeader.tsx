@@ -3,18 +3,16 @@
 import {
   ActionIcon,
   AppShell,
+  Box,
   Group,
   Text,
-  useComputedColorScheme,
   useMantineColorScheme,
+  VisuallyHidden,
 } from "@mantine/core"
 import { IconMoon, IconSun } from "@tabler/icons-react"
 
 export function ApplicationHeader() {
-  const { setColorScheme } = useMantineColorScheme()
-  const colorScheme = useComputedColorScheme("light", {
-    getInitialValueInEffect: true,
-  })
+  const { toggleColorScheme } = useMantineColorScheme()
 
   return (
     <AppShell.Header>
@@ -26,20 +24,24 @@ export function ApplicationHeader() {
           variant="subtle"
           color="gray"
           size="md"
-          aria-label={
-            colorScheme === "dark"
-              ? "ライトモードに切り替える"
-              : "ダークモードに切り替える"
-          }
-          onClick={() =>
-            setColorScheme(colorScheme === "dark" ? "light" : "dark")
-          }
+          onClick={toggleColorScheme}
         >
-          {colorScheme === "dark" ? (
-            <IconSun size={18} />
-          ) : (
-            <IconMoon size={18} />
-          )}
+          <Box
+            component={IconMoon}
+            width={18}
+            height={18}
+            darkHidden
+            aria-hidden="true"
+          />
+          <Box
+            component={IconSun}
+            width={18}
+            height={18}
+            lightHidden
+            aria-hidden="true"
+          />
+          <VisuallyHidden darkHidden>ダークモードに切り替える</VisuallyHidden>
+          <VisuallyHidden lightHidden>ライトモードに切り替える</VisuallyHidden>
         </ActionIcon>
       </Group>
     </AppShell.Header>

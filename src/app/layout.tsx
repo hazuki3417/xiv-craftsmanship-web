@@ -1,7 +1,7 @@
 import "@mantine/core/styles.css"
 import type { Metadata } from "next"
 import type { ReactNode } from "react"
-import { mantineHtmlProps } from "@mantine/core"
+import { ColorSchemeScript, mantineHtmlProps } from "@mantine/core"
 
 import { ApiProvider } from "#api-provider"
 import { AppThemeProvider } from "@/providers/AppThemeProvider"
@@ -14,6 +14,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ja" {...mantineHtmlProps}>
+      <head>
+        <ColorSchemeScript defaultColorScheme="auto" />
+      </head>
       <body>
         <AppThemeProvider>
           <ApiProvider>{children}</ApiProvider>
