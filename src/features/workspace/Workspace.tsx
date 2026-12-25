@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react"
-import { Alert, Button, Group, Loader, Stack, Text } from "@mantine/core"
+import { Alert, Button, Stack, Text } from "@mantine/core"
 import { CraftingScreen } from "@/features/crafting/CraftingScreen"
 import { projectCrafting } from "./craftingProjection"
 import { ProcurementScreen } from "@/features/procurement/ProcurementScreen"
@@ -13,10 +13,15 @@ import type { CraftSearch } from "@/infrastructure/api/searchCrafts"
 import styles from "./workspace.module.css"
 import { WorkflowStepper, type WorkspaceScreen } from "./WorkflowStepper"
 import { usePlanningWorkspace } from "./usePlanningWorkspace"
+import { StartupSequence, StartupSplash } from "./startup/StartupSequence"
 
 export function Workspace() {
   const workspace = usePlanningWorkspace()
-  return <WorkspaceView workspace={workspace} />
+  return (
+    <StartupSequence status={workspace.status}>
+      <WorkspaceView workspace={workspace} />
+    </StartupSequence>
+  )
 }
 
 export function WorkspaceView({
@@ -130,15 +135,11 @@ export function WorkspaceView({
   }, [screen, status])
   const showError =
     error && (screen === "planning" || error !== workspace.calculationError)
+  if (status === "restoring") return <StartupSplash animated={false} />
+
   return (
     <ApplicationShell header={<ApplicationHeader />} fitViewport={fitViewport}>
       <Stack gap="sm" className={fitViewport ? styles.workspace : undefined}>
-        {status === "restoring" && (
-          <Group role="status">
-            <Loader size="sm" />
-            <Text>製作計画を復元しています…</Text>
-          </Group>
-        )}
         {status === "blocked" && (
           <Alert color="red" title="製作計画の復元を停止しました">
             <Stack align="flex-start">

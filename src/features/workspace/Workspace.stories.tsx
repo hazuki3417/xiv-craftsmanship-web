@@ -18,6 +18,7 @@ import type { PlanningWorkspace } from "./usePlanningWorkspace"
 import { WorkspaceView } from "./Workspace"
 import { nextCraftingResetNotice } from "./craftingProjection"
 import { nextProcurementResetNotice } from "./procurementProjection"
+import { StartupSequence } from "./startup/StartupSequence"
 
 const material: Recipe["materials"][number] = {
   itemId: "ore",
@@ -174,6 +175,35 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const EmptyPlanning: Story = { tags: ["visual", "vrt"] }
+export const Startup: Story = {
+  tags: ["interaction"],
+  render: (args) => (
+    <StartupSequence status={args.workspace.status}>
+      <WorkspaceView {...args} />
+    </StartupSequence>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const splash = () =>
+      canvas.queryByRole("status", {
+        name: "アプリケーションを読み込んでいます",
+      })
+    const navigation = () =>
+      canvas.queryByRole("navigation", { name: "画面を選択" })
+    await expect(splash()).toBeVisible()
+    await expect(navigation()).not.toBeInTheDocument()
+    await waitFor(() => expect(splash()).not.toBeInTheDocument(), {
+      timeout: 8000,
+    })
+    await expect(navigation()).toBeVisible()
+    await userEvent.click(canvas.getByRole("button", { name: "調達" }))
+    await expect(canvas.getByRole("region", { name: "調達画面" })).toBeVisible()
+    await expect(splash()).not.toBeInTheDocument()
+    await userEvent.click(canvas.getByRole("button", { name: "計画" }))
+    await expect(canvas.getByRole("region", { name: "計画画面" })).toBeVisible()
+    await expect(splash()).not.toBeInTheDocument()
+  },
+}
 export const PreviewPlanning: Story = {
   tags: ["visual", "vrt"],
   args: { workspace: createWorkspace(preview) },
