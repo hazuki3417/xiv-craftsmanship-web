@@ -176,15 +176,12 @@ type Story = StoryObj<typeof meta>
 
 export const EmptyPlanning: Story = { tags: ["visual", "vrt"] }
 export const Startup: Story = {
+  tags: ["interaction"],
   render: (args) => (
     <StartupSequence status={args.workspace.status}>
       <WorkspaceView {...args} />
     </StartupSequence>
   ),
-}
-export const StartupInteraction: Story = {
-  ...Startup,
-  tags: ["interaction"],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement)
     const splash = () =>
@@ -201,6 +198,9 @@ export const StartupInteraction: Story = {
     await expect(navigation()).toBeVisible()
     await userEvent.click(canvas.getByRole("button", { name: "調達" }))
     await expect(canvas.getByRole("region", { name: "調達画面" })).toBeVisible()
+    await expect(splash()).not.toBeInTheDocument()
+    await userEvent.click(canvas.getByRole("button", { name: "計画" }))
+    await expect(canvas.getByRole("region", { name: "計画画面" })).toBeVisible()
     await expect(splash()).not.toBeInTheDocument()
   },
 }
