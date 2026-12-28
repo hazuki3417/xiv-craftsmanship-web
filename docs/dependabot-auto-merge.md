@@ -30,13 +30,14 @@ develop向け、同一リポジトリ、Dependabot作成、draftでないPRを�
 
 | エコシステム | グループ | 更新内容 |
 | --- | --- | --- |
-| npm | `npm-compatible` | Patch・Minor（`oxc-parser` を除く） |
-| npm | `npm-review` | 上記に該当しない更新（Major、`oxc-parser` 等） |
+| npm | `npm-pre-v1` | 現在0.x系の依存関係（`oxc-parser`、`@joshwooding/vite-plugin-react-docgen-typescript`） |
+| npm | `npm-compatible` | Patch・Minor（`npm-pre-v1` に該当しない更新） |
+| npm | `npm-review` | 上記に該当しない更新（Major等） |
 | GitHub Actions | `github-actions-compatible` | Patch・Minor（`dependabot/fetch-metadata` を除く） |
 | GitHub Actions | `github-actions-review` | 上記に該当しない更新（Major、`dependabot/fetch-metadata` 等） |
 | Docker | `docker-images` | 既存のイメージ更新グループ |
 
-複数のグループの条件に該当する更新は、先に定義されたグループへ割り当てられる想定で設定する。全件に一致するreviewグループは最後に定義する。現在0.x系の `oxc-parser` はcompatibleから除外する。0.x系の依存関係を追加した場合や安定版へ移行した場合は除外設定を見直す。各グループの `applies-to: version-updates` はセキュリティ更新の設定ではない。セキュリティ更新設定は変更しない。
+複数のグループの条件に該当する更新は、先に定義されたグループへ割り当てられる想定で設定する。全件に一致するreviewグループは最後に定義する。`npm-pre-v1` は `npm-compatible` より先に定義する。Dependabotのグループは現在のバージョンを条件に指定できないため、`package.json` の0.x系の依存関係名（overridesを含む）を列挙する。依存関係の追加や1.0.0以上への移行時はこの一覧を見直す。各グループの `applies-to: version-updates` はセキュリティ更新の設定ではない。セキュリティ更新設定は変更しない。
 
 グループ名で自動マージの可否は決まらない。実際のメタデータと変更ファイルを判定し、対象外の更新が1件でも含まれる場合はグループ全体を手動マージとする。
 
