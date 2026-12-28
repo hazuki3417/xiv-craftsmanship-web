@@ -8,12 +8,17 @@ updates:
       time: "10:00"
       timezone: Asia/Tokyo
     groups:
+      # Keep pre-1.0 dependencies separate from compatible updates.
+      npm-pre-v1:
+        applies-to: version-updates
+        patterns:
+          - "@joshwooding/vite-plugin-react-docgen-typescript"
+          - "oxc-parser"
+
       npm-compatible:
         applies-to: version-updates
         patterns:
           - "*"
-        exclude-patterns:
-          - "oxc-parser"
         update-types:
           - "patch"
           - "minor"
