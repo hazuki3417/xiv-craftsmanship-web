@@ -15,6 +15,7 @@ export function ApplicationFooter() {
       <nav className={styles.links} aria-label="著作物・データ出典">
         <Anchor
           size="xs"
+          c="inherit"
           underline="always"
           href="https://support.jp.square-enix.com/rule.php?id=5381&la=0&tag=authc"
           target="_blank"
@@ -27,6 +28,7 @@ export function ApplicationFooter() {
         </Text>
         <Anchor
           size="xs"
+          c="inherit"
           underline="always"
           href="https://jp.finalfantasyxiv.com/lodestone/playguide/db/"
           target="_blank"
