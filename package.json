@@ -39,9 +39,9 @@
     "check:openapi": "node scripts/check-openapi.mjs"
   },
   "dependencies": {
-    "@mantine/core": "^9.9.1",
+    "@mantine/core": "^9.9.2",
     "@mantine/hooks": "^9.9.0",
-    "@tabler/icons-react": "^3.60.0",
+    "@tabler/icons-react": "^3.62.0",
     "next": "^16.5.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
@@ -51,22 +51,22 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitest/ui": "^5.1.2",
-    "orval": "^8.54.0",
+    "orval": "^8.55.0",
     "oxc-parser": "0.163.0",
-    "storybook": "^11.0.7",
+    "storybook": "^11.1.0",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2",
-    "@biomejs/biome": "^2.6.11",
-    "vite": "^8.4.4",
-    "@storybook/nextjs-vite": "^11.0.7",
-    "@storybook/addon-docs": "^11.0.7",
-    "@storybook/addon-a11y": "^11.0.7",
+    "@biomejs/biome": "^2.6.12",
+    "vite": "^8.4.6",
+    "@storybook/nextjs-vite": "^11.1.0",
+    "@storybook/addon-docs": "^11.1.0",
+    "@storybook/addon-a11y": "^11.1.0",
     "jsdom": "^31.3.0",
     "@playwright/test": "^1.66.1",
-    "@storybook/addon-vitest": "^11.0.7",
+    "@storybook/addon-vitest": "^11.1.0",
     "@vitest/browser-playwright": "^5.1.2",
     "playwright": "^1.62.1",
-    "msw": "^3.0.12"
+    "msw": "^3.0.13"
   },
   "engines": {
     "node": ">=26.0.0 <27"
