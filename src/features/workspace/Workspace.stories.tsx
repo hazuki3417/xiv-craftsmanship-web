@@ -857,3 +857,44 @@ export const RegisteredRecipeChangeInteraction: Story = {
     await expect(canvas.getByLabelText("希望数量")).toHaveValue("5")
   },
 }
+
+export const AttributionFooterInteraction: Story = {
+  tags: ["interaction"],
+  args: { workspace: createWorkspace(registered) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement)
+    const page = canvasElement.ownerDocument.documentElement
+
+    for (const screen of ["計画", "調達", "製作", "計画"]) {
+      await userEvent.click(canvas.getByRole("button", { name: screen }))
+      const footer = canvas.getByRole("contentinfo")
+      const attribution = within(footer)
+      const copyright = attribution.getByText("© SQUARE ENIX", { exact: true })
+      await expect(copyright).toBeVisible()
+      await expect(
+        attribution.getByText("非公式ファンサイト", { exact: true }),
+      ).toBeVisible()
+      const terms = attribution.getByRole("link", { name: "著作物利用条件" })
+      const source = attribution.getByRole("link", { name: "データ取得元" })
+      await expect(terms).toHaveAttribute(
+        "href",
+        "https://support.jp.square-enix.com/rule.php?id=5381&la=0&tag=authc",
+      )
+      await expect(source).toHaveAttribute(
+        "href",
+        "https://jp.finalfantasyxiv.com/lodestone/playguide/db/",
+      )
+      for (const link of [terms, source]) {
+        const style = getComputedStyle(link)
+        await expect(style.color).toBe(getComputedStyle(copyright).color)
+        await expect(style.textDecorationLine).toContain("underline")
+      }
+      const bounds = footer.getBoundingClientRect()
+      const main = canvas.getByRole("main").getBoundingClientRect()
+      await expect(bounds.top).toBeGreaterThanOrEqual(main.bottom - 1)
+      await expect(bounds.bottom).toBeLessThanOrEqual(page.clientHeight + 1)
+      await expect(page.scrollHeight).toBeLessThanOrEqual(page.clientHeight + 1)
+      await expect(page.scrollWidth).toBeLessThanOrEqual(page.clientWidth + 1)
+    }
+  },
+}
