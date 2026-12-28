@@ -2,6 +2,15 @@
 
 FFXIVの製作計画と必要素材の管理を支援するWebアプリケーションです。
 
+## 著作物・データ出典
+
+本サービスはファイナルファンタジーXIVの製作計画を支援する非公式ファンサイトです。
+
+© SQUARE ENIX
+
+- [ファイナルファンタジーXIV 著作物利用条件](https://support.jp.square-enix.com/rule.php?id=5381&la=0&tag=authc)
+- データ取得元：[エオルゼアデータベース](https://jp.finalfantasyxiv.com/lodestone/playguide/db/)
+
 ## 現在の開発状況
 
 計画・調達・製作の3画面を実装し、実API・DBと接続済みです。公開済みGHCRイメージによるSmoke Testと主要ユーザーフローのE2E Testを提供します。独立したモックモードでも本体を確認できます。サービス公開先の構築・検証は別工程です。
