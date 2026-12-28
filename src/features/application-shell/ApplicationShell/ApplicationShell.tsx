@@ -2,6 +2,7 @@
 
 import { AppShell, Container } from "@mantine/core"
 import type { ReactNode } from "react"
+import { ApplicationFooter } from "../ApplicationFooter/ApplicationFooter"
 import styles from "./applicationShell.module.css"
 
 export interface ApplicationShellProps {
@@ -16,9 +17,14 @@ export function ApplicationShell({
   fitViewport = false,
 }: ApplicationShellProps) {
   return (
-    <AppShell header={{ height: 40 }}>
+    <AppShell
+      header={{ height: 40 }}
+      className={
+        fitViewport ? `${styles.shell} ${styles.viewportShell}` : styles.shell
+      }
+    >
       {header}
-      <AppShell.Main className={fitViewport ? styles.viewportMain : undefined}>
+      <AppShell.Main className={styles.main}>
         <Container
           size="xl"
           py="md"
@@ -27,6 +33,7 @@ export function ApplicationShell({
           {children}
         </Container>
       </AppShell.Main>
+      <ApplicationFooter />
     </AppShell>
   )
 }
