@@ -51,7 +51,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitest/ui": "^5.1.2",
-    "orval": "^8.56.0",
+    "orval": "^8.57.0",
     "oxc-parser": "0.163.0",
     "storybook": "^11.1.0",
     "typescript": "^7.1.2",
